@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import {
@@ -303,6 +303,17 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     );
   }
 
+  const shuffledOpts = useMemo(() => {
+    if (mission.type !== 'quiz') return [];
+    const q = mission.questions[quizIdx];
+    const items = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }, [mission, quizIdx, townId]);
+
   if (mission.type === 'quiz') {
     const q = mission.questions[quizIdx];
     return (
@@ -312,12 +323,12 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         </div>
         <div className="text-sm font-black text-[#16201F] mb-3">{q.q}</div>
         <div className="grid gap-2">
-          {q.opts.map((opt, idx) => (
+          {shuffledOpts.map((opt, idx) => (
             <button
-              key={idx}
+              key={`${quizIdx}-${idx}`}
               type="button"
               onClick={() => {
-                if (idx === q.ans) {
+                if (opt.isCorrect) {
                   const next = quizIdx + 1;
                   if (next >= mission.questions.length) {
                     setQuizMsg('全部答對！');
@@ -335,7 +346,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
               }}
               className="w-full text-left rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#085A53] transition cursor-pointer"
             >
-              {opt}
+              {opt.text}
             </button>
           ))}
         </div>
