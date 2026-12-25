@@ -14,6 +14,7 @@ import {
   Star
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
+import { drawTownWatermark } from '../utils/townShapes';
 
 const MOTTOS = [
   '中央高度 × 國際視野 × 在地人才 × 新世代戰力',
@@ -132,6 +133,17 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+
+    // Aspect-safe selected township watermark background (handles tall, wide, or irregular shapes)
+    const selectedTownObj = TOWNS_20.find((t) => t.name === town);
+    if (selectedTownObj) {
+      drawTownWatermark(ctx, selectedTownObj.id, selectedTownObj.name, {
+        x: 260,
+        y: 36,
+        w: 460,
+        h: 490
+      });
+    }
 
     // Top accent stripe
     ctx.fillStyle = accent;
