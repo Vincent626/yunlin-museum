@@ -233,11 +233,15 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const [holdPct, setHoldPct] = useState(0);
   const holdTimer = useRef(null);
   const scratchCanvas = useRef(null);
+  const isScratchingRef = useRef(false);
+  const scratchDoneRef = useRef(false);
   const [scratchPct, setScratchPct] = useState(0);
 
   useEffect(() => {
+    scratchDoneRef.current = false;
+    isScratchingRef.current = false;
     return () => clearInterval(holdTimer.current);
-  }, []);
+  }, [townId]);
 
   useEffect(() => {
     if (mission.type !== 'scratch' || !scratchCanvas.current) return;
@@ -393,41 +397,104 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'scratch') {
-    const handleMove = (e) => {
-      if (e.buttons !== 1 && e.pointerType === 'mouse') return;
+    const TARGET_CLEAR_RATIO = 0.55; // Must actually clear 55% of the foil surface
+
+    const calcRealClearedPct = (ctx) => {
+      const data = ctx.getImageData(0, 0, 280, 130).data;
+      let cleared = 0;
+      let total = 0;
+      // Sample every 4th pixel for fast, accurate area measurement
+      for (let i = 3; i < data.length; i += 16) {
+        total++;
+        if (data[i] < 128) cleared++;
+      }
+      return Math.min(100, Math.round((cleared / total / TARGET_CLEAR_RATIO) * 100));
+    };
+
+    const scratchAt = (e) => {
+      if (scratchDoneRef.current) return;
       const cv = scratchCanvas.current;
-      const ctx = cv.getContext('2d');
+      if (!cv) return;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
       const rect = cv.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 280;
       const y = ((e.clientY - rect.top) / rect.height) * 130;
       ctx.globalCompositeOperation = 'destination-out';
       ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.arc(x, y, 20, 0, Math.PI * 2);
       ctx.fill();
-      setScratchPct((p) => {
-        const next = Math.min(100, p + 5);
-        if (next >= 100 && p < 100) setTimeout(onComplete, 200);
-        return next;
-      });
+
+      const pct = calcRealClearedPct(ctx);
+      setScratchPct(pct);
+      if (pct >= 100 && !scratchDoneRef.current) {
+        scratchDoneRef.current = true;
+        setTimeout(onComplete, 250);
+      }
     };
+
+    const isTaixi = townId === 'taixi';
+
     return (
       <div className="text-center">
-        <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border border-[#E0E8E6] bg-[#FEF5E6] grid place-items-center">
-          <div className="flex flex-col items-center text-base font-black text-[#B33A2B]">
+        <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border-2 border-[#E79A2E] bg-white shadow-sm grid place-items-center">
+          {/* Illustrated Underlay Artwork */}
+          <svg
+            viewBox="0 0 280 130"
+            className="absolute inset-0 h-full w-full pointer-events-none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="bgScratch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={isTaixi ? '#E8F3F6' : '#FFF7E6'} />
+                <stop offset="100%" stopColor={isTaixi ? '#D0E6EE' : '#FDE8C4'} />
+              </linearGradient>
+            </defs>
+            <rect width="280" height="130" fill="url(#bgScratch)" />
+            {isTaixi ? (
+              <>
+                <circle cx="220" cy="36" r="22" fill="#E79A2E" opacity="0.85" />
+                <path d="M0 95 Q70 80 140 95 T280 95 L280 130 L0 130 Z" fill="#2E7D8A" opacity="0.35" />
+                <path d="M0 108 Q70 96 140 108 T280 108 L280 130 L0 130 Z" fill="#1B4F6E" opacity="0.45" />
+              </>
+            ) : (
+              <>
+                <circle cx="140" cy="65" r="56" fill="#E79A2E" opacity="0.16" />
+                <path d="M40 108 Q140 72 240 108 L230 116 L50 116 Z" fill="#B33A2B" opacity="0.22" />
+                <path d="M68 116 H212 V130 H68 Z" fill="#085A53" opacity="0.15" />
+              </>
+            )}
+            <rect x="6" y="6" width="268" height="118" rx="12" fill="none" stroke="#E79A2E" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
+          </svg>
+
+          <div className="relative z-0 flex flex-col items-center text-base font-black text-[#B33A2B] pointer-events-none">
             <Award className="h-6 w-6 mb-1 text-[#E79A2E]" />
-            <span>{townId === 'taixi' ? '臺西海口夢幻夕照' : '北港媽祖保佑'}</span>
+            <span>{isTaixi ? '臺西海口夢幻夕照' : '北港媽祖保佑'}</span>
             <span className="text-xs font-bold text-[#16201F]">平安順遂・萬事大吉</span>
           </div>
+
           <canvas
             ref={scratchCanvas}
             width={280}
             height={130}
-            onPointerMove={handleMove}
-            onPointerDown={handleMove}
-            className="absolute inset-0 h-full w-full touch-none cursor-crosshair"
+            onPointerDown={(e) => {
+              isScratchingRef.current = true;
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              scratchAt(e);
+            }}
+            onPointerMove={(e) => {
+              if (!isScratchingRef.current) return;
+              scratchAt(e);
+            }}
+            onPointerUp={() => {
+              isScratchingRef.current = false;
+            }}
+            onPointerCancel={() => {
+              isScratchingRef.current = false;
+            }}
+            className="absolute inset-0 z-10 h-full w-full touch-none cursor-crosshair"
           />
         </div>
-        <p className="mt-2 text-xs font-bold text-[#5A6B69]">刮開進度：{scratchPct}%</p>
+        <p className="mt-2 text-xs font-bold text-[#5A6B69]">真實刮開進度：{scratchPct}%（需刮開一半以上）</p>
       </div>
     );
   }
