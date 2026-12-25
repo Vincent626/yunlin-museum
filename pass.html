@@ -163,6 +163,9 @@
     let theme = saved?.theme || 'green';
     let motto = saved?.motto || MOTTOS[0];
     let photoImg = null;
+    const logoImg = new Image();
+    logoImg.onload = () => drawCard();
+    logoImg.src = './assets/new-yunlin-logo.jpg';
 
     if (saved) {
       nameEl.value = saved.name || '';
@@ -269,6 +272,25 @@
         const dh = photoImg.height * scale;
         ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
         ctx.restore();
+      } else if (logoImg.complete && logoImg.naturalWidth) {
+        ctx.save();
+        roundRect(px + 10, py + 10, pw - 20, ph - 20, 16);
+        ctx.clip();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(px + 10, py + 10, pw - 20, ph - 20);
+        const pad = 16;
+        const mw = pw - pad * 2;
+        const mh = 260;
+        const sc = Math.min(mw / logoImg.width, mh / logoImg.height);
+        const dw = logoImg.width * sc;
+        const dh = logoImg.height * sc;
+        ctx.drawImage(logoImg, px + (pw - dw) / 2, py + 36, dw, dh);
+        ctx.restore();
+        ctx.fillStyle = ink;
+        ctx.font = '900 26px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`★ ${stars} / 6 境達成`, px + pw / 2, py + 345);
+        ctx.textAlign = 'left';
       } else {
         // Shield emblem
         ctx.fillStyle = '#005B55';
