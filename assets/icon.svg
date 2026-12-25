@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <path d="M64 8 L112 24 V64 C112 92 88 112 64 120 C40 112 16 92 16 64 V24 Z" fill="#005B55" stroke="#1A1A1A" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M38 56 L58 38 L88 46 L94 74 L68 88 L36 78 Z" fill="#E79A2E" stroke="#1A1A1A" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="26" y="84" width="76" height="20" rx="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="4"/>
+  <text x="64" y="99" text-anchor="middle" font-size="12" font-weight="900" fill="#1A1A1A" font-family="sans-serif">拚拚拚</text>
+</svg>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#005B55">
+  <title>六境雲林｜地方議題與願景</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/site.css">
+  <style>
+    .issues-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .issues-grid { grid-template-columns: 1fr; }
+    }
+    .issue-card {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .issue-card.voted {
+      background: #FFF8EB;
+    }
+    .issue-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head" id="head"></header>
+
+  <main class="page">
+    <div class="section-head">
+      <div>
+        <h1 style="margin:0;font-size:26px;font-weight:900;">📌 新雲林願景｜在地人才 × 新世代戰力</h1>
+        <p style="margin:4px 0 0;color:var(--muted);font-size:14px;font-weight:700;" id="voteSummary">選出你最有感的雲林地方議題</p>
+      </div>
+      <a class="btn sm secondary" href="./index.html">回六境地圖</a>
+    </div>
+
+    <div class="issues-grid" id="issuesGrid"></div>
+  </main>
+
+  <script type="module">
+    import { ISSUES } from './js/data.js';
+    import { getIssueVotes, toggleIssueVote } from './js/storage.js';
+    import { renderHeader, registerPWA, showToast } from './js/site-ui.js';
+
+    renderHeader('issues');
+    registerPWA();
+
+    function render() {
+      const votes = getIssueVotes();
+      const count = Object.keys(votes).length;
+      document.getElementById('voteSummary').textContent =
+        count > 0 ? `你已標記 ${count} 項最有感的新雲林議題` : '點選「我對這題有感」標記你最關心的雲林未來方向';
+
+      const grid = document.getElementById('issuesGrid');
+      grid.innerHTML = ISSUES.map((item) => {
+        const voted = Boolean(votes[item.id]);
+        return `
+          <article class="issue-card ${voted ? 'voted' : ''}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="issue-tag">${item.tag}</span>
+                <small style="font-weight:800;color:var(--muted);">${item.town}</small>
+              </div>
+              <h2 style="margin:0 0 8px;font-size:18px;font-weight:900;">${item.title}</h2>
+              <p style="margin:0;font-size:14px;color:var(--muted);">${item.summary}</p>
+            </div>
+            <div>
+              <button type="button" class="btn sm ${voted ? 'gold' : 'secondary'}" data-id="${item.id}">
+                ${voted ? '🧡 已標記最有感' : '👍 我對這題有感'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const updated = toggleIssueVote(btn.dataset.id);
+          render();
+          if (updated[btn.dataset.id]) showToast('已加入你的有感議題清單！');
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

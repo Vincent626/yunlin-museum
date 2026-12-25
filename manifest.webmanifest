@@ -1,0 +1,19 @@
+{
+  "name": "六境雲林・雲林堅果證",
+  "short_name": "六境雲林",
+  "description": "六境雲林，選一境走進去。雲林 20 鄉鎮市文化徑、行動任務與城市禮物電子兌換券。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#005B55",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

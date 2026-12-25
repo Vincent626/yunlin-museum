@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#005B55">
+  <title>六境雲林｜雲林堅果證</title>
+  <meta name="description" content="六境雲林，選一境走進去。涵蓋 20 鄉鎮市文化徑、線上行動任務與農會店家電子兌換券。">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+  <header class="site-head" id="head"></header>
+
+  <section class="map-shell" aria-label="六境雲林 2.5D 互動地圖">
+    <div class="map-frame">
+      <div class="map-topbar">
+        <div class="map-title-group">
+          <h1>六境雲林，選一境走進去</h1>
+          <p>掃碼即玩、免下載免註冊｜完成行動任務領電子兌換券，點亮雲林堅果證六星！</p>
+        </div>
+        <div class="map-stats">
+          <span class="progress-pill" id="progressPill">堅果證進度 ★ 0 / 6</span>
+          <a class="btn sm gold" href="./pass.html">領取雲林堅果證</a>
+        </div>
+      </div>
+      <div class="iso-viewport" id="isoViewport"></div>
+      <div class="map-legend">
+        <span>🗺️ 地景六境：雲・林・溪・海・田・廟（涵蓋雲林 20 鄉鎮市 20 條文化徑）</span>
+        <span>🎫 線上任務 → 電子兌換券 → 線下 QR 核銷 → 堅果證亮一星</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="page">
+    <div class="section-head">
+      <h2>地景六境舞台</h2>
+      <span style="font-size:14px;color:var(--muted);font-weight:700;">在地人才 × 新世代戰力｜點選一境探索文化徑與城市禮物</span>
+    </div>
+
+    <ol class="flags" id="flags"></ol>
+
+    <div class="all-banner" id="allBanner" hidden>
+      🌟 恭喜六星全亮！你已解鎖「雲林堅果證」榮譽金框，快去 <a href="./pass.html" style="color:var(--primary);text-decoration:underline;">堅果證頁面</a> 或 <a href="./gifts.html" style="color:var(--primary);text-decoration:underline;">禮物館</a> 下載紀念圖卡！
+    </div>
+
+    <div class="flat-dock">
+      <button type="button" class="btn gold" id="openBlessBtn">💌 給雲林的祝福</button>
+      <a class="btn secondary" href="./gifts.html">🎁 20 件城市禮物</a>
+      <a class="btn secondary" href="./issues.html">📌 雲林地方議題</a>
+      <a class="btn" href="./pass.html">🪪 製作雲林堅果證</a>
+    </div>
+  </main>
+
+  <!-- 六境舞台與電子兌換券彈窗 -->
+  <div class="modal-backdrop" id="townModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="modal-close" id="mClose" type="button" aria-label="關閉">✕</button>
+      <div class="stage-hero">
+        <div class="stage-icon" id="mIcon"></div>
+        <div>
+          <small id="mStation"></small>
+          <h2 id="mTitle"></h2>
+          <p id="mTheme"></p>
+        </div>
+      </div>
+
+      <div style="font-size:13px;font-weight:900;color:var(--primary);">選擇本境鄉鎮文化徑與城市禮物：</div>
+      <div class="town-chip-row" id="mTownChips"></div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>🥾 文化徑與帶路人</h3>
+          <p id="mSitePlace" style="font-weight:800;margin-bottom:4px;"></p>
+          <p id="mSiteTime" style="color:var(--muted);margin-bottom:4px;"></p>
+          <p id="mSiteHighlight" style="font-weight:800;color:var(--primary);"></p>
+        </div>
+        <div class="info-box">
+          <h3>🎯 本境行動任務</h3>
+          <p id="mMissionTitle" style="font-weight:900;margin-bottom:4px;"></p>
+          <p style="color:var(--muted);">任務是行動，不是消費；完成即領電子兌換券。</p>
+        </div>
+      </div>
+
+      <div class="game-stage" id="mGameStage"></div>
+
+      <div class="game-hud" id="mHudWrap">
+        <div class="hud-bar"><i id="mHudBar"></i></div>
+        <span id="mHudText">準備開始</span>
+      </div>
+
+      <div class="voucher-box" id="mVoucherBox" hidden>
+        <div class="voucher-row">
+          <div class="qr-frame" id="mQrFrame"></div>
+          <div style="flex:1;min-width:200px;">
+            <div id="mVoucherTitle" style="font-size:17px;font-weight:900;margin-bottom:4px;"></div>
+            <div id="mVoucherSub" style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:10px;"></div>
+            <form id="mRedeemForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="mRedeemCode" type="text" maxlength="6" placeholder="店員核銷碼（示範 8888）" style="padding:8px 10px;border:2px solid var(--ink);border-radius:8px;width:190px;background:#fff;">
+              <button type="submit" class="btn sm gold">確認核銷兌換</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 祝福留言牆彈窗 -->
+  <div class="modal-backdrop" id="blessModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+      <button class="modal-close" id="bClose" type="button" aria-label="關閉">✕</button>
+      <h2 id="bTitle" style="margin:0 0 6px;font-size:22px;font-weight:900;">💌 給雲林的祝福與願景</h2>
+      <p style="margin:0 0 12px;font-size:14px;color:var(--muted);font-weight:700;">點選一句祝福送給雲林，或寫下你對這片土地的期待：</p>
+      <form class="bless-input-row" id="blessForm">
+        <input type="text" id="blessInput" maxlength="48" placeholder="寫下給雲林的一句話（最多 48 字）">
+        <button type="submit" class="btn sm">送出</button>
+      </form>
+      <div class="bless-options" id="blessOptions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

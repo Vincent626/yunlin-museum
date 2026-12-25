@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#005B55">
+  <title>六境雲林｜雲林堅果證產生器</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/site.css">
+  <style>
+    .pass-wrap {
+      max-width: 1120px;
+      margin: 22px auto 60px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .pass-wrap { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 15px; font-weight: 900; margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .style-pick { display: flex; gap: 10px; margin-bottom: 14px; }
+    .style-btn {
+      flex: 1;
+      padding: 10px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .style-btn[aria-pressed="true"] {
+      background: var(--orange);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .preview-box {
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    #passCanvas {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head" id="head"></header>
+
+  <main class="pass-wrap">
+    <section class="panel">
+      <h1 style="margin:0 0 6px;font-size:23px;font-weight:900;">🪪 雲林堅果證產生器</h1>
+      <p style="margin:0 0 16px;font-size:14px;color:var(--muted);font-weight:700;">
+        免註冊、不上傳。每完成一境任務，堅果證自動亮一星並升級框線！
+      </p>
+
+      <div class="field">
+        <label for="pName">持證人姓名 / 暱稱</label>
+        <input id="pName" type="text" maxlength="12" placeholder="例如：雲林小農、王小明">
+      </div>
+
+      <div class="field">
+        <label for="pTown">代表鄉鎮市分會</label>
+        <select id="pTown"></select>
+      </div>
+
+      <div class="field">
+        <label for="pRole">探索身分稱號</label>
+        <select id="pRole">
+          <option value="新世代戰力">新世代戰力</option>
+          <option value="六境山海旅人">六境山海旅人</option>
+          <option value="在地帶路人">在地帶路人</option>
+          <option value="稻穗守護者">稻穗守護者</option>
+          <option value="媽祖香路行者">媽祖香路行者</option>
+          <option value="海口吃貨團">海口吃貨團</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>堅果證視覺款式</label>
+        <div class="style-pick">
+          <button type="button" class="style-btn" data-theme="green" aria-pressed="true">🛡️ 深湖綠盾牌款</button>
+          <button type="button" class="style-btn" data-theme="orange" aria-pressed="false">⚡ 雲林橘閃耀款</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pPhoto">大頭照（選填，未上傳則顯示雲林盾牌圖騰）</label>
+        <input id="pPhoto" type="file" accept="image/*">
+        <button type="button" id="pPhotoClear" class="btn sm secondary" style="margin-top:8px;" hidden>清除照片</button>
+      </div>
+
+      <button type="button" id="rerollBtn" class="btn secondary" style="width:100%;margin-bottom:10px;">🎲 換一句新雲林口號</button>
+      <button type="button" id="saveDownloadBtn" class="btn" style="width:100%;">⬇️ 儲存並下載雲林堅果證</button>
+    </section>
+
+    <section class="preview-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:16px;" id="tierHint">即時堅果證預覽</strong>
+        <span style="font-size:13px;color:var(--primary);font-weight:900;" id="serialHint"></span>
+      </div>
+      <canvas id="passCanvas" width="1200" height="780"></canvas>
+    </section>
+  </main>
+
+  <script type="module">
+    import { renderHeader, registerPWA, showToast } from './js/site-ui.js';
+    import { getCard, saveCard, getStarsCount, getRealmsDone } from './js/storage.js';
+    import { REALMS, TOWNS_20 } from './js/data.js';
+
+    renderHeader('pass');
+    registerPWA();
+
+    const MOTTOS = [
+      '中央高度 × 國際視野 × 在地人才 × 新世代戰力',
+      '六境雲林，選一境走進去・一起拚拚拚',
+      '慢步濁水溪畔，把山海平原的風景收進口袋',
+      '從太平老街到成龍濕地，每一步都算數'
+    ];
+
+    const townSelect = document.getElementById('pTown');
+    townSelect.innerHTML = TOWNS_20.map((t) => `<option value="${t.name}">${t.name}</option>`).join('');
+
+    const cv = document.getElementById('passCanvas');
+    const ctx = cv.getContext('2d');
+    const nameEl = document.getElementById('pName');
+    const roleEl = document.getElementById('pRole');
+    const photoEl = document.getElementById('pPhoto');
+    const clearEl = document.getElementById('pPhotoClear');
+    const serialHint = document.getElementById('serialHint');
+    const tierHint = document.getElementById('tierHint');
+
+    let saved = getCard();
+    let serial = saved?.serial || String(Math.floor(1000 + Math.random() * 9000));
+    let theme = saved?.theme || 'green';
+    let motto = saved?.motto || MOTTOS[0];
+    let photoImg = null;
+
+    if (saved) {
+      nameEl.value = saved.name || '';
+      if (saved.town) townSelect.value = saved.town;
+      if (saved.role) roleEl.value = saved.role;
+    }
+
+    const stars = getStarsCount();
+    const tierName = stars >= 6 ? '榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
+    tierHint.textContent = `堅果證等級：${tierName}（★ ${stars}/6）`;
+    serialHint.textContent = `堅果證編號 No.${serial}`;
+
+    function updateThemeButtons() {
+      document.querySelectorAll('.style-btn').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.theme === theme));
+      });
+    }
+    updateThemeButtons();
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawCard() {
+      const W = 1200, H = 780, DARK = 580;
+      const primary = theme === 'green' ? '#005B55' : '#E79A2E';
+      const accent = theme === 'green' ? '#E79A2E' : '#005B55';
+      const ink = '#1A1A1A';
+      const realmsDone = getRealmsDone();
+      const tierBorder = stars >= 6 ? '#FFD23F' : stars >= 3 ? '#D6E0DF' : '#E79A2E';
+
+      ctx.fillStyle = primary;
+      ctx.fillRect(0, 0, W, DARK);
+
+      // Outer tier frame
+      ctx.strokeStyle = tierBorder;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, W - 14, H - 14);
+
+      // Top text
+      ctx.fillStyle = theme === 'green' ? '#E79A2E' : '#1A1A1A';
+      ctx.font = '900 22px "Noto Sans TC", sans-serif';
+      ctx.fillText('SIX REALMS OF YUNLIN・雲林堅果證', 54, 72);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 58px "Noto Sans TC", sans-serif';
+      ctx.fillText('六境雲林行動展', 54, 142);
+
+      // 6 Realm Stars Row
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(54, 174, 660, 96, 16);
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      REALMS.forEach((r, idx) => {
+        const cx = 112 + idx * 102;
+        const cy = 222;
+        const lit = Boolean(realmsDone[r.id]);
+        ctx.fillStyle = lit ? '#E79A2E' : '#E6ECEB';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = lit ? ink : '#6D7A78';
+        ctx.font = '900 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lit ? `${r.char}★` : r.char, cx, cy + 8);
+      });
+      ctx.textAlign = 'left';
+
+      // Motto banner
+      ctx.fillStyle = ink;
+      roundRect(54, 304, 660, 92, 14);
+      ctx.fill();
+      ctx.fillStyle = '#E79A2E';
+      ctx.font = '900 24px "Noto Sans TC", sans-serif';
+      ctx.fillText(motto, 78, 358);
+
+      // Tier & serial note
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 22px "Noto Sans TC", sans-serif';
+      ctx.fillText(`等級：${tierName}  ｜  NO.${serial}`, 54, 456);
+
+      // Right photo or emblem
+      const px = 800, py = 74, pw = 330, ph = 390;
+      ctx.fillStyle = '#FFFFFF';
+      roundRect(px, py, pw, ph, 22);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      if (photoImg) {
+        ctx.save();
+        roundRect(px + 10, py + 10, pw - 20, ph - 20, 16);
+        ctx.clip();
+        const scale = Math.max((pw - 20) / photoImg.width, (ph - 20) / photoImg.height);
+        const dw = photoImg.width * scale;
+        const dh = photoImg.height * scale;
+        ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+        ctx.restore();
+      } else {
+        // Shield emblem
+        ctx.fillStyle = '#005B55';
+        ctx.beginPath();
+        ctx.moveTo(px + 165, py + 54);
+        ctx.lineTo(px + 265, py + 90);
+        ctx.lineTo(px + 265, py + 190);
+        ctx.quadraticCurveTo(px + 265, py + 255, px + 165, py + 290);
+        ctx.quadraticCurveTo(px + 65, py + 255, px + 65, py + 190);
+        ctx.lineTo(px + 65, py + 90);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#E79A2E';
+        ctx.beginPath();
+        ctx.arc(px + 165, py + 165, 48, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 28px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('拚拚拚', px + 165, py + 175);
+        ctx.fillStyle = ink;
+        ctx.font = '900 26px "Noto Sans TC", sans-serif';
+        ctx.fillText(`★ ${stars} / 6 境達成`, px + 165, py + 345);
+        ctx.textAlign = 'left';
+      }
+
+      // Bottom White Strip
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(14, DARK, W - 28, H - DARK - 14);
+      ctx.fillStyle = accent;
+      ctx.fillRect(14, DARK, W - 28, 8);
+
+      const today = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const cols = [
+        { x: 54, label: '持證人姓名', val: nameEl.value.trim() || '雲林旅人' },
+        { x: 370, label: '代表鄉鎮分會', val: townSelect.value },
+        { x: 670, label: '探索身分', val: roleEl.value },
+        { x: 960, label: '發證日期', val: today }
+      ];
+
+      cols.forEach((c, idx) => {
+        if (idx > 0) {
+          ctx.fillStyle = '#D4DFDD';
+          ctx.fillRect(c.x - 24, DARK + 42, 2, 110);
+        }
+        ctx.fillStyle = '#55605E';
+        ctx.font = '800 20px "Noto Sans TC", sans-serif';
+        ctx.fillText(c.label, c.x, DARK + 68);
+        ctx.fillStyle = ink;
+        ctx.font = '900 36px "Noto Sans TC", sans-serif';
+        ctx.fillText(c.val, c.x, DARK + 126);
+      });
+    }
+
+    [nameEl, townSelect, roleEl].forEach((el) => el.addEventListener('input', drawCard));
+
+    document.querySelectorAll('.style-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        theme = b.dataset.theme;
+        updateThemeButtons();
+        drawCard();
+      });
+    });
+
+    document.getElementById('rerollBtn').addEventListener('click', () => {
+      const others = MOTTOS.filter((m) => m !== motto);
+      motto = others[Math.floor(Math.random() * others.length)];
+      drawCard();
+    });
+
+    photoEl.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          photoImg = img;
+          clearEl.hidden = false;
+          drawCard();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearEl.addEventListener('click', () => {
+      photoImg = null;
+      photoEl.value = '';
+      clearEl.hidden = true;
+      drawCard();
+    });
+
+    document.getElementById('saveDownloadBtn').addEventListener('click', () => {
+      const name = nameEl.value.trim() || '雲林旅人';
+      const savedCard = saveCard({ name, town: townSelect.value, role: roleEl.value, theme, motto, serial });
+      serial = savedCard.serial;
+      serialHint.textContent = `堅果證編號 No.${serial}`;
+      renderHeader('pass');
+      drawCard();
+
+      const ext = photoImg ? 'jpg' : 'png';
+      const mime = photoImg ? 'image/jpeg' : 'image/png';
+      cv.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `雲林堅果證-${name}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('雲林堅果證已儲存並開始下載！');
+      }, mime, 0.92);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(drawCard);
+    }
+    drawCard();
+  </script>
+</body>
+</html>
