@@ -1,17 +1,14 @@
-const CACHE_NAME = 'yunlin-museum-v1';
+const CACHE_NAME = 'yunlin-museum-v2';
 const ASSETS = [
   './',
-  './index.html',
-  './gifts.html',
-  './issues.html',
-  './pass.html',
   './manifest.webmanifest',
-  './assets/icon.svg',
+  './assets/new-yunlin.jpg',
   './css/site.css',
   './js/data.js',
   './js/storage.js',
   './js/map25d.js',
   './js/games.js',
+  './js/site-ui.js',
   './js/app.js'
 ];
 
@@ -33,16 +30,25 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  // For page navigations, always go network-first and avoid serving redirected responses from cache
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('./'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === 'basic') {
+        if (resp && resp.status === 200 && !resp.redirected && resp.type === 'basic') {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });

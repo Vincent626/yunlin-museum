@@ -10,16 +10,16 @@ export function renderHeader(activePage) {
   const redeemedCount = Object.values(getVouchers()).filter((v) => v.status === 'redeemed').length;
 
   const navItems = [
-    { href: './index.html', key: 'home', label: '六境地圖' },
-    { href: './douliu-mvp/index.html', key: 'douliu', label: '斗六首發' },
-    { href: './gifts.html', key: 'gifts', label: `20件禮物 (${redeemedCount}/20)` },
-    { href: './issues.html', key: 'issues', label: '地方議題' },
-    { href: './pass.html', key: 'pass', label: card ? `堅果證 ★${stars}/${REALMS.length}` : '領取堅果證', cta: true }
+    { href: './', key: 'home', label: '六境地圖' },
+    { href: './douliu-mvp/', key: 'douliu', label: '斗六首發' },
+    { href: './gifts', key: 'gifts', label: `20件禮物 (${redeemedCount}/20)` },
+    { href: './issues', key: 'issues', label: '地方議題' },
+    { href: './pass', key: 'pass', label: card ? `堅果證 ★${stars}/${REALMS.length}` : '領取堅果證', cta: true }
   ];
 
   host.innerHTML = `
     <div class="site-head-inner">
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./">
         <img class="brand-ci" src="./assets/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚">
         <div class="brand-text">
           <strong>六境雲林・雲林堅果證</strong>
