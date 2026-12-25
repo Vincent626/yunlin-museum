@@ -237,11 +237,47 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const scratchDoneRef = useRef(false);
   const [scratchPct, setScratchPct] = useState(0);
 
+  // Memory game state
+  const [flipped, setFlipped] = useState([]);
+  const [matched, setMatched] = useState([]);
+
+  // Timing game state
+  const [cursorPos, setCursorPos] = useState(50);
+  const [timingHits, setTimingHits] = useState(0);
+  const [timingMsg, setTimingMsg] = useState('');
+
   useEffect(() => {
     scratchDoneRef.current = false;
     isScratchingRef.current = false;
+    setFlipped([]);
+    setMatched([]);
+    setTimingHits(0);
+    setTimingMsg('');
     return () => clearInterval(holdTimer.current);
   }, [townId]);
+
+  useEffect(() => {
+    if (mission.type !== 'timing' || isDone) return;
+    let raf;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const s = (now - t0) / 1000;
+      setCursorPos(50 + Math.sin(s * 3.1) * 45);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [mission.type, isDone, townId]);
+
+  const memoryCards = useMemo(() => {
+    if (mission.type !== 'memory') return [];
+    const deck = [...mission.pairs, ...mission.pairs].map((label, i) => ({ id: i, label }));
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }, [mission, townId]);
 
   useEffect(() => {
     if (mission.type !== 'scratch' || !scratchCanvas.current) return;
@@ -392,6 +428,94 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         >
           按住開始熟成
         </button>
+      </div>
+    );
+  }
+
+  if (mission.type === 'memory') {
+    const handleFlip = (idx) => {
+      if (flipped.includes(idx) || matched.includes(memoryCards[idx].label) || flipped.length >= 2) return;
+      const next = [...flipped, idx];
+      setFlipped(next);
+      if (next.length === 2) {
+        const [a, b] = next;
+        if (memoryCards[a].label === memoryCards[b].label) {
+          const nextMatched = [...matched, memoryCards[a].label];
+          setMatched(nextMatched);
+          setFlipped([]);
+          if (nextMatched.length >= mission.pairs.length) {
+            setTimeout(onComplete, 260);
+          }
+        } else {
+          setTimeout(() => setFlipped([]), 650);
+        }
+      }
+    };
+
+    return (
+      <div className="text-center">
+        <div className="grid grid-cols-3 gap-2.5 max-w-sm mx-auto mb-3">
+          {memoryCards.map((c, idx) => {
+            const isOpen = flipped.includes(idx) || matched.includes(c.label);
+            const isDoneCard = matched.includes(c.label);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => handleFlip(idx)}
+                className={`h-16 rounded-xl border text-xs font-black transition cursor-pointer px-1 ${
+                  isDoneCard
+                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#9A5B06]'
+                    : isOpen
+                    ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
+                    : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53]'
+                }`}
+              >
+                {isOpen ? c.label : '翻開'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">
+          已配對：{matched.length} / {mission.pairs.length} 組
+        </p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'timing') {
+    const target = mission.target || 2;
+    const handleTapTiming = () => {
+      const inZone = cursorPos >= 36 && cursorPos <= 64;
+      if (inZone) {
+        const next = timingHits + 1;
+        setTimingHits(next);
+        setTimingMsg('精準命中！');
+        if (next >= target) {
+          setTimeout(onComplete, 240);
+        }
+      } else {
+        setTimingMsg('差一點，瞄準中間綠色區間再點一次！');
+      }
+    };
+
+    return (
+      <div className="text-center">
+        <div className="relative mx-auto mb-4 h-7 w-full max-w-sm rounded-full bg-white border border-[#DCE5E3] overflow-hidden">
+          <div className="absolute top-0 bottom-0 left-[36%] w-[28%] bg-[#E9F3F1] border-x-2 border-[#085A53]" />
+          <div
+            className="absolute top-0.5 bottom-0.5 w-3 -translate-x-1/2 rounded-full bg-[#E79A2E] shadow-xs"
+            style={{ left: `${cursorPos}%` }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={handleTapTiming}
+          className="rounded-xl bg-[#085A53] px-6 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] transition cursor-pointer"
+        >
+          {mission.actionLabel || '鎖定'}（{timingHits} / {target}）
+        </button>
+        {timingMsg && <p className="mt-2 text-xs font-extrabold text-[#085A53]">{timingMsg}</p>}
       </div>
     );
   }
