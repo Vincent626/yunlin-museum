@@ -15,7 +15,9 @@ import {
   ZoomIn,
   Move,
   RotateCcw,
-  Upload
+  Upload,
+  Sparkles,
+  Smartphone
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
@@ -86,6 +88,7 @@ function drawStamp(ctx, cx, cy, r, accentColor) {
 
 export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const cvRef = useRef(null);
+  const cardWrapRef = useRef(null);
   const fileInputRef = useRef(null);
   const grainCanvas = useMemo(() => createGrainCanvas(), []);
   const [name, setName] = useState(card?.name || '');
@@ -97,12 +100,19 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const [photoImg, setPhotoImg] = useState(null);
   const [photoName, setPhotoName] = useState('');
   const [photoZoom, setPhotoZoom] = useState(1);
-  // Normalized pan (-1 to 1) clamped strictly inside frame boundaries
   const [photoPan, setPhotoPan] = useState({ x: 0, y: 0 });
   const [logoImg, setLogoImg] = useState(null);
 
+  // SSR Holographic state (rx, ry tilt degrees, gx/gy light % 0..100, angle deg)
+  const [holo, setHolo] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, angle: 125 });
+  const [needsGyroBtn, setNeedsGyroBtn] = useState(
+    () => typeof window !== 'undefined' && typeof window.DeviceOrientationEvent?.requestPermission === 'function'
+  );
+  const [gyroActive, setGyroActive] = useState(false);
+
   const stars = Object.keys(realmsDone).length;
-  const tierName = stars >= 6 ? '榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
+  const isSSR = stars >= 6;
+  const tierName = isSSR ? 'SSR 榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
 
   useEffect(() => {
     let active = true;
@@ -116,6 +126,96 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       active = false;
     };
   }, []);
+
+  // SSR organic shimmer + Gyroscope listener when all 6 realms are completed
+  useEffect(() => {
+    if (!isSSR) return;
+
+    const handleOrientation = (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      const nx = Math.max(-1, Math.min(1, e.gamma / 35));
+      const ny = Math.max(-1, Math.min(1, (e.beta - 35) / 35));
+      setHolo({
+        rx: -ny * 7,
+        ry: nx * 7,
+        gx: 50 + nx * 42,
+        gy: 50 + ny * 42,
+        angle: 120 + nx * 65 + ny * 35
+      });
+    };
+
+    if (!needsGyroBtn || gyroActive) {
+      window.addEventListener('deviceorientation', handleOrientation);
+    }
+
+    // Gentle randomized/organic shimmer when idle
+    const seedA = Math.random() * 10;
+    const seedB = Math.random() * 10;
+    let raf;
+    let lastMove = 0;
+    const onPointerTouch = () => {
+      lastMove = performance.now();
+    };
+    window.addEventListener('pointermove', onPointerTouch, { passive: true });
+
+    const tick = (now) => {
+      if (now - lastMove > 1400 && !gyroActive) {
+        const t = now / 1000;
+        const dx = Math.sin(t * 1.1 + seedA) * 28 + Math.cos(t * 0.6 + seedB) * 12;
+        const dy = Math.cos(t * 0.9 + seedB) * 24 + Math.sin(t * 0.5 + seedA) * 10;
+        setHolo((prev) => ({
+          ...prev,
+          gx: 50 + dx,
+          gy: 50 + dy,
+          angle: (125 + t * 28 + dx) % 360
+        }));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('pointermove', onPointerTouch);
+    };
+  }, [isSSR, needsGyroBtn, gyroActive]);
+
+  async function enableGyro() {
+    try {
+      const res = await window.DeviceOrientationEvent.requestPermission();
+      if (res === 'granted') {
+        setGyroActive(true);
+        setNeedsGyroBtn(false);
+        onToast('已開啟手機陀螺儀 SSR 閃卡體感！');
+      } else {
+        onToast('未授權陀螺儀權限');
+      }
+    } catch {
+      onToast('此裝置不支援陀螺儀授權');
+    }
+  }
+
+  function handleCardMouseMove(e) {
+    if (!isSSR || !cardWrapRef.current) return;
+    const rect = cardWrapRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const nx = px * 2 - 1;
+    const ny = py * 2 - 1;
+    setHolo({
+      rx: -ny * 6.5,
+      ry: nx * 6.5,
+      gx: px * 100,
+      gy: py * 100,
+      angle: 110 + nx * 70 + ny * 40
+    });
+  }
+
+  function handleCardMouseLeave() {
+    if (!isSSR) return;
+    setHolo((prev) => ({ ...prev, rx: 0, ry: 0 }));
+  }
 
   useEffect(() => {
     const cv = cvRef.current;
@@ -156,7 +256,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
 
     ctx.fillStyle = accent;
     ctx.font = '800 20px "Noto Sans TC", sans-serif';
-    ctx.fillText('SIX REALMS OF YUNLIN・2026', 54, 66);
+    ctx.fillText(isSSR ? 'SSR EDITION・SIX REALMS OF YUNLIN' : 'SIX REALMS OF YUNLIN・2026', 54, 66);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 58px "Noto Sans TC", sans-serif';
@@ -171,6 +271,24 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.fillStyle = '#6A5E51';
     ctx.font = '700 15px "Noto Sans TC", sans-serif';
     ctx.fillText(`YUNLIN PASSPORT  •  NO.${serial}`, 84, 238);
+
+    // SSR Badge on card when all 6 realms completed
+    if (isSSR) {
+      const grad = ctx.createLinearGradient(432, 166, 560, 252);
+      grad.addColorStop(0, '#FFD23F');
+      grad.addColorStop(0.5, '#FFF3B0');
+      grad.addColorStop(1, '#E79A2E');
+      ctx.fillStyle = grad;
+      roundRectPath(ctx, 434, 174, 138, 70, 14);
+      ctx.fill();
+      ctx.fillStyle = ink;
+      ctx.font = '900 30px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SSR', 503, 214);
+      ctx.font = '800 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('六境全制霸', 503, 234);
+      ctx.textAlign = 'left';
+    }
 
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
     roundRectPath(ctx, 54, 276, 650, 86, 16);
@@ -207,7 +325,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.font = '700 20px "Noto Sans TC", sans-serif';
     ctx.fillText(`等級：${tierName}  ｜  本證僅證實持證人走進雲林六境`, 54, 524);
 
-    // Right Photo / CI Panel with strict boundary clipping
+    // Right Photo / CI Panel
     const px = 774, py = 56, pw = 370, ph = 420;
     ctx.fillStyle = '#FFFFFF';
     roundRectPath(ctx, px, py, pw, ph, 22);
@@ -226,13 +344,10 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       roundRectPath(ctx, ix, iy, iw, ih, 16);
       ctx.clip();
 
-      // Base cover scale ensures image ALWAYS covers the full inner box (no blank gaps/broken edges)
       const baseScale = Math.max(iw / photoImg.width, ih / photoImg.height);
       const actualScale = baseScale * photoZoom;
       const dw = photoImg.width * actualScale;
       const dh = photoImg.height * actualScale;
-
-      // Strict boundary clamping so image edges never pull inside the clip box
       const maxOffsetX = Math.max(0, (dw - iw) / 2);
       const maxOffsetY = Math.max(0, (dh - ih) / 2);
       const dx = ix + (iw - dw) / 2 + photoPan.x * maxOffsetX;
@@ -297,12 +412,25 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
 
     drawStamp(ctx, 1098, DARK - 12, 62, theme === 'green' ? '#E79A2E' : '#085A53');
 
+    // SSR holographic border drawn onto Canvas when exported
+    if (isSSR) {
+      const holoBorder = ctx.createLinearGradient(0, 0, W, H);
+      holoBorder.addColorStop(0, '#FFD23F');
+      holoBorder.addColorStop(0.25, '#5FFBF1');
+      holoBorder.addColorStop(0.5, '#FF7EB3');
+      holoBorder.addColorStop(0.75, '#E79A2E');
+      holoBorder.addColorStop(1, '#FFD23F');
+      ctx.strokeStyle = holoBorder;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, W - 14, H - 14);
+    }
+
     ctx.save();
     ctx.globalAlpha = 0.45;
     ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat');
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-  }, [name, town, role, theme, motto, serial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, tierName, grainCanvas]);
+  }, [name, town, role, theme, motto, serial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, isSSR, tierName, grainCanvas]);
 
   function handleFileChange(e) {
     const f = e.target.files?.[0];
@@ -353,6 +481,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     }, mime, 0.92);
   }
 
+  const ssrBorderGradient = `linear-gradient(${holo.angle}deg, #FFD23F 0%, #5FFBF1 24%, #FF7EB3 50%, #E79A2E 76%, #FFD23F 100%)`;
+  const ssrGlareBg = `radial-gradient(circle at ${holo.gx}% ${holo.gy}%, rgba(255,255,255,0.42) 0%, rgba(95,251,241,0.18) 28%, rgba(255,126,179,0.14) 52%, transparent 72%)`;
+
   return (
     <div className="mx-auto max-w-6xl px-5 py-7 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
       <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm space-y-4">
@@ -361,7 +492,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
             <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
           </h1>
           <p className="text-xs font-semibold text-[#5A6B69] mt-1">
-            免註冊、不上傳伺服器。每完成一境任務，堅果證自動亮一星！
+            免註冊、不上傳伺服器。集滿六境即解鎖 SSR 閃卡特效！
           </p>
         </div>
 
@@ -435,7 +566,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
           </div>
         </div>
 
-        {/* Prominent Upload Box + Safe Boundary Controls */}
         <div>
           <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
             <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照／紀念照片（選填）
@@ -494,7 +624,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
                   max="2.5"
                   step="0.05"
                   value={photoZoom}
-                  onChange={(e) => setPhotoZoom( parseFloat(e.target.value) )}
+                  onChange={(e) => setPhotoZoom(parseFloat(e.target.value))}
                   className="w-full accent-[#085A53] cursor-pointer"
                 />
               </div>
@@ -560,9 +690,61 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
           <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#16201F]">
             <Star className="h-4 w-4 text-[#E79A2E] fill-current" /> 等級：{tierName}（{stars}/6）
           </span>
-          <span className="text-xs font-extrabold text-[#085A53]">編號 No.{serial}</span>
+          <div className="flex items-center gap-2">
+            {isSSR && needsGyroBtn && (
+              <button
+                type="button"
+                onClick={enableGyro}
+                className="inline-flex items-center gap-1 rounded-full bg-[#FEF5E6] px-3 py-1 text-xs font-extrabold text-[#9A5B06] border border-[#E79A2E] cursor-pointer"
+              >
+                <Smartphone className="h-3.5 w-3.5" /> 開啟陀螺儀閃卡
+              </button>
+            )}
+            <span className="text-xs font-extrabold text-[#085A53]">編號 No.{serial}</span>
+          </div>
         </div>
-        <canvas ref={cvRef} width={1200} height={780} className="w-full h-auto rounded-2xl border border-[#E0E8E6]" />
+
+        {/* SSR Holographic Foil Wrapper */}
+        <div
+          ref={cardWrapRef}
+          onMouseMove={handleCardMouseMove}
+          onMouseLeave={handleCardMouseLeave}
+          style={
+            isSSR
+              ? {
+                  background: ssrBorderGradient,
+                  transform: `perspective(1100px) rotateX(${holo.rx}deg) rotateY(${holo.ry}deg)`,
+                  transition: 'transform 120ms ease-out'
+                }
+              : undefined
+          }
+          className={isSSR ? 'relative rounded-[20px] p-[6px] shadow-xl' : 'relative'}
+        >
+          <canvas
+            ref={cvRef}
+            width={1200}
+            height={780}
+            className="w-full h-auto rounded-2xl border border-[#E0E8E6] block"
+          />
+
+          {isSSR && (
+            <div
+              aria-hidden="true"
+              style={{
+                background: `${ssrGlareBg}, linear-gradient(${holo.angle}deg, transparent 22%, rgba(255,255,255,0.22) 45%, rgba(95,251,241,0.18) 50%, rgba(255,126,179,0.16) 55%, transparent 78%)`,
+                mixBlendMode: 'overlay'
+              }}
+              className="pointer-events-none absolute inset-[6px] rounded-2xl"
+            />
+          )}
+        </div>
+
+        <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#5A6B69]">
+          <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" />
+          {isSSR
+            ? 'SSR 六境閃卡已啟動：移動滑鼠或傾斜手機即可觀看雷射折射光影！'
+            : `再完成 ${6 - stars} 個境的任一鄉鎮任務，即可解鎖 SSR 動態閃卡邊框！`}
+        </p>
       </section>
     </div>
   );
