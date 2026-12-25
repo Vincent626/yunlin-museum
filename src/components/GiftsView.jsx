@@ -17,7 +17,7 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
             <Gift className="h-6 w-6 text-[#E79A2E]" /> 20 件雲林城市禮物與電子兌換券
           </h1>
           <p className="text-sm font-semibold text-[#5A6B69] mt-1">
-            堅果證已亮 ★ {stars} / 6 星｜已兌換 {redeemedCount} / 20 件農會與店家城市禮物
+            堅果證已亮 {stars} / 6 星｜已兌換 {redeemedCount} / 20 件農會與店家城市禮物
           </p>
         </div>
         <button
@@ -90,7 +90,7 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
                         : 'bg-[#F5F7F6] text-[#5A6B69]'
                     }`}
                   >
-                    {redeemed ? '✓ 已兌換' : unlocked ? '可核銷' : '未解鎖'}
+                    {redeemed ? '已兌換' : unlocked ? '可核銷' : '未解鎖'}
                   </span>
                 </div>
                 <h3 className="text-base font-black text-[#16201F] mb-1.5">

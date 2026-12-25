@@ -22,6 +22,17 @@ const MOTTOS = [
   '從太平老街到成龍濕地，每一步都算數'
 ];
 
+function roundRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const cvRef = useRef(null);
   const [name, setName] = useState(card?.name || '');
@@ -31,25 +42,25 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const [motto, setMotto] = useState(card?.motto || MOTTOS[0]);
   const [serial, setSerial] = useState(card?.serial || String(Math.floor(1000 + Math.random() * 9000)));
   const [photoImg, setPhotoImg] = useState(null);
-  const logoImgRef = useRef(null);
+  const [logoImg, setLogoImg] = useState(null);
 
   const stars = Object.keys(realmsDone).length;
   const tierName = stars >= 6 ? '榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
 
   useEffect(() => {
+    let active = true;
     const img = new Image();
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
-      logoImgRef.current = img;
-      draw();
+      if (active) setLogoImg(img);
     };
-    img.src = '/new-yunlin.jpg';
+    img.src = `/new-yunlin.jpg?v=2`;
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
-    draw();
-  });
-
-  function draw() {
     const cv = cvRef.current;
     if (!cv) return;
     const ctx = cv.getContext('2d');
@@ -75,8 +86,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.fillText('六境雲林行動展', 54, 142);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.roundRect(54, 174, 660, 96, 18);
+    roundRectPath(ctx, 54, 174, 660, 96, 18);
     ctx.fill();
 
     REALMS.forEach((r, idx) => {
@@ -90,13 +100,12 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.fillStyle = lit ? '#FFFFFF' : '#5A6B69';
       ctx.font = '900 22px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(lit ? `${r.char}★` : r.char, cx, cy + 8);
+      ctx.fillText(r.char, cx, cy + 8);
     });
     ctx.textAlign = 'left';
 
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath();
-    ctx.roundRect(54, 304, 660, 88, 16);
+    roundRectPath(ctx, 54, 304, 660, 88, 16);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 24px "Noto Sans TC", sans-serif';
@@ -108,35 +117,46 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
 
     const px = 796, py = 72, pw = 340, ph = 396;
     ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.roundRect(px, py, pw, ph, 22);
+    roundRectPath(ctx, px, py, pw, ph, 22);
     ctx.fill();
 
     if (photoImg) {
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(px + 10, py + 10, pw - 20, ph - 20, 16);
+      roundRectPath(ctx, px + 10, py + 10, pw - 20, ph - 20, 16);
       ctx.clip();
       const sc = Math.max((pw - 20) / photoImg.width, (ph - 20) / photoImg.height);
       const dw = photoImg.width * sc;
       const dh = photoImg.height * sc;
       ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
       ctx.restore();
-    } else if (logoImgRef.current) {
-      const logo = logoImgRef.current;
+    } else if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(px + 10, py + 10, pw - 20, ph - 20, 16);
+      roundRectPath(ctx, px + 10, py + 10, pw - 20, ph - 20, 16);
       ctx.clip();
-      const sc = Math.min((pw - 32) / logo.width, 270 / logo.height);
-      const dw = logo.width * sc;
-      const dh = logo.height * sc;
-      ctx.drawImage(logo, px + (pw - dw) / 2, py + 32, dw, dh);
+      const sc = Math.min((pw - 32) / logoImg.width, 260 / logoImg.height);
+      const dw = logoImg.width * sc;
+      const dh = logoImg.height * sc;
+      ctx.drawImage(logoImg, px + (pw - dw) / 2, py + 36, dw, dh);
       ctx.restore();
       ctx.fillStyle = ink;
       ctx.font = '900 24px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`★ ${stars} / 6 境達成`, px + pw / 2, py + 350);
+      ctx.fillText(`${stars} / 6 境達成`, px + pw / 2, py + 348);
+      ctx.textAlign = 'left';
+    } else {
+      // Fallback vector shield while image loads
+      ctx.fillStyle = '#085A53';
+      roundRectPath(ctx, px + 70, py + 60, 200, 190, 20);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 32px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('新雲林', px + pw / 2, py + 145);
+      ctx.fillStyle = '#E79A2E';
+      ctx.font = '900 24px "Noto Sans TC", sans-serif';
+      ctx.fillText('拚拚拚', px + pw / 2, py + 195);
+      ctx.fillStyle = ink;
+      ctx.fillText(`${stars} / 6 境達成`, px + pw / 2, py + 348);
       ctx.textAlign = 'left';
     }
 
@@ -164,7 +184,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.font = '900 36px "Noto Sans TC", sans-serif';
       ctx.fillText(c.val, c.x, DARK + 126);
     });
-  }
+  }, [name, town, role, theme, motto, serial, photoImg, logoImg, realmsDone, stars, tierName]);
 
   function handleSaveAndDownload() {
     const cleanName = name.trim() || '雲林旅人';

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
-import { X, MapPin, Target, QrCode, CheckCircle2, Sparkles, Compass } from 'lucide-react';
+import { X, MapPin, Target, QrCode, CheckCircle2, Sparkles, Compass, Coffee, Cherry, Lamp, Award } from 'lucide-react';
 import { TOWNS_20 } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 
@@ -168,7 +168,7 @@ export default function RealmModal({
                 </div>
                 <p className="text-xs font-semibold text-[#5A6B69] mb-2.5">
                   {isRedeemed
-                    ? `核銷時間：${new Date(voucher.redeemedAt).toLocaleString('zh-TW')}｜堅果證已亮星 ★`
+                    ? `核銷時間：${new Date(voucher.redeemedAt).toLocaleString('zh-TW')}｜堅果證已亮星`
                     : '到合作農會／店家出示真實 QR Code 或輸入店員確認碼（示範碼 8888）即可核銷'}
                 </p>
                 {!isRedeemed && (
@@ -227,7 +227,7 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 16px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('✨ 滑動刮開金箔 ✨', 140, 72);
+    ctx.fillText('滑動刮開金箔', 140, 72);
   }, [mission.type, realm.id]);
 
   if (isDone) {
@@ -259,11 +259,17 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
                   setTapCount(next);
                   if (next >= target) setTimeout(onComplete, 200);
                 }}
-                className={`rounded-xl py-2.5 text-xl border transition cursor-pointer ${
-                  lit ? 'bg-[#FEF5E6] border-[#E79A2E]' : 'bg-white border-[#DCE5E3] hover:border-[#085A53]'
+                className={`grid place-items-center rounded-xl py-3 border transition cursor-pointer ${
+                  lit ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]' : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
                 }`}
               >
-                {lit ? (isCoffee ? '☕' : '✨') : isCoffee ? '🍒' : '🏮'}
+                {lit ? (
+                  isCoffee ? <Coffee className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />
+                ) : isCoffee ? (
+                  <Cherry className="h-5 w-5" />
+                ) : (
+                  <Lamp className="h-5 w-5" />
+                )}
               </button>
             );
           })}
@@ -374,9 +380,10 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
     return (
       <div className="text-center">
         <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border border-[#E0E8E6] bg-[#FEF5E6] grid place-items-center">
-          <div className="text-base font-black text-[#B33A2B]">
-            🏮 北港媽祖保佑
-            <div className="text-xs font-bold text-[#16201F]">平安順遂・萬事大吉</div>
+          <div className="flex flex-col items-center text-base font-black text-[#B33A2B]">
+            <Award className="h-6 w-6 mb-1 text-[#E79A2E]" />
+            <span>北港媽祖保佑</span>
+            <span className="text-xs font-bold text-[#16201F]">平安順遂・萬事大吉</span>
           </div>
           <canvas
             ref={scratchCanvas}
