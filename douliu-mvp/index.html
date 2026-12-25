@@ -3,333 +3,212 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#005B55">
-  <title>斗六行動展 MVP｜六境雲林・林境</title>
+  <meta name="theme-color" content="#085A53">
+  <title>斗六行動展 MVP｜新雲林・林境</title>
   <meta name="description" content="從斗六開始！太平老街徑 3 站走讀、完成行動任務領斗六農會電子兌換券，點亮你的雲林堅果證。">
-  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/new-yunlin.jpg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css">
   <style>
-    :root {
-      --bg: #F2F5F4;
-      --white: #FFFFFF;
-      --ink: #1A1A1A;
-      --muted: #55605E;
-      --line: #D4DFDD;
-      --primary: #005B55;
-      --primary-dark: #00423E;
-      --orange: #E79A2E;
-      --shadow: 4px 4px 0 var(--ink);
-      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-      padding-bottom: 56px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      border-bottom: 4px solid var(--orange);
-      padding: 14px 16px;
-    }
-    .head-in {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 900;
-      font-size: 17px;
-    }
-    .brand img { width: 34px; height: 34px; }
-    .pill {
-      background: var(--ink);
-      color: var(--orange);
-      font-size: 13px;
-      font-weight: 900;
-      padding: 5px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .wrap {
-      max-width: 680px;
-      margin: 18px auto 0;
-      padding: 0 14px;
+    .mvp-wrap {
+      max-width: 760px;
+      margin: 22px auto 64px;
+      padding: 0 20px;
       display: grid;
-      gap: 16px;
+      gap: 20px;
     }
-    .card {
-      background: var(--white);
-      border: 3px solid var(--ink);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-      padding: 18px;
+    .mvp-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
     }
-    .tag {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+    .mvp-card.accent-top::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--ci-green), var(--ci-orange));
     }
-    h1, h2, h3 { margin: 0 0 6px; font-weight: 900; }
-    h1 { font-size: 24px; }
-    h2 { font-size: 19px; }
-    p { margin: 0; font-size: 15px; }
-    .muted { color: var(--muted); font-size: 14px; font-weight: 700; }
-    .btn {
-      display: inline-flex;
+    .mvp-hero {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 20px;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 11px 18px;
-      border: 3px solid var(--ink);
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font: inherit;
-      font-weight: 900;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink);
-      text-decoration: none;
     }
-    .btn.gold { background: var(--orange); color: var(--ink); }
-    .btn.secondary { background: #fff; color: var(--ink); }
-    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    @media (max-width: 600px) {
+      .mvp-hero { grid-template-columns: 1fr; text-align: center; }
+      .mvp-hero img { margin: 0 auto; max-width: 200px; }
+    }
     .stops {
       display: grid;
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 640px) {
+      .stops { grid-template-columns: 1fr; }
     }
     .stop-item {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 12px;
-      border: 2px solid var(--line);
-      border-radius: 12px;
-      background: #F7FAF9;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg);
     }
     .stop-no {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 900;
-      display: grid;
+      display: inline-grid;
       place-items: center;
-      flex-shrink: 0;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin: 12px 0;
-      flex-wrap: wrap;
-    }
-    .tab {
-      padding: 8px 14px;
-      border: 2.5px solid var(--ink);
-      border-radius: 999px;
-      background: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--ci-green);
+      color: #fff;
+      font-size: 13px;
       font-weight: 900;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .tab.active {
-      background: var(--orange);
+      margin-bottom: 6px;
     }
     .lantern-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 12px 0;
+      gap: 10px;
+      margin: 14px 0;
     }
     .lantern-btn {
-      padding: 12px 0;
-      border: 2.5px solid var(--ink);
+      padding: 14px 0;
+      border: 1.5px solid var(--line);
       border-radius: 12px;
-      background: #fff;
-      font-size: 22px;
+      background: var(--surface);
+      font-size: 24px;
       cursor: pointer;
+      transition: all .15s ease;
     }
+    .lantern-btn:hover { border-color: var(--ci-green); }
     .lantern-btn.lit {
-      background: #FFF3DA;
+      background: var(--ci-orange-soft);
+      border-color: var(--ci-orange);
     }
-    .voucher {
-      border: 3px dashed var(--ink);
-      border-radius: 16px;
-      background: #FFF9EC;
-      padding: 16px;
-    }
-    .voucher-flex {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .qr-box {
-      width: 104px;
-      height: 104px;
-      background: #fff;
-      border: 2.5px solid var(--ink);
+    .field-input {
+      padding: 10px 14px;
+      border: 1.5px solid var(--line);
       border-radius: 10px;
-      padding: 6px;
-      flex-shrink: 0;
-    }
-    input[type="text"] {
-      padding: 10px 12px;
-      border: 2.5px solid var(--ink);
-      border-radius: 10px;
-      font: inherit;
-      font-weight: 700;
       background: #fff;
     }
     canvas {
       width: 100%;
       height: auto;
-      border: 2.5px solid var(--ink);
-      border-radius: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
       display: block;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--ink);
-      color: var(--orange);
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 2px solid var(--orange);
-      font-weight: 900;
-      font-size: 14px;
-      z-index: 99;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="head-in">
-      <div class="brand">
-        <img src="../assets/icon.svg" alt="六境雲林">
-        <span>斗六行動展 MVP｜林境</span>
-      </div>
-      <span class="pill" id="starPill">林境之星 ☆ 未點亮</span>
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="brand" href="../index.html">
+        <img class="brand-ci" src="../assets/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚">
+        <div class="brand-text">
+          <strong>斗六行動展 MVP｜林境</strong>
+          <span>六境雲林・首發示範站</span>
+        </div>
+      </a>
+      <nav class="head-nav">
+        <span class="stat-chip" id="starPill">☆ 林境之星未點亮</span>
+        <a class="nav-pill" href="../index.html">← 回六境全圖</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="mvp-wrap">
     <!-- 1. 活動總覽 & 太平老街徑 -->
-    <section class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+    <section class="mvp-card accent-top">
+      <div class="mvp-hero">
+        <img src="../assets/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" style="border-radius:12px;border:1px solid var(--line);">
         <div>
-          <span class="tag">六境雲林・首發示範站</span>
-          <h1>斗六市｜太平老街徑</h1>
+          <span class="hero-kicker">免下載 App・免註冊・掃碼即玩</span>
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:900;">斗六市｜太平老街徑</h1>
+          <p style="margin:0;font-size:14px;color:var(--muted);">走讀三站 → 完成行動任務 → 領斗六農會電子兌換券，點亮你的雲林堅果證第一星。</p>
         </div>
-        <img src="../assets/new-yunlin-logo.svg" alt="新雲林 NEW YUNLIN 拚拚拚" style="height:68px;width:auto;border-radius:10px;border:2px solid var(--line);">
       </div>
-      <p class="muted">免下載 App、免註冊｜走讀三站 → 完成任務 → 領斗六農會電子兌換券</p>
 
       <div class="stops">
         <div class="stop-item">
-          <div class="stop-no">1</div>
-          <div>
-            <strong>太平老街</strong>
-            <p class="muted">百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。</p>
-          </div>
+          <span class="stop-no">1</span>
+          <div style="font-weight:900;margin-bottom:2px;">太平老街</div>
+          <p style="margin:0;font-size:13px;color:var(--muted);">百年巴洛克山牆街屋，感受斗六步行記憶。</p>
         </div>
         <div class="stop-item">
-          <div class="stop-no">2</div>
-          <div>
-            <strong>行啟記念館</strong>
-            <p class="muted">老樹蔭下的文化客廳，假日不定期有在地市集與展覽。</p>
-          </div>
+          <span class="stop-no">2</span>
+          <div style="font-weight:900;margin-bottom:2px;">行啟記念館</div>
+          <p style="margin:0;font-size:13px;color:var(--muted);">老樹蔭下的文化客廳，假日市集與展覽。</p>
         </div>
         <div class="stop-item">
-          <div class="stop-no">3</div>
-          <div>
-            <strong>雲中街生活聚落</strong>
-            <p class="muted">日式木造宿舍群與青年咖啡香，在地人才的慢活基地。</p>
-          </div>
+          <span class="stop-no">3</span>
+          <div style="font-weight:900;margin-bottom:2px;">雲中街生活聚落</div>
+          <p style="margin:0;font-size:13px;color:var(--muted);">日式木造宿舍與青年咖啡香的慢活基地。</p>
         </div>
       </div>
     </section>
 
-    <!-- 2. 斗六行動任務（含現場 + 室內備案） -->
-    <section class="card">
-      <span class="tag">STEP 1｜完成斗六行動任務</span>
-      <h2>選一個方式完成任務</h2>
-      <p class="muted">任務是行動，不是消費。雨天或室內也能輕鬆完成！</p>
+    <!-- 2. 斗六行動任務 -->
+    <section class="mvp-card">
+      <span class="hero-kicker">STEP 1｜完成斗六行動任務</span>
+      <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;">選一個方式完成任務</h2>
+      <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">任務是行動，不是消費。室內或雨天也能輕鬆完成！</p>
 
-      <div class="tabs">
-        <button type="button" class="tab active" data-mode="lantern">🏮 點亮老街 8 盞花燈（室內推薦）</button>
-        <button type="button" class="tab" data-mode="bless">✍️ 寫一句給斗六的話</button>
+      <div class="town-chip-row">
+        <button type="button" class="town-chip active" data-mode="lantern">🏮 點亮老街 8 盞花燈</button>
+        <button type="button" class="town-chip" data-mode="bless">✍️ 寫一句給斗六的話</button>
       </div>
 
       <div id="modeLantern">
-        <p class="muted">點擊下方 8 盞花燈，為晚上的太平老街點亮光影：</p>
         <div class="lantern-grid" id="lanternGrid"></div>
-        <p id="lanternStatus" style="font-weight:900;color:var(--primary);">已點亮 0 / 8 盞</p>
+        <p id="lanternStatus" style="margin:0;font-weight:800;color:var(--ci-green);font-size:14px;">已點亮 0 / 8 盞</p>
       </div>
 
       <div id="modeBless" hidden>
-        <p class="muted" style="margin-bottom:8px;">寫下對斗六老街或這趟旅行的一句祝福：</p>
-        <form id="blessForm" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="blessInput" type="text" maxlength="40" placeholder="例如：願太平老街一直這麼溫暖" style="flex:1;min-width:200px;">
+        <form id="blessForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="blessInput" class="field-input" type="text" maxlength="40" placeholder="例如：願太平老街一直這麼溫暖" style="flex:1;min-width:200px;">
           <button type="submit" class="btn gold">送出並完成任務</button>
         </form>
       </div>
     </section>
 
     <!-- 3. 電子兌換券 & 免系統核銷 -->
-    <section class="card" id="voucherCard" hidden>
-      <span class="tag" style="background:var(--orange);color:var(--ink);">STEP 2｜領取電子兌換券</span>
-      <div class="voucher">
-        <div class="voucher-flex">
-          <div class="qr-box" id="qrBox"></div>
+    <section class="mvp-card" id="voucherCard" hidden>
+      <span class="hero-kicker" style="background:var(--ci-orange-soft);color:#9A5B06;">STEP 2｜領取電子兌換券</span>
+      <div class="voucher-box" style="margin-top:8px;">
+        <div class="voucher-row">
+          <div class="qr-frame" id="qrBox"></div>
           <div style="flex:1;min-width:200px;">
-            <h2 id="vTitle">🎫 斗六文旦／農會體驗小禮</h2>
-            <p class="muted" id="vSub">庫存狀態：充足｜請於斗六農會或合作店家出示核銷</p>
-            <form id="redeemForm" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <input id="redeemCode" type="text" maxlength="6" placeholder="店員確認碼（示範 8888）" style="width:190px;">
-              <button type="submit" class="btn">確認核銷兌換</button>
+            <h2 id="vTitle" style="margin:0 0 4px;font-size:18px;font-weight:900;">🎫 斗六文旦／農會體驗小禮</h2>
+            <p id="vSub" style="margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600;">庫存狀態：充足｜請於斗六農會或合作店家出示核銷</p>
+            <form id="redeemForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="redeemCode" class="field-input" type="text" maxlength="6" placeholder="店員確認碼（示範 8888）" style="width:190px;">
+              <button type="submit" class="btn sm">確認核銷兌換</button>
             </form>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. 斗六堅果證（Canvas 生成） -->
-    <section class="card">
-      <span class="tag">STEP 3｜你的斗六堅果證</span>
-      <h2>輸入暱稱，立即生成分享圖卡</h2>
-      <div style="display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap;">
-        <input id="userName" type="text" maxlength="10" placeholder="輸入你的暱稱（預設：斗六旅人）" style="flex:1;min-width:180px;">
+    <!-- 4. 斗六堅果證 -->
+    <section class="mvp-card">
+      <span class="hero-kicker">STEP 3｜你的斗六堅果證</span>
+      <h2 style="margin:0 0 10px;font-size:20px;font-weight:900;">輸入暱稱，立即生成分享圖卡</h2>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <input id="userName" class="field-input" type="text" maxlength="10" placeholder="輸入你的暱稱（預設：斗六旅人）" style="flex:1;min-width:180px;">
         <button type="button" class="btn gold" id="dlCardBtn">⬇️ 下載堅果證</button>
       </div>
       <canvas id="nutCanvas" width="1000" height="560"></canvas>
     </section>
-
-    <div style="text-align:center;">
-      <a class="btn secondary" href="../index.html">← 回到六境雲林完整版</a>
-    </div>
   </main>
 
   <div class="toast" id="toast" hidden></div>
@@ -337,6 +216,9 @@
   <script>
     const KEY = 'yl_douliu_mvp_v1';
     const state = JSON.parse(localStorage.getItem(KEY) || '{"done":false,"redeemed":false,"redeemedAt":null,"name":"斗六旅人","blessing":""}');
+    const ciImg = new Image();
+    ciImg.onload = () => drawNutCard();
+    ciImg.src = '../assets/new-yunlin.jpg';
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -350,10 +232,9 @@
       el._t = setTimeout(() => { el.hidden = true; }, 2500);
     }
 
-    // Tabs
-    document.querySelectorAll('.tab').forEach((btn) => {
+    document.querySelectorAll('.town-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.town-chip').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const mode = btn.dataset.mode;
         document.getElementById('modeLantern').hidden = mode !== 'lantern';
@@ -361,7 +242,6 @@
       });
     });
 
-    // Lantern mini-game
     const grid = document.getElementById('lanternGrid');
     let litCount = 0;
     for (let i = 0; i < 8; i++) {
@@ -382,7 +262,6 @@
     }
     if (state.done) document.getElementById('lanternStatus').textContent = '已完成！太平老街花燈全亮 ✨';
 
-    // Blessing form
     document.getElementById('blessForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const val = document.getElementById('blessInput').value.trim();
@@ -399,19 +278,17 @@
       toast(msg + ' 電子兌換券已解鎖');
     }
 
-    // QR SVG
     function renderQr() {
       let cells = '';
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 7; c++) {
           const on = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2) || ((r * 3 + c * 5) % 2 === 0);
-          if (on) cells += `<rect x="${c * 12 + 8}" y="${r * 12 + 8}" width="10" height="10" fill="#1A1A1A"/>`;
+          if (on) cells += `<rect x="${c * 12 + 8}" y="${r * 12 + 8}" width="10" height="10" rx="2" fill="#085A53"/>`;
         }
       }
       document.getElementById('qrBox').innerHTML = `<svg viewBox="0 0 100 100">${cells}</svg>`;
     }
 
-    // Redeem
     document.getElementById('redeemForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const code = document.getElementById('redeemCode').value.trim();
@@ -426,7 +303,7 @@
 
     function renderStatus() {
       const pill = document.getElementById('starPill');
-      pill.textContent = state.done ? '林境之星 ★ 已點亮' : '林境之星 ☆ 未點亮';
+      pill.textContent = state.done ? '★ 林境之星已點亮' : '☆ 林境之星未點亮';
       document.getElementById('voucherCard').hidden = !state.done;
       if (state.done) {
         renderQr();
@@ -438,7 +315,6 @@
       }
     }
 
-    // Canvas Nut Card
     const nameInput = document.getElementById('userName');
     nameInput.value = state.name === '斗六旅人' ? '' : state.name;
     nameInput.addEventListener('input', () => {
@@ -450,48 +326,60 @@
     function drawNutCard() {
       const cv = document.getElementById('nutCanvas');
       const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#005B55';
+      ctx.fillStyle = '#085A53';
       ctx.fillRect(0, 0, 1000, 560);
-      ctx.strokeStyle = '#E79A2E';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(7, 7, 986, 546);
+      ctx.fillStyle = '#E79A2E';
+      ctx.fillRect(0, 0, 1000, 12);
+
+      // Right CI Logo card
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(690, 48, 260, 220, 18);
+      ctx.fill();
+      if (ciImg.complete && ciImg.naturalWidth) {
+        const sc = Math.min(230 / ciImg.width, 190 / ciImg.height);
+        const dw = ciImg.width * sc;
+        const dh = ciImg.height * sc;
+        ctx.drawImage(ciImg, 690 + (260 - dw) / 2, 48 + (220 - dh) / 2, dw, dh);
+      }
 
       ctx.fillStyle = '#E79A2E';
-      ctx.font = '900 22px "Noto Sans TC", sans-serif';
-      ctx.fillText('SIX REALMS OF YUNLIN・斗六首發站', 48, 66);
+      ctx.font = '800 20px "Noto Sans TC", sans-serif';
+      ctx.fillText('SIX REALMS OF YUNLIN・斗六首發站', 48, 74);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 50px "Noto Sans TC", sans-serif';
-      ctx.fillText('雲林堅果證｜林境斗六', 48, 128);
+      ctx.font = '900 48px "Noto Sans TC", sans-serif';
+      ctx.fillText('雲林堅果證｜林境斗六', 48, 134);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(48, 168, 904, 150);
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(48, 168, 904, 150);
+      ctx.beginPath();
+      ctx.roundRect(48, 174, 610, 140, 16);
+      ctx.fill();
 
-      ctx.fillStyle = '#1A1A1A';
-      ctx.font = '900 42px "Noto Sans TC", sans-serif';
-      ctx.fillText(state.name, 78, 232);
+      ctx.fillStyle = '#16201F';
+      ctx.font = '900 40px "Noto Sans TC", sans-serif';
+      ctx.fillText(state.name, 76, 232);
 
-      ctx.fillStyle = '#005B55';
-      ctx.font = '800 24px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#085A53';
+      ctx.font = '800 22px "Noto Sans TC", sans-serif';
       const statusText = state.redeemed
         ? '★ 林境任務完成 ＋ 已兌換斗六城市禮物'
         : state.done
         ? '★ 林境任務完成（電子兌換券待核銷）'
         : '☆ 太平老街徑探索中';
-      ctx.fillText(statusText, 78, 286);
+      ctx.fillText(statusText, 76, 282);
 
-      ctx.fillStyle = '#1A1A1A';
-      ctx.fillRect(48, 354, 904, 80);
-      ctx.fillStyle = '#E79A2E';
-      ctx.font = '900 24px "Noto Sans TC", sans-serif';
-      ctx.fillText(state.blessing || '太平老街 → 行啟紀念館 → 雲中街生活聚落', 74, 403);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.roundRect(48, 344, 902, 76, 14);
+      ctx.fill();
+      ctx.fillStyle = '#FEF5E6';
+      ctx.font = '700 22px "Noto Sans TC", sans-serif';
+      ctx.fillText(state.blessing || '太平老街 → 行啟紀念館 → 雲中街生活聚落', 74, 390);
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 20px "Noto Sans TC", sans-serif';
-      ctx.fillText('在地人才 × 新世代戰力｜免下載免註冊・掃碼即玩', 48, 496);
+      ctx.fillStyle = '#D6E8E5';
+      ctx.font = '700 18px "Noto Sans TC", sans-serif';
+      ctx.fillText('中央高度 × 國際視野 × 在地人才 × 新世代戰力', 48, 496);
     }
 
     document.getElementById('dlCardBtn').addEventListener('click', () => {

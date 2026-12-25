@@ -10,7 +10,7 @@ import {
   addUserBlessing,
   getCard
 } from './storage.js';
-import { renderHeader, registerPWA, showToast, realmSvgArt, qrSvg } from './site-ui.js';
+import { renderHeader, registerPWA, showToast, qrSvg } from './site-ui.js';
 import { renderIsoMap } from './map25d.js';
 import { mountGame } from './games.js';
 
@@ -22,7 +22,7 @@ let currentTownId = null;
 function renderMain() {
   renderHeader('home');
   const stars = getStarsCount();
-  $('progressPill').textContent = `堅果證進度 ★ ${stars} / ${REALMS.length}`;
+  $('progressPill').textContent = `堅果證 ★ ${stars} / ${REALMS.length}`;
   $('allBanner').hidden = stars < REALMS.length;
 
   renderIsoMap($('isoViewport'), openRealm);
@@ -31,20 +31,24 @@ function renderMain() {
   flagsEl.innerHTML = REALMS.map((r) => {
     const done = isRealmDone(r.id);
     const townCount = TOWNS_20.filter((t) => t.realm === r.id).length;
+    const rc = r.id === 'yun' ? '#6E8582' : r.color;
     return `
       <li>
-        <button type="button" class="flag-card ${done ? 'done' : ''}" data-realm="${r.id}">
-          <span class="flag-no">${r.char}</span>
-          <span class="flag-badge-status">${done ? '已亮星 ★' : `${townCount} 鄉鎮`}</span>
-          <div class="flag-art">${realmSvgArt(r, done)}</div>
-          <b>${r.name}</b>
-          <small>${r.subtitle}</small>
+        <button type="button" class="realm-card ${done ? 'done' : ''}" style="--rc:${rc};" data-realm="${r.id}">
+          <div class="realm-card-top">
+            <span class="realm-badge">${r.char}</span>
+            <span class="realm-status">${done ? '★ 已亮星' : `${townCount} 鄉鎮文化徑`}</span>
+          </div>
+          <div>
+            <h3>${r.name}</h3>
+            <p>${r.subtitle}</p>
+          </div>
         </button>
       </li>
     `;
   }).join('');
 
-  flagsEl.querySelectorAll('.flag-card').forEach((btn) => {
+  flagsEl.querySelectorAll('.realm-card').forEach((btn) => {
     btn.addEventListener('click', () => openRealm(btn.dataset.realm));
   });
 }
@@ -63,7 +67,8 @@ function openRealm(realmId) {
   currentTownId = realmTowns[0]?.id || null;
 
   $('townModal').hidden = false;
-  $('mIcon').innerHTML = realmSvgArt(realm, isRealmDone(realm.id));
+  $('mIcon').textContent = realm.char;
+  $('mIcon').style.background = realm.id === 'yun' ? '#6E8582' : realm.color;
   $('mStation').textContent = `地景六境・${realm.char}境`;
   $('mTitle').textContent = realm.name;
   $('mTheme').textContent = `涵蓋鄉鎮：${realm.subtitle}`;
@@ -141,7 +146,7 @@ function renderVoucherBox() {
   const isRedeemed = v.status === 'redeemed';
 
   $('mQrFrame').innerHTML = qrSvg(`${town.id}-${card?.serial || '0000'}`);
-  $('mVoucherTitle').textContent = isRedeemed ? `✅ 已兌換：${town.gift}` : `🎫 電子兌換券：${town.gift}`;
+  $('mVoucherTitle').textContent = isRedeemed ? `✅ 已兌換：${town.gift}` : `🎫 3. 電子兌換券：${town.gift}`;
   $('mVoucherSub').textContent = isRedeemed
     ? `核銷時間：${new Date(v.redeemedAt).toLocaleString('zh-TW')}｜堅果證已亮星 ★`
     : `到合作農會／店家出示 QR Code 或輸入店員確認碼（示範碼 8888）即可兌換`;
@@ -191,7 +196,7 @@ function renderBlessingsList() {
       (b) => `
       <button type="button" class="bless-row">
         <span>${b.mine ? '🧡 ' : '🌿 '}${b.text}</span>
-        <small style="color:var(--primary);font-weight:900;flex-shrink:0;">送出祝福</small>
+        <small style="color:var(--ci-green);font-weight:800;flex-shrink:0;">送出祝福</small>
       </button>
     `
     )
