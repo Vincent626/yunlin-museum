@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" role="img" aria-label="新雲林 NEW YUNLIN 拚拚拚">
+  <rect width="600" height="460" fill="#FFFFFF" rx="24"/>
+
+  <!-- Left Large Orange Lightning Bolt -->
+  <path d="M52 124 L132 204 L106 204 L154 294 L82 222 L106 222 Z" fill="#E79A2E"/>
+
+  <!-- Right Large Orange Lightning Bolt -->
+  <path d="M548 124 L468 204 L494 204 L446 294 L518 222 L494 222 Z" fill="#E79A2E"/>
+
+  <!-- Top Title: 新雲林 -->
+  <g transform="translate(300, 108) skewX(-8)">
+    <text x="0" y="0" text-anchor="middle" font-size="88" font-weight="900" letter-spacing="4" fill="#005B55" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">新雲林</text>
+  </g>
+
+  <!-- Center Home-Plate Shield -->
+  <path d="M186 142 H414 V288 L300 384 L186 288 Z" fill="#005B55"/>
+
+  <!-- NEW YUNLIN Text -->
+  <text x="300" y="202" text-anchor="middle" font-size="46" font-weight="900" letter-spacing="2" fill="#FFFFFF" font-family="'Arial Black','Noto Sans TC',sans-serif">NEW</text>
+  <text x="300" y="256" text-anchor="middle" font-size="50" font-weight="900" letter-spacing="2" fill="#FFFFFF" font-family="'Arial Black','Noto Sans TC',sans-serif">YUNLIN</text>
+
+  <!-- Yunlin County Silhouette (Orange) -->
+  <path d="M254 296
+           C258 282, 274 274, 294 274
+           C310 274, 326 278, 336 284
+           C342 288, 344 296, 338 304
+           C344 310, 354 314, 348 322
+           C340 328, 326 320, 316 324
+           C306 328, 294 338, 282 336
+           C272 334, 268 324, 260 324
+           C252 324, 248 310, 254 296 Z" fill="#E79A2E"/>
+
+  <!-- Small Flanking Dark-Green Lightning Bolts -->
+  <path d="M174 292 L212 338 L198 338 L224 374 L190 342 L202 342 Z" fill="#005B55"/>
+  <path d="M426 292 L388 338 L402 338 L376 374 L410 342 L398 342 Z" fill="#005B55"/>
+
+  <!-- Bottom Orange Ribbon Tails -->
+  <path d="M204 358 L226 364 L222 390 L198 386 L208 372 Z" fill="#D2841B"/>
+  <path d="M396 358 L374 364 L378 390 L402 386 L392 372 Z" fill="#D2841B"/>
+
+  <!-- Bottom Curved Orange Ribbon -->
+  <path d="M216 360 Q300 384 384 360 L380 398 Q300 422 220 398 Z" fill="#E79A2E" stroke="#FFFFFF" stroke-width="2"/>
+  <path id="ribbonArc" d="M224 389 Q300 411 376 389" fill="none"/>
+  <text font-size="23" font-weight="900" letter-spacing="8" fill="#FFFFFF" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">
+    <textPath href="#ribbonArc" startOffset="50%" text-anchor="middle">拚拚拚</textPath>
+  </text>
+</svg>
