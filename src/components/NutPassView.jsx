@@ -11,7 +11,11 @@ import {
   Download,
   Shuffle,
   Trash2,
-  Star
+  Star,
+  ZoomIn,
+  Move,
+  RotateCcw,
+  Upload
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
@@ -82,6 +86,7 @@ function drawStamp(ctx, cx, cy, r, accentColor) {
 
 export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const cvRef = useRef(null);
+  const fileInputRef = useRef(null);
   const grainCanvas = useMemo(() => createGrainCanvas(), []);
   const [name, setName] = useState(card?.name || '');
   const [town, setTown] = useState(card?.town || '斗六市');
@@ -90,6 +95,10 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const [motto, setMotto] = useState(card?.motto || MOTTOS[0]);
   const [serial, setSerial] = useState(card?.serial || String(Math.floor(1000 + Math.random() * 9000)));
   const [photoImg, setPhotoImg] = useState(null);
+  const [photoName, setPhotoName] = useState('');
+  const [photoZoom, setPhotoZoom] = useState(1);
+  // Normalized pan (-1 to 1) clamped strictly inside frame boundaries
+  const [photoPan, setPhotoPan] = useState({ x: 0, y: 0 });
   const [logoImg, setLogoImg] = useState(null);
 
   const stars = Object.keys(realmsDone).length;
@@ -118,11 +127,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     const cream = '#F6F2EA';
     const ink = '#16201F';
 
-    // Upper card background
     ctx.fillStyle = bgMain;
     ctx.fillRect(0, 0, W, DARK);
 
-    // Subtle geometric diagonal sheen
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,0.03)';
     ctx.beginPath();
@@ -134,7 +141,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.fill();
     ctx.restore();
 
-    // Aspect-safe selected township watermark background (handles tall, wide, or irregular shapes)
     const selectedTownObj = TOWNS_20.find((t) => t.name === town);
     if (selectedTownObj) {
       drawTownWatermark(ctx, selectedTownObj.id, selectedTownObj.name, {
@@ -145,11 +151,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       });
     }
 
-    // Top accent stripe
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, W, 10);
 
-    // Top Kicker + Main Title
     ctx.fillStyle = accent;
     ctx.font = '800 20px "Noto Sans TC", sans-serif';
     ctx.fillText('SIX REALMS OF YUNLIN・2026', 54, 66);
@@ -158,7 +162,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.font = '900 58px "Noto Sans TC", sans-serif';
     ctx.fillText('六境雲林行動展', 54, 134);
 
-    // Cream Membership Badge Pill (inspired by jieshenkongju)
     ctx.fillStyle = cream;
     roundRectPath(ctx, 54, 166, 360, 86, 16);
     ctx.fill();
@@ -169,7 +172,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.font = '700 15px "Noto Sans TC", sans-serif';
     ctx.fillText(`YUNLIN PASSPORT  •  NO.${serial}`, 84, 238);
 
-    // 6-Realm Star Track
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
     roundRectPath(ctx, 54, 276, 650, 86, 16);
     ctx.fill();
@@ -194,7 +196,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     });
     ctx.textAlign = 'left';
 
-    // Orange Callout Banner (Motto)
     ctx.fillStyle = accent;
     roundRectPath(ctx, 54, 386, 650, 84, 12);
     ctx.fill();
@@ -202,12 +203,11 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.fillText(motto, 78, 437);
 
-    // Footnote
     ctx.fillStyle = '#D5E2DF';
     ctx.font = '700 20px "Noto Sans TC", sans-serif';
     ctx.fillText(`等級：${tierName}  ｜  本證僅證實持證人走進雲林六境`, 54, 524);
 
-    // Right Photo / CI Panel
+    // Right Photo / CI Panel with strict boundary clipping
     const px = 774, py = 56, pw = 370, ph = 420;
     ctx.fillStyle = '#FFFFFF';
     roundRectPath(ctx, px, py, pw, ph, 22);
@@ -216,17 +216,31 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     ctx.lineWidth = 5;
     ctx.stroke();
 
-    if (photoImg) {
+    if (photoImg && photoImg.complete && photoImg.naturalWidth > 0) {
+      const ix = px + 10;
+      const iy = py + 10;
+      const iw = pw - 20;
+      const ih = ph - 20;
+
       ctx.save();
-      roundRectPath(ctx, px + 10, py + 10, pw - 20, ph - 20, 16);
+      roundRectPath(ctx, ix, iy, iw, ih, 16);
       ctx.clip();
-      const sc = Math.max((pw - 20) / photoImg.width, (ph - 20) / photoImg.height);
-      const dw = photoImg.width * sc;
-      const dh = photoImg.height * sc;
-      ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+
+      // Base cover scale ensures image ALWAYS covers the full inner box (no blank gaps/broken edges)
+      const baseScale = Math.max(iw / photoImg.width, ih / photoImg.height);
+      const actualScale = baseScale * photoZoom;
+      const dw = photoImg.width * actualScale;
+      const dh = photoImg.height * actualScale;
+
+      // Strict boundary clamping so image edges never pull inside the clip box
+      const maxOffsetX = Math.max(0, (dw - iw) / 2);
+      const maxOffsetY = Math.max(0, (dh - ih) / 2);
+      const dx = ix + (iw - dw) / 2 + photoPan.x * maxOffsetX;
+      const dy = iy + (ih - dh) / 2 + photoPan.y * maxOffsetY;
+
+      ctx.drawImage(photoImg, dx, dy, dw, dh);
       ctx.restore();
     } else if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
-      // Top mini header inside card
       ctx.fillStyle = '#085A53';
       ctx.font = '800 14px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
@@ -241,7 +255,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.drawImage(logoImg, px + (pw - dw) / 2, py + 50 + (286 - dh) / 2, dw, dh);
       ctx.restore();
 
-      // Bottom progress bar inside logo frame
       const barX = px + 36, barY = py + 356, barW = pw - 72;
       ctx.fillStyle = '#E8EEEC';
       roundRectPath(ctx, barX, barY, barW, 12, 6);
@@ -257,7 +270,6 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.textAlign = 'left';
     }
 
-    // Bottom Cream Data Strip
     ctx.fillStyle = cream;
     ctx.fillRect(0, DARK, W, H - DARK);
     ctx.fillStyle = accent;
@@ -283,16 +295,43 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.fillText(c.val, c.x, DARK + 124);
     });
 
-    // Official Steel Stamp straddling seam
     drawStamp(ctx, 1098, DARK - 12, 62, theme === 'green' ? '#E79A2E' : '#085A53');
 
-    // Tactile paper grain overlay
     ctx.save();
     ctx.globalAlpha = 0.45;
     ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat');
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-  }, [name, town, role, theme, motto, serial, photoImg, logoImg, realmsDone, stars, tierName, grainCanvas]);
+  }, [name, town, role, theme, motto, serial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, tierName, grainCanvas]);
+
+  function handleFileChange(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        setPhotoImg(im);
+        setPhotoName(f.name);
+        setPhotoZoom(1);
+        setPhotoPan({ x: 0, y: 0 });
+        onToast('照片已載入，可使用下方滑桿微調大小與位置');
+      };
+      im.onerror = () => {
+        onToast('這張圖片無法讀取，請換一張 JPG 或 PNG 試試');
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+
+  function handleClearPhoto() {
+    setPhotoImg(null);
+    setPhotoName('');
+    setPhotoZoom(1);
+    setPhotoPan({ x: 0, y: 0 });
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
 
   function handleSaveAndDownload() {
     const cleanName = name.trim() || '雲林旅人';
@@ -315,14 +354,14 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-7 grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
+    <div className="mx-auto max-w-6xl px-5 py-7 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
       <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm space-y-4">
         <div>
           <h1 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
             <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
           </h1>
           <p className="text-xs font-semibold text-[#5A6B69] mt-1">
-            免註冊、不上傳。每完成一境任務，堅果證自動亮一星並升級！
+            免註冊、不上傳伺服器。每完成一境任務，堅果證自動亮一星！
           </p>
         </div>
 
@@ -342,7 +381,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
 
         <div>
           <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
-            <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮市分會
+            <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮市分會（同步切換底圖浮水印）
           </label>
           <select
             value={town}
@@ -396,34 +435,103 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
           </div>
         </div>
 
+        {/* Prominent Upload Box + Safe Boundary Controls */}
         <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
-            <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照（選填，未上傳顯示新雲林 CI）
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
+            <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照／紀念照片（選填）
           </label>
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const rd = new FileReader();
-              rd.onload = () => {
-                const im = new Image();
-                im.onload = () => setPhotoImg(im);
-                im.src = rd.result;
-              };
-              rd.readAsDataURL(f);
-            }}
-            className="w-full text-xs"
+            onChange={handleFileChange}
+            className="hidden"
           />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full flex items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[#085A53]/45 bg-[#E9F3F1]/70 px-4 py-3.5 text-sm font-black text-[#085A53] hover:bg-[#E9F3F1] hover:border-[#085A53] transition cursor-pointer"
+          >
+            <Upload className="h-5 w-5 shrink-0" />
+            <span>{photoImg ? `更換照片（${photoName}）` : '點擊上傳大頭照（JPG / PNG）'}</span>
+          </button>
+
           {photoImg && (
-            <button
-              type="button"
-              onClick={() => setPhotoImg(null)}
-              className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#F5F7F6] px-2.5 py-1 text-xs font-bold text-[#5A6B69] cursor-pointer"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> 清除照片
-            </button>
+            <div className="mt-3 rounded-2xl bg-[#F5F7F6] border border-[#DCE5E3] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#085A53]">
+                  <Move className="h-3.5 w-3.5" /> 框內位置與縮放（已鎖定安全邊界）
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPhotoZoom(1);
+                      setPhotoPan({ x: 0, y: 0 });
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A6B69] hover:text-[#085A53] cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" /> 重設
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearPhoto}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B33A2B] cursor-pointer"
+                  >
+                    <Trash2 className="h-3 w-3" /> 移除
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
+                  <span className="inline-flex items-center gap-1"><ZoomIn className="h-3 w-3" /> 縮放比例</span>
+                  <span>{photoZoom.toFixed(2)}x</span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="2.5"
+                  step="0.05"
+                  value={photoZoom}
+                  onChange={(e) => setPhotoZoom( parseFloat(e.target.value) )}
+                  className="w-full accent-[#085A53] cursor-pointer"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
+                    <span>左右移動</span>
+                    <span>{Math.round(photoPan.x * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-1"
+                    max="1"
+                    step="0.05"
+                    value={photoPan.x}
+                    onChange={(e) => setPhotoPan((p) => ({ ...p, x: parseFloat(e.target.value) }))}
+                    className="w-full accent-[#085A53] cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
+                    <span>上下移動</span>
+                    <span>{Math.round(photoPan.y * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-1"
+                    max="1"
+                    step="0.05"
+                    value={photoPan.y}
+                    onChange={(e) => setPhotoPan((p) => ({ ...p, y: parseFloat(e.target.value) }))}
+                    className="w-full accent-[#085A53] cursor-pointer"
+                  />
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
