@@ -235,6 +235,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const [quizMsg, setQuizMsg] = useState('');
   const [holdPct, setHoldPct] = useState(0);
   const holdTimer = useRef(null);
+  const holdDoneRef = useRef(false);
   const scratchCanvas = useRef(null);
   const isScratchingRef = useRef(false);
   const scratchDoneRef = useRef(false);
@@ -252,12 +253,23 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   useEffect(() => {
     scratchDoneRef.current = false;
     isScratchingRef.current = false;
+    holdDoneRef.current = false;
     setFlipped([]);
     setMatched([]);
     setTimingHits(0);
     setTimingMsg('');
     return () => clearInterval(holdTimer.current);
   }, [townId]);
+
+  useEffect(() => {
+    if (mission.type === 'hold' && holdPct >= 100 && !holdDoneRef.current) {
+      holdDoneRef.current = true;
+      clearInterval(holdTimer.current);
+      holdTimer.current = null;
+      const t = setTimeout(onComplete, 200);
+      return () => clearTimeout(t);
+    }
+  }, [holdPct, mission.type, onComplete]);
 
   useEffect(() => {
     if (mission.type !== 'timing' || isDone) return;
@@ -399,37 +411,43 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'hold') {
-    const startHold = () => {
-      if (holdTimer.current) return;
+    const startHold = (e) => {
+      e.preventDefault();
+      if (holdDoneRef.current || holdTimer.current) return;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
       holdTimer.current = setInterval(() => {
-        setHoldPct((p) => {
-          const next = Math.min(100, p + 5);
-          if (next >= 100) {
-            clearInterval(holdTimer.current);
-            holdTimer.current = null;
-            setTimeout(onComplete, 180);
-          }
-          return next;
-        });
-      }, 55);
+        setHoldPct((p) => (p >= 100 ? 100 : Math.min(100, p + 4)));
+      }, 45);
     };
     const stopHold = () => {
-      clearInterval(holdTimer.current);
-      holdTimer.current = null;
+      if (holdTimer.current) {
+        clearInterval(holdTimer.current);
+        holdTimer.current = null;
+      }
     };
     return (
-      <div className="text-center">
-        <div className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white text-2xl font-black text-[#085A53]">
-          {holdPct}%
+      <div className="text-center select-none">
+        <div
+          className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white text-2xl font-black text-[#085A53] transition-transform"
+          style={{
+            background: `conic-gradient(#E79A2E ${holdPct * 3.6}deg, #FFFFFF 0deg)`
+          }}
+        >
+          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white">
+            {holdPct}%
+          </span>
         </div>
         <button
           type="button"
           onPointerDown={startHold}
           onPointerUp={stopHold}
-          onPointerLeave={stopHold}
-          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm select-none touch-none cursor-pointer"
+          onPointerCancel={stopHold}
+          onLostPointerCapture={stopHold}
+          onContextMenu={(e) => e.preventDefault()}
+          style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+          className="rounded-xl bg-[#E79A2E] px-6 py-3 text-sm font-black text-white shadow-sm select-none touch-none cursor-pointer active:scale-95 transition"
         >
-          按住開始熟成
+          按住不放開始熟成
         </button>
       </div>
     );
