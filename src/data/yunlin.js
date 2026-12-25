@@ -4,9 +4,8 @@ export const REALMS = [
     char: '雲',
     name: '雲境・山雲雲霧',
     subtitle: '古坑・林內',
-    color: '#005B55',
-    bg: '#F2F5F4',
-    accent: '#E79A2E',
+    color: '#6E8582',
+    pos3d: [2.6, 0.4, 0.4],
     iso: { x: 745, y: 270 },
     blessing: '願淺山雲霧與咖啡香成為旅人最療癒的風景。',
     mission: {
@@ -23,9 +22,8 @@ export const REALMS = [
     char: '林',
     name: '林境・林木老街',
     subtitle: '斗六・斗南',
-    color: '#005B55',
-    bg: '#E8F3F1',
-    accent: '#E79A2E',
+    color: '#085A53',
+    pos3d: [1.3, 0.25, -0.3],
     iso: { x: 605, y: 220 },
     blessing: '願百年老街與綠蔭見證新世代的創意發光。',
     mission: {
@@ -43,8 +41,7 @@ export const REALMS = [
     name: '溪境・濁水溪畔',
     subtitle: '西螺・二崙・崙背',
     color: '#2E7D8A',
-    bg: '#E9F4F6',
-    accent: '#E79A2E',
+    pos3d: [-0.2, 0.2, -1.5],
     iso: { x: 475, y: 135 },
     blessing: '願濁水溪的沃土與紅橋繼續守護台灣糧倉。',
     mission: {
@@ -60,8 +57,7 @@ export const REALMS = [
     name: '海境・海口漁村',
     subtitle: '臺西・麥寮・四湖・口湖',
     color: '#1B4F6E',
-    bg: '#E8F1F6',
-    accent: '#E79A2E',
+    pos3d: [-2.7, 0.15, 0.5],
     iso: { x: 185, y: 280 },
     blessing: '願海風與濕地共生，帶給海線漁村新的希望。',
     mission: {
@@ -82,8 +78,7 @@ export const REALMS = [
     name: '田境・平原田野',
     subtitle: '虎尾・土庫・大埤・莿桐・東勢・褒忠・元長・水林',
     color: '#E79A2E',
-    bg: '#FFF8EB',
-    accent: '#005B55',
+    pos3d: [-0.4, 0.2, 0.3],
     iso: { x: 430, y: 270 },
     blessing: '願雲林平原稻穗年年豐收，青農與土地共榮。',
     mission: {
@@ -104,8 +99,7 @@ export const REALMS = [
     name: '廟境・媽祖香路',
     subtitle: '北港',
     color: '#B33A2B',
-    bg: '#FCEEEB',
-    accent: '#E79A2E',
+    pos3d: [-1.6, 0.2, 1.5],
     iso: { x: 310, y: 350 },
     blessing: '願北港的傳統工藝與溫暖人情走進每個世代。',
     mission: {

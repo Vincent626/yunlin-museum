@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ci-green: #085A53;
+  --color-ci-green-dark: #053F3A;
+  --color-ci-orange: #E79A2E;
+  --color-ci-orange-dark: #C97D16;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F5F7F6;
+  color: #16201F;
+  -webkit-font-smoothing: antialiased;
+}

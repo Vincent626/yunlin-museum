@@ -1,0 +1,449 @@
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Map, Compass, Gift, MessageSquareHeart, BadgeCheck, Box, Layers, X } from 'lucide-react';
+import { REALMS, BLESSINGS } from './data/yunlin';
+import {
+  loadAppState,
+  saveRealmsDone,
+  saveVouchers,
+  saveCard,
+  saveBlessings,
+  saveVotes,
+  clearAllStorage
+} from './utils/storage';
+import Yunlin2DMap from './components/Yunlin2DMap';
+import RealmModal from './components/RealmModal';
+import NutPassView from './components/NutPassView';
+import GiftsView from './components/GiftsView';
+import IssuesView from './components/IssuesView';
+import DouliuMvpView from './components/DouliuMvpView';
+
+const Yunlin3DMap = lazy(() => import('./components/Yunlin3DMap'));
+
+function initialTabFromPath() {
+  const p = window.location.pathname.replace(/\/+$/, '');
+  if (p.endsWith('/douliu-mvp')) return 'douliu';
+  if (p.endsWith('/gifts')) return 'gifts';
+  if (p.endsWith('/issues')) return 'issues';
+  if (p.endsWith('/pass')) return 'pass';
+  return 'home';
+}
+
+export default function App() {
+  const [state, setState] = useState(loadAppState);
+  const [tab, setTab] = useState(initialTabFromPath);
+  const [mapMode, setMapMode] = useState('2d');
+  const [activeRealmId, setActiveRealmId] = useState(null);
+  const [blessOpen, setBlessOpen] = useState(false);
+  const [blessInput, setBlessInput] = useState('');
+  const [pickedBless, setPickedBless] = useState('');
+  const [toast, setToast] = useState('');
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const stars = Object.keys(state.realmsDone).length;
+  const redeemedCount = Object.values(state.vouchers).filter((v) => v.status === 'redeemed').length;
+
+  function handleCompleteRealm(realmId, townId) {
+    const fresh = !state.realmsDone[realmId];
+    const nextRealms = { ...state.realmsDone, [realmId]: { at: Date.now() } };
+    const nextVouchers = { ...state.vouchers };
+    if (townId && !nextVouchers[townId]) {
+      nextVouchers[townId] = { status: 'claimed', claimedAt: Date.now() };
+    }
+    saveRealmsDone(nextRealms);
+    saveVouchers(nextVouchers);
+    setState((s) => ({ ...s, realmsDone: nextRealms, vouchers: nextVouchers }));
+    const r = REALMS.find((x) => x.id === realmId);
+    showToast(fresh ? `點亮「${r?.char}境」一星！電子兌換券已領取` : `已完成「${r?.char}境」任務！`);
+  }
+
+  function handleRedeemTown(townId) {
+    const nextVouchers = {
+      ...state.vouchers,
+      [townId]: {
+        ...(state.vouchers[townId] || { claimedAt: Date.now() }),
+        status: 'redeemed',
+        redeemedAt: Date.now()
+      }
+    };
+    saveVouchers(nextVouchers);
+    setState((s) => ({ ...s, vouchers: nextVouchers }));
+    showToast('線下核銷完成！已收入城市禮物紀錄');
+  }
+
+  function handleSaveCard(cardPayload) {
+    const saved = saveCard(cardPayload);
+    setState((s) => ({ ...s, card: saved }));
+    return saved;
+  }
+
+  function handleToggleVote(issueId) {
+    const next = { ...state.votes };
+    if (next[issueId]) delete next[issueId];
+    else next[issueId] = Date.now();
+    saveVotes(next);
+    setState((s) => ({ ...s, votes: next }));
+    if (next[issueId]) showToast('已加入你的有感議題清單！');
+  }
+
+  function handleAddBlessing(e) {
+    e.preventDefault();
+    const val = blessInput.trim();
+    if (!val) return;
+    const next = [{ text: val, at: Date.now() }, ...state.blessings].slice(0, 20);
+    saveBlessings(next);
+    setState((s) => ({ ...s, blessings: next }));
+    setBlessInput('');
+    setPickedBless(val);
+    showToast('已把你的祝福釘上牆！');
+  }
+
+  function handleReset() {
+    if (!window.confirm('確定要清除所有六境集星與兌換紀錄嗎？')) return;
+    clearAllStorage();
+    setState(loadAppState());
+    showToast('已重置本機探索進度');
+  }
+
+  const activeRealm = REALMS.find((r) => r.id === activeRealmId);
+
+  const navItems = [
+    { key: 'home', label: '六境地圖', icon: Map },
+    { key: 'douliu', label: '斗六首發', icon: Compass },
+    { key: 'gifts', label: `20件禮物 (${redeemedCount}/20)`, short: '禮物', icon: Gift },
+    { key: 'issues', label: '地方議題', short: '議題', icon: MessageSquareHeart },
+    { key: 'pass', label: `堅果證 ★${stars}/6`, short: '堅果證', icon: BadgeCheck, cta: true }
+  ];
+
+  return (
+    <div className="min-h-dvh flex flex-col pb-16 md:pb-0">
+      {/* Sticky Glass Header */}
+      <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-md border-b border-[#E0E8E6]">
+        <div className="mx-auto max-w-6xl px-5 py-2.5 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => setTab('home')}
+            className="flex items-center gap-3 text-left cursor-pointer"
+          >
+            <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-10 w-auto rounded-lg" />
+            <div className="leading-tight">
+              <div className="text-sm sm:text-base font-black text-[#085A53]">六境雲林・雲林堅果證</div>
+              <div className="text-[11px] font-bold text-[#5A6B69]">在地人才 × 新世代戰力</div>
+            </div>
+          </button>
+
+          <nav className="hidden md:flex items-center gap-1.5" aria-label="主導覽">
+            {navItems.map((n) => {
+              const active = tab === n.key;
+              return (
+                <button
+                  key={n.key}
+                  type="button"
+                  onClick={() => setTab(n.key)}
+                  className={`rounded-full px-3.5 py-2 text-sm font-bold transition cursor-pointer ${
+                    active
+                      ? n.cta
+                        ? 'bg-[#E79A2E] text-white'
+                        : 'bg-[#085A53] text-white'
+                      : n.cta
+                      ? 'bg-[#FEF5E6] text-[#9A5B06] hover:bg-[#E79A2E] hover:text-white'
+                      : 'text-[#5A6B69] hover:bg-[#E9F3F1] hover:text-[#085A53]'
+                  }`}
+                >
+                  {n.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="flex-1">
+        {tab === 'home' && (
+          <>
+            {/* Hero */}
+            <section className="mx-auto max-w-6xl px-5 pt-5">
+              <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E0E8E6] p-6 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-[250px_minmax(0,1fr)] gap-6 items-center">
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#085A53] to-[#E79A2E]" />
+                <div className="rounded-2xl border border-[#E0E8E6] bg-white p-2 flex justify-center">
+                  <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-56 md:w-full h-auto rounded-xl" />
+                </div>
+                <div className="text-center md:text-left">
+                  <span className="inline-block rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2.5">
+                    中央高度 × 國際視野 × 在地人才 × 新世代戰力
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-black text-[#16201F] mb-2">六境雲林，選一境走進去</h1>
+                  <p className="text-sm text-[#5A6B69] mb-4">
+                    免下載 App、免註冊，掃碼即玩。走進雲林 20 鄉鎮市文化徑，完成行動任務領取農會與店家電子兌換券，點亮你的雲林堅果證六星。
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setTab('douliu')}
+                      className="rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
+                    >
+                      🚀 從斗六首發站開始
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('pass')}
+                      className="rounded-xl bg-[#085A53] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] transition cursor-pointer"
+                    >
+                      🪪 製作雲林堅果證
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBlessOpen(true)}
+                      className="rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                    >
+                      💌 給雲林的祝福
+                    </button>
+                    <span className="rounded-full bg-[#FEF5E6] px-3.5 py-1.5 text-xs font-extrabold text-[#9A5B06]">
+                      堅果證 ★ {stars} / 6
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Interactive 2D / 3D Map */}
+            <section className="mx-auto max-w-6xl px-5 pt-5">
+              <div className="rounded-3xl bg-white border border-[#E0E8E6] shadow-sm overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#E0E8E6]">
+                  <div>
+                    <h2 className="text-base font-black text-[#16201F]">六境雲林探索地圖</h2>
+                    <p className="text-xs font-semibold text-[#5A6B69]">
+                      點擊「雲、林、溪、海、田、廟」任一境開啟文化徑與行動任務
+                    </p>
+                  </div>
+                  <div className="inline-flex rounded-xl bg-[#F5F7F6] p-1 border border-[#E0E8E6]">
+                    <button
+                      type="button"
+                      onClick={() => setMapMode('2d')}
+                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                        mapMode === '2d' ? 'bg-white text-[#085A53] shadow-xs' : 'text-[#5A6B69]'
+                      }`}
+                    >
+                      <Layers className="h-3.5 w-3.5" /> 2D 導覽圖
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMapMode('3d')}
+                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                        mapMode === '3d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69]'
+                      }`}
+                    >
+                      <Box className="h-3.5 w-3.5" /> 3D 實景 (Three.js)
+                    </button>
+                  </div>
+                </div>
+
+                <div className="w-full aspect-16/9 min-h-[280px] max-h-[460px] bg-[#EDF4F3]">
+                  {mapMode === '2d' ? (
+                    <Yunlin2DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
+                  ) : (
+                    <Suspense
+                      fallback={
+                        <div className="grid h-full place-items-center text-sm font-bold text-[#085A53]">
+                          3D 雲林地景載入中…
+                        </div>
+                      }
+                    >
+                      <Yunlin3DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
+                    </Suspense>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* 6 Realm Cards */}
+            <main className="mx-auto max-w-6xl px-5 py-7">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h2 className="text-xl font-black text-[#16201F]">地景六境・20 條文化徑</h2>
+                <span className="text-xs font-semibold text-[#5A6B69]">任務是行動，不是消費；消費在兌換時自然發生</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {REALMS.map((r) => {
+                  const done = Boolean(state.realmsDone[r.id]);
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setActiveRealmId(r.id)}
+                      className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${
+                        done ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
+                      }`}
+                    >
+                      <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: r.color }} />
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span
+                          className="grid h-11 w-11 place-items-center rounded-xl text-xl font-black text-white"
+                          style={{ backgroundColor: r.color }}
+                        >
+                          {r.char}
+                        </span>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                            done ? 'bg-[#FEF5E6] text-[#9A5B06]' : 'bg-[#F5F7F6] text-[#5A6B69]'
+                          }`}
+                        >
+                          {done ? '★ 已亮星' : '探索文化徑'}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-black text-[#16201F] mb-1">{r.name}</h3>
+                      <p className="text-xs font-semibold text-[#5A6B69]">{r.subtitle}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </main>
+          </>
+        )}
+
+        {tab === 'douliu' && (
+          <DouliuMvpView
+            isLinDone={Boolean(state.realmsDone.lin)}
+            douliuVoucher={state.vouchers.douliu}
+            onOpenLinRealm={() => setActiveRealmId('lin')}
+            onGoPass={() => setTab('pass')}
+          />
+        )}
+
+        {tab === 'gifts' && (
+          <GiftsView
+            realmsDone={state.realmsDone}
+            vouchers={state.vouchers}
+            onRedeemTown={handleRedeemTown}
+            onGoHome={(realmId) => {
+              setTab('home');
+              setActiveRealmId(realmId);
+            }}
+            onReset={handleReset}
+          />
+        )}
+
+        {tab === 'issues' && <IssuesView votes={state.votes} onToggleVote={handleToggleVote} />}
+
+        {tab === 'pass' && (
+          <NutPassView
+            card={state.card}
+            realmsDone={state.realmsDone}
+            onSaveCard={handleSaveCard}
+            onToast={showToast}
+          />
+        )}
+      </div>
+
+      <footer className="border-t border-[#E0E8E6] bg-white py-5 text-center text-xs font-semibold text-[#5A6B69]">
+        六境雲林・雲林堅果證｜中央高度 × 國際視野 × 在地人才 × 新世代戰力
+      </footer>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E0E8E6] bg-white/95 backdrop-blur-md">
+        {navItems.map((n) => {
+          const Icon = n.icon;
+          const active = tab === n.key;
+          return (
+            <button
+              key={n.key}
+              type="button"
+              onClick={() => setTab(n.key)}
+              className={`flex flex-col items-center justify-center py-2 text-[11px] font-bold cursor-pointer ${
+                active ? 'text-[#085A53]' : 'text-[#5A6B69]'
+              }`}
+            >
+              <Icon className={`h-5 w-5 mb-0.5 ${active ? 'text-[#E79A2E]' : ''}`} />
+              <span>{n.short || n.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Realm Modal */}
+      {activeRealm && (
+        <RealmModal
+          realm={activeRealm}
+          isDone={Boolean(state.realmsDone[activeRealm.id])}
+          vouchers={state.vouchers}
+          cardSerial={state.card?.serial}
+          onClose={() => setActiveRealmId(null)}
+          onCompleteRealm={handleCompleteRealm}
+          onRedeemTown={handleRedeemTown}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Blessing Modal */}
+      {blessOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs"
+          onClick={(e) => e.target === e.currentTarget && setBlessOpen(false)}
+        >
+          <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-[#DCE5E3]">
+            <button
+              type="button"
+              onClick={() => setBlessOpen(false)}
+              className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <h2 className="text-xl font-black text-[#16201F] mb-1">💌 給雲林的祝福與願景</h2>
+            <p className="text-xs font-semibold text-[#5A6B69] mb-4">點選一句祝福送給雲林，或寫下你的期待：</p>
+            <form onSubmit={handleAddBlessing} className="flex gap-2 mb-4">
+              <input
+                type="text"
+                maxLength={48}
+                value={blessInput}
+                onChange={(e) => setBlessInput(e.target.value)}
+                placeholder="寫下給雲林的一句話（最多 48 字）"
+                className="flex-1 rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-[#085A53] px-4 py-2 text-sm font-extrabold text-white cursor-pointer"
+              >
+                送出
+              </button>
+            </form>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {[...state.blessings.map((b) => b.text), ...BLESSINGS].map((text, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setPickedBless(text);
+                    showToast('雲林收到你的祝福了！');
+                  }}
+                  className={`w-full text-left rounded-xl border px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
+                    pickedBless === text
+                      ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
+                      : 'bg-white border-[#E0E8E6] hover:border-[#085A53]'
+                  }`}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#085A53] px-5 py-2.5 text-sm font-extrabold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

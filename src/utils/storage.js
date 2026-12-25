@@ -1,0 +1,62 @@
+const KEYS = {
+  realms: 'yl_nut_realms_v1',
+  vouchers: 'yl_nut_vouchers_v1',
+  card: 'yl_nut_card_v1',
+  blessings: 'yl_nut_blessings_v1',
+  votes: 'yl_nut_issue_votes_v1'
+};
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function loadAppState() {
+  return {
+    realmsDone: readJson(KEYS.realms, {}),
+    vouchers: readJson(KEYS.vouchers, {}),
+    card: readJson(KEYS.card, null),
+    blessings: readJson(KEYS.blessings, []),
+    votes: readJson(KEYS.votes, {})
+  };
+}
+
+export function saveRealmsDone(realmsDone) {
+  writeJson(KEYS.realms, realmsDone);
+}
+
+export function saveVouchers(vouchers) {
+  writeJson(KEYS.vouchers, vouchers);
+}
+
+export function saveCard(card) {
+  const existing = readJson(KEYS.card, null);
+  const serial = card.serial || existing?.serial || String(Math.floor(1000 + Math.random() * 9000));
+  const payload = { ...card, serial, updatedAt: Date.now() };
+  writeJson(KEYS.card, payload);
+  return payload;
+}
+
+export function saveBlessings(list) {
+  writeJson(KEYS.blessings, list.slice(0, 20));
+}
+
+export function saveVotes(votes) {
+  writeJson(KEYS.votes, votes);
+}
+
+export function clearAllStorage() {
+  Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
+}
