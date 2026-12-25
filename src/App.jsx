@@ -277,15 +277,21 @@ export default function App() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {REALMS.map((r) => {
-                  const done = Boolean(state.realmsDone[r.id]);
+                  const realmTowns = TOWNS_20.filter((t) => t.realm === r.id);
+                  const doneInRealm = realmTowns.filter((t) => Boolean((state.townsDone || {})[t.id])).length;
+                  const allDone = doneInRealm === realmTowns.length;
+                  const anyDone = doneInRealm > 0;
                   const RealmIcon = REALM_ICONS[r.id] || Compass;
                   return (
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => setActiveRealmId(r.id)}
+                      onClick={() => {
+                        setInitialTownId(null);
+                        setActiveRealmId(r.id);
+                      }}
                       className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${
-                        done ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
+                        allDone ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
                       }`}
                     >
                       <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: r.color }} />
@@ -308,10 +314,15 @@ export default function App() {
                         </div>
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold ${
-                            done ? 'bg-[#FEF5E6] text-[#9A5B06]' : 'bg-[#F5F7F6] text-[#5A6B69]'
+                            allDone
+                              ? 'bg-[#FEF5E6] text-[#9A5B06]'
+                              : anyDone
+                              ? 'bg-[#E9F3F1] text-[#085A53]'
+                              : 'bg-[#F5F7F6] text-[#5A6B69]'
                           }`}
                         >
-                          {done ? <><Star className="h-3 w-3 fill-current" /> 已亮星</> : '探索文化徑'}
+                          {anyDone && <Star className="h-3 w-3 fill-current" />}
+                          {doneInRealm} / {realmTowns.length} 鄉鎮
                         </span>
                       </div>
                       <h3 className="text-base font-black text-[#16201F] mb-1">{r.name}</h3>
@@ -326,9 +337,12 @@ export default function App() {
 
         {tab === 'douliu' && (
           <DouliuMvpView
-            isLinDone={Boolean(state.realmsDone.lin)}
+            isDouliuDone={Boolean((state.townsDone || {}).douliu)}
             douliuVoucher={state.vouchers.douliu}
-            onOpenLinRealm={() => setActiveRealmId('lin')}
+            onOpenDouliu={() => {
+              setInitialTownId('douliu');
+              setActiveRealmId('lin');
+            }}
             onGoPass={() => setTab('pass')}
           />
         )}
@@ -388,6 +402,7 @@ export default function App() {
       {/* Realm Modal */}
       {activeRealm && (
         <RealmModal
+          key={`${activeRealm.id}-${initialTownId || 'default'}`}
           realm={activeRealm}
           initialTownId={initialTownId}
           townsDone={state.townsDone || {}}

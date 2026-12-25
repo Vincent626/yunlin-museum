@@ -44,7 +44,10 @@ export default function RealmModal({
   const isRedeemed = voucher?.status === 'redeemed';
 
   useEffect(() => {
-    if (!isTownDone || !selectedTown) return;
+    if (!isTownDone || !selectedTown) {
+      setQrUrl('');
+      return;
+    }
     const payload = `YUNLIN:${selectedTown.id}:${cardSerial || 'GUEST'}`;
     QRCode.toDataURL(payload, { width: 200, margin: 1, color: { dark: '#085A53', light: '#FFFFFF' } })
       .then(setQrUrl)
@@ -486,6 +489,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   if (mission.type === 'timing') {
     const target = mission.target || 2;
     const handleTapTiming = () => {
+      if (timingHits >= target) return;
       const inZone = cursorPos >= 36 && cursorPos <= 64;
       if (inZone) {
         const next = timingHits + 1;

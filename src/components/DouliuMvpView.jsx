@@ -1,6 +1,6 @@
 import { Sparkles, ArrowRight, Compass, Landmark, Trees, Coffee } from 'lucide-react';
 
-export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm, onGoPass }) {
+export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouliu, onGoPass }) {
   const redeemed = douliuVoucher?.status === 'redeemed';
 
   const stops = [
@@ -30,11 +30,11 @@ export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
-                onClick={onOpenLinRealm}
+                onClick={onOpenDouliu}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                {isLinDone ? (redeemed ? '查看已兌換憑證' : '開啟電子兌換券') : '立即開始斗六任務'}
+                {isDouliuDone ? (redeemed ? '查看已兌換憑證' : '開啟電子兌換券') : '立即開始斗六任務'}
               </button>
               <button
                 type="button"
