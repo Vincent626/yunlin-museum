@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BadgeCheck,
   User,
@@ -33,8 +33,55 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function createGrainCanvas() {
+  const g = document.createElement('canvas');
+  g.width = 120;
+  g.height = 120;
+  const gx = g.getContext('2d');
+  const imgData = gx.createImageData(120, 120);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random() > 0.5 ? 255 : 0;
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = Math.floor(Math.random() * 14);
+  }
+  gx.putImageData(imgData, 0, 0);
+  return g;
+}
+
+function drawStamp(ctx, cx, cy, r, accentColor) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.18);
+  ctx.strokeStyle = accentColor;
+  ctx.fillStyle = accentColor;
+  ctx.globalAlpha = 0.85;
+
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 9, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.font = '900 16px "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('新雲林認證', 0, -10);
+  ctx.font = '900 22px "Noto Sans TC", sans-serif';
+  ctx.fillText('拚拚拚', 0, 16);
+  ctx.font = '700 11px "Noto Sans TC", sans-serif';
+  ctx.fillText('YUNLIN PASS', 0, 34);
+  ctx.restore();
+}
+
 export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const cvRef = useRef(null);
+  const grainCanvas = useMemo(() => createGrainCanvas(), []);
   const [name, setName] = useState(card?.name || '');
   const [town, setTown] = useState(card?.town || '斗六市');
   const [role, setRole] = useState(card?.role || '新世代戰力');
@@ -54,7 +101,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     img.onload = () => {
       if (active) setLogoImg(img);
     };
-    img.src = `/new-yunlin.jpg?v=2`;
+    img.src = '/new-yunlin.jpg?v=2';
     return () => {
       active = false;
     };
@@ -64,61 +111,98 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     const cv = cvRef.current;
     if (!cv) return;
     const ctx = cv.getContext('2d');
-    const W = 1200, H = 780, DARK = 580;
-    const primary = theme === 'green' ? '#085A53' : '#E79A2E';
-    const accent = theme === 'green' ? '#E79A2E' : '#085A53';
+    const W = 1200, H = 780, DARK = 582;
+    const bgMain = theme === 'green' ? '#074B45' : '#16201F';
+    const accent = '#E79A2E';
+    const cream = '#F6F2EA';
     const ink = '#16201F';
-    const tierBorder = stars >= 6 ? '#FFD23F' : stars >= 3 ? '#DCE5E3' : '#E79A2E';
 
-    ctx.fillStyle = primary;
+    // Upper card background
+    ctx.fillStyle = bgMain;
     ctx.fillRect(0, 0, W, DARK);
 
-    ctx.strokeStyle = tierBorder;
-    ctx.lineWidth = 12;
-    ctx.strokeRect(6, 6, W - 12, H - 12);
+    // Subtle geometric diagonal sheen
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(540, 0);
+    ctx.lineTo(280, DARK);
+    ctx.lineTo(0, DARK);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
-    ctx.fillStyle = theme === 'green' ? '#E79A2E' : '#16201F';
-    ctx.font = '800 22px "Noto Sans TC", sans-serif';
-    ctx.fillText('SIX REALMS OF YUNLIN・雲林堅果證', 54, 72);
+    // Top accent stripe
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, W, 10);
+
+    // Top Kicker + Main Title
+    ctx.fillStyle = accent;
+    ctx.font = '800 20px "Noto Sans TC", sans-serif';
+    ctx.fillText('SIX REALMS OF YUNLIN・2026', 54, 66);
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 58px "Noto Sans TC", sans-serif';
-    ctx.fillText('六境雲林行動展', 54, 142);
+    ctx.fillText('六境雲林行動展', 54, 134);
 
-    ctx.fillStyle = '#FFFFFF';
-    roundRectPath(ctx, 54, 174, 660, 96, 18);
+    // Cream Membership Badge Pill (inspired by jieshenkongju)
+    ctx.fillStyle = cream;
+    roundRectPath(ctx, 54, 166, 360, 86, 16);
+    ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.font = '900 38px "Noto Sans TC", sans-serif';
+    ctx.fillText('雲林堅果證', 84, 214);
+    ctx.fillStyle = '#6A5E51';
+    ctx.font = '700 15px "Noto Sans TC", sans-serif';
+    ctx.fillText(`YUNLIN PASSPORT  •  NO.${serial}`, 84, 238);
+
+    // 6-Realm Star Track
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    roundRectPath(ctx, 54, 276, 650, 86, 16);
     ctx.fill();
 
     REALMS.forEach((r, idx) => {
-      const cx = 112 + idx * 102;
-      const cy = 222;
+      const cx = 112 + idx * 106;
+      const cy = 319;
       const lit = Boolean(realmsDone[r.id]);
-      ctx.fillStyle = lit ? '#E79A2E' : '#EDF3F1';
+      ctx.fillStyle = lit ? accent : 'rgba(255,255,255,0.14)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = lit ? '#FFFFFF' : '#5A6B69';
+      if (lit) {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 22px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(r.char, cx, cy + 8);
     });
     ctx.textAlign = 'left';
 
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    roundRectPath(ctx, 54, 304, 660, 88, 16);
+    // Orange Callout Banner (Motto)
+    ctx.fillStyle = accent;
+    roundRectPath(ctx, 54, 386, 650, 84, 12);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 24px "Noto Sans TC", sans-serif';
-    ctx.fillText(motto, 78, 356);
+    ctx.font = '900 24px "Noto Sans TC", sans-serif';
+    ctx.fillText(motto, 78, 437);
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 22px "Noto Sans TC", sans-serif';
-    ctx.fillText(`等級：${tierName}  ｜  NO.${serial}`, 54, 456);
+    // Footnote
+    ctx.fillStyle = '#D5E2DF';
+    ctx.font = '700 20px "Noto Sans TC", sans-serif';
+    ctx.fillText(`等級：${tierName}  ｜  本證僅證實持證人走進雲林六境`, 54, 524);
 
-    const px = 796, py = 72, pw = 340, ph = 396;
+    // Right Photo / CI Panel
+    const px = 774, py = 56, pw = 370, ph = 420;
     ctx.fillStyle = '#FFFFFF';
     roundRectPath(ctx, px, py, pw, ph, 22);
     ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 5;
+    ctx.stroke();
 
     if (photoImg) {
       ctx.save();
@@ -130,61 +214,73 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
       ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
       ctx.restore();
     } else if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+      // Top mini header inside card
+      ctx.fillStyle = '#085A53';
+      ctx.font = '800 14px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OFFICIAL CI • 新雲林行動展', px + pw / 2, py + 38);
+
       ctx.save();
-      roundRectPath(ctx, px + 10, py + 10, pw - 20, ph - 20, 16);
+      roundRectPath(ctx, px + 14, py + 50, pw - 28, 286, 14);
       ctx.clip();
-      const sc = Math.min((pw - 32) / logoImg.width, 260 / logoImg.height);
+      const sc = Math.min((pw - 28) / logoImg.width, 286 / logoImg.height);
       const dw = logoImg.width * sc;
       const dh = logoImg.height * sc;
-      ctx.drawImage(logoImg, px + (pw - dw) / 2, py + 36, dw, dh);
+      ctx.drawImage(logoImg, px + (pw - dw) / 2, py + 50 + (286 - dh) / 2, dw, dh);
       ctx.restore();
-      ctx.fillStyle = ink;
-      ctx.font = '900 24px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${stars} / 6 境達成`, px + pw / 2, py + 348);
-      ctx.textAlign = 'left';
-    } else {
-      // Fallback vector shield while image loads
-      ctx.fillStyle = '#085A53';
-      roundRectPath(ctx, px + 70, py + 60, 200, 190, 20);
+
+      // Bottom progress bar inside logo frame
+      const barX = px + 36, barY = py + 356, barW = pw - 72;
+      ctx.fillStyle = '#E8EEEC';
+      roundRectPath(ctx, barX, barY, barW, 12, 6);
       ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 32px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('新雲林', px + pw / 2, py + 145);
-      ctx.fillStyle = '#E79A2E';
-      ctx.font = '900 24px "Noto Sans TC", sans-serif';
-      ctx.fillText('拚拚拚', px + pw / 2, py + 195);
+      if (stars > 0) {
+        ctx.fillStyle = accent;
+        roundRectPath(ctx, barX, barY, Math.max(20, (barW * stars) / 6), 12, 6);
+        ctx.fill();
+      }
       ctx.fillStyle = ink;
-      ctx.fillText(`${stars} / 6 境達成`, px + pw / 2, py + 348);
+      ctx.font = '900 18px "Noto Sans TC", sans-serif';
+      ctx.fillText(`六境進度 ${stars} / 6 星`, px + pw / 2, py + 394);
       ctx.textAlign = 'left';
     }
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(12, DARK, W - 24, H - DARK - 12);
+    // Bottom Cream Data Strip
+    ctx.fillStyle = cream;
+    ctx.fillRect(0, DARK, W, H - DARK);
     ctx.fillStyle = accent;
-    ctx.fillRect(12, DARK, W - 24, 6);
+    ctx.fillRect(0, DARK, W, 7);
 
     const today = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
     const cols = [
       { x: 54, label: '持證人姓名', val: name.trim() || '雲林旅人' },
-      { x: 370, label: '代表鄉鎮分會', val: town },
-      { x: 670, label: '探索身分', val: role },
-      { x: 960, label: '發證日期', val: today }
+      { x: 340, label: '代表鄉鎮分會', val: town },
+      { x: 620, label: '探索身分', val: role },
+      { x: 890, label: '發證日期', val: today }
     ];
     cols.forEach((c, idx) => {
       if (idx > 0) {
-        ctx.fillStyle = '#E0E8E6';
-        ctx.fillRect(c.x - 24, DARK + 42, 2, 110);
+        ctx.fillStyle = '#DCD0BD';
+        ctx.fillRect(c.x - 24, DARK + 42, 2, 108);
       }
-      ctx.fillStyle = '#5A6B69';
-      ctx.font = '700 20px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#7E6E5C';
+      ctx.font = '800 19px "Noto Sans TC", sans-serif';
       ctx.fillText(c.label, c.x, DARK + 68);
       ctx.fillStyle = ink;
-      ctx.font = '900 36px "Noto Sans TC", sans-serif';
-      ctx.fillText(c.val, c.x, DARK + 126);
+      ctx.font = '900 34px "Noto Sans TC", sans-serif';
+      ctx.fillText(c.val, c.x, DARK + 124);
     });
-  }, [name, town, role, theme, motto, serial, photoImg, logoImg, realmsDone, stars, tierName]);
+
+    // Official Steel Stamp straddling seam
+    drawStamp(ctx, 1098, DARK - 12, 62, theme === 'green' ? '#E79A2E' : '#085A53');
+
+    // Tactile paper grain overlay
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat');
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }, [name, town, role, theme, motto, serial, photoImg, logoImg, realmsDone, stars, tierName, grainCanvas]);
 
   function handleSaveAndDownload() {
     const cleanName = name.trim() || '雲林旅人';
@@ -214,7 +310,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
             <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
           </h1>
           <p className="text-xs font-semibold text-[#5A6B69] mt-1">
-            免註冊、不上傳。每完成一境任務，堅果證自動亮一星並升級框線！
+            免註冊、不上傳。每完成一境任務，堅果證自動亮一星並升級！
           </p>
         </div>
 
@@ -283,7 +379,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
                 theme === 'orange' ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#9A5B06]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
               }`}
             >
-              <Zap className="h-3.5 w-3.5" /> 雲林橘閃耀
+              <Zap className="h-3.5 w-3.5" /> 墨黑閃耀款
             </button>
           </div>
         </div>

@@ -181,20 +181,19 @@ export default function App() {
       <div className="flex-1">
         {tab === 'home' && (
           <>
-            {/* Hero */}
+            {/* Dark Editorial Hero (jieshenkongju contrast style) */}
             <section className="mx-auto max-w-6xl px-5 pt-5">
-              <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E0E8E6] p-6 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-[250px_minmax(0,1fr)] gap-6 items-center">
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#085A53] to-[#E79A2E]" />
-                <div className="rounded-2xl border border-[#E0E8E6] bg-white p-2 flex justify-center">
-                  <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-56 md:w-full h-auto rounded-xl" />
+              <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-6 items-center border-b-4 border-[#E79A2E]">
+                <div className="rounded-2xl bg-white p-2.5 shadow-md flex justify-center">
+                  <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-52 md:w-full h-auto rounded-xl" />
                 </div>
                 <div className="text-center md:text-left">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E] mb-2.5">
                     <Sparkles className="h-3.5 w-3.5" />
                     中央高度 × 國際視野 × 在地人才 × 新世代戰力
                   </span>
-                  <h1 className="text-2xl sm:text-3xl font-black text-[#16201F] mb-2">六境雲林，選一境走進去</h1>
-                  <p className="text-sm text-[#5A6B69] mb-4">
+                  <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">六境雲林，選一境走進去</h1>
+                  <p className="text-sm text-[#D5E2DF] mb-5">
                     免下載 App、免註冊，掃碼即玩。走進雲林 20 鄉鎮市文化徑，完成行動任務領取農會與店家電子兌換券，點亮你的雲林堅果證六星。
                   </p>
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
@@ -208,18 +207,18 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTab('pass')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#085A53] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#085A53] shadow-sm hover:bg-[#F5F7F6] transition cursor-pointer"
                     >
                       <BadgeCheck className="h-4 w-4" /> 製作雲林堅果證
                     </button>
                     <button
                       type="button"
                       onClick={() => setBlessOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
                     >
                       <HeartHandshake className="h-4 w-4" /> 給雲林的祝福
                     </button>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF5E6] px-3.5 py-1.5 text-xs font-extrabold text-[#9A5B06]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3.5 py-1.5 text-xs font-extrabold text-[#E79A2E]">
                       <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars} / 6
                     </span>
                   </div>
@@ -275,6 +274,13 @@ export default function App() {
                       }`}
                     >
                       <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: r.color }} />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-3 right-2 text-7xl font-black opacity-[0.06] select-none"
+                        style={{ color: r.color }}
+                      >
+                        {r.char}
+                      </span>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2.5">
                           <span
