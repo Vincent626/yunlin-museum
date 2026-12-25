@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import confetti from 'canvas-confetti';
 import {
   X,
   MapPin,
@@ -37,6 +36,7 @@ export default function RealmModal({
   });
   const [redeemInput, setRedeemInput] = useState('');
   const [qrUrl, setQrUrl] = useState('');
+  const voucherRef = useRef(null);
 
   const selectedTown = towns.find((t) => t.id === selectedTownId) || towns[0];
   const isTownDone = Boolean(townsDone[selectedTown?.id]);
@@ -55,8 +55,10 @@ export default function RealmModal({
   }, [isTownDone, selectedTown, cardSerial]);
 
   function triggerDone() {
-    confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 }, colors: ['#085A53', '#E79A2E', '#FFFFFF'] });
     onCompleteTown(realm.id, selectedTown?.id);
+    setTimeout(() => {
+      voucherRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 120);
   }
 
   function handleRedeem(e) {
@@ -68,7 +70,6 @@ export default function RealmModal({
     }
     onRedeemTown(selectedTown.id);
     setRedeemInput('');
-    confetti({ particleCount: 50, spread: 55, origin: { y: 0.7 } });
   }
 
   const RIcon = REALM_ICONS[realm.id] || Compass;
@@ -176,7 +177,7 @@ export default function RealmModal({
 
         {/* Step 3: Real QR Voucher */}
         {isTownDone && selectedTown && (
-          <div className="rounded-2xl border-2 border-dashed border-[#E79A2E] bg-[#FEF5E6] p-4">
+          <div ref={voucherRef} className="rounded-2xl border-2 border-dashed border-[#E79A2E] bg-[#FEF5E6] p-4">
             <div className="flex flex-wrap items-center gap-4">
               {qrUrl && (
                 <img
