@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
-import { X, MapPin, Target, QrCode, CheckCircle2, Sparkles } from 'lucide-react';
+import { X, MapPin, Target, QrCode, CheckCircle2, Sparkles, Compass } from 'lucide-react';
 import { TOWNS_20 } from '../data/yunlin';
+import { REALM_ICONS } from '../utils/realmIcons';
 
 export default function RealmModal({
   realm,
@@ -65,12 +66,17 @@ export default function RealmModal({
 
         {/* Hero */}
         <div className="flex items-center gap-4 border-b border-[#E0E8E6] pb-4 mb-4">
-          <div
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-2xl font-black text-white shadow-sm"
-            style={{ backgroundColor: realm.color }}
-          >
-            {realm.char}
-          </div>
+          {(() => {
+            const RIcon = REALM_ICONS[realm.id] || Compass;
+            return (
+              <div
+                className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+                style={{ backgroundColor: realm.color }}
+              >
+                <RIcon className="h-7 w-7" />
+              </div>
+            );
+          })()}
           <div>
             <span className="text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
             <h2 className="text-xl font-black text-[#16201F]">{realm.name}</h2>

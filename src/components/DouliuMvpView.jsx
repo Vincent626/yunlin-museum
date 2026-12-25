@@ -1,9 +1,13 @@
-import { useState } from 'react';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, Compass, Landmark, Trees, Coffee } from 'lucide-react';
 
 export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm, onGoPass }) {
-  const [note] = useState('太平老街 → 行啟記念館 → 雲中街生活聚落');
   const redeemed = douliuVoucher?.status === 'redeemed';
+
+  const stops = [
+    { no: '1', icon: Landmark, title: '太平老街', desc: '百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。' },
+    { no: '2', icon: Trees, title: '行啟記念館', desc: '老樹蔭下的文化客廳，假日不定期有在地市集與展覽。' },
+    { no: '3', icon: Coffee, title: '雲中街生活聚落', desc: '日式木造宿舍群與青年咖啡香，在地人才慢活基地。' }
+  ];
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-7 space-y-5">
@@ -16,11 +20,13 @@ export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm
             className="w-40 sm:w-full mx-auto rounded-2xl border border-[#E0E8E6]"
           />
           <div>
-            <span className="inline-block rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2">
-              六境雲林・首發示範站
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2">
+              <Compass className="h-3.5 w-3.5" /> 六境雲林・首發示範站
             </span>
             <h1 className="text-2xl font-black text-[#16201F] mb-1.5">斗六市｜太平老街徑</h1>
-            <p className="text-sm text-[#5A6B69] mb-4">{note}｜免下載免註冊，完成任務立即領斗六文旦體驗禮。</p>
+            <p className="text-sm text-[#5A6B69] mb-4">
+              太平老街 → 行啟記念館 → 雲中街生活聚落｜免下載免註冊，完成任務立即領斗六文旦體驗禮。
+            </p>
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
@@ -43,19 +49,21 @@ export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm
       </section>
 
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {[
-          { no: '1', title: '太平老街', desc: '百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。' },
-          { no: '2', title: '行啟記念館', desc: '老樹蔭下的文化客廳，假日不定期有在地市集與展覽。' },
-          { no: '3', title: '雲中街生活聚落', desc: '日式木造宿舍群與青年咖啡香，在地人才慢活基地。' }
-        ].map((s) => (
-          <div key={s.no} className="rounded-2xl bg-white border border-[#E0E8E6] p-4 shadow-xs">
-            <span className="inline-grid h-7 w-7 place-items-center rounded-full bg-[#085A53] text-xs font-black text-white mb-2">
-              {s.no}
-            </span>
-            <h2 className="text-base font-black text-[#16201F] mb-1">{s.title}</h2>
-            <p className="text-xs text-[#5A6B69] leading-relaxed">{s.desc}</p>
-          </div>
-        ))}
+        {stops.map((s) => {
+          const Icon = s.icon;
+          return (
+            <div key={s.no} className="rounded-2xl bg-white border border-[#E0E8E6] p-4 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-grid h-7 w-7 place-items-center rounded-full bg-[#085A53] text-xs font-black text-white">
+                  {s.no}
+                </span>
+                <Icon className="h-4 w-4 text-[#E79A2E]" />
+              </div>
+              <h2 className="text-base font-black text-[#16201F] mb-1">{s.title}</h2>
+              <p className="text-xs text-[#5A6B69] leading-relaxed">{s.desc}</p>
+            </div>
+          );
+        })}
       </section>
     </div>
   );

@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Shuffle, Trash2 } from 'lucide-react';
+import {
+  BadgeCheck,
+  User,
+  MapPin,
+  Award,
+  Palette,
+  Camera,
+  Shield,
+  Zap,
+  Download,
+  Shuffle,
+  Trash2,
+  Star
+} from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 
 const MOTTOS = [
@@ -177,14 +190,18 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     <div className="mx-auto max-w-6xl px-5 py-7 grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6 items-start">
       <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm space-y-4">
         <div>
-          <h1 className="text-xl font-black text-[#16201F]">🪪 雲林堅果證產生器</h1>
+          <h1 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
+            <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
+          </h1>
           <p className="text-xs font-semibold text-[#5A6B69] mt-1">
             免註冊、不上傳。每完成一境任務，堅果證自動亮一星並升級框線！
           </p>
         </div>
 
         <div>
-          <label className="block text-xs font-extrabold text-[#16201F] mb-1">持證人姓名 / 暱稱</label>
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
+            <User className="h-3.5 w-3.5 text-[#085A53]" /> 持證人姓名 / 暱稱
+          </label>
           <input
             type="text"
             maxLength={12}
@@ -196,7 +213,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
         </div>
 
         <div>
-          <label className="block text-xs font-extrabold text-[#16201F] mb-1">代表鄉鎮市分會</label>
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
+            <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮市分會
+          </label>
           <select
             value={town}
             onChange={(e) => setTown(e.target.value)}
@@ -209,7 +228,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
         </div>
 
         <div>
-          <label className="block text-xs font-extrabold text-[#16201F] mb-1">探索身分稱號</label>
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
+            <Award className="h-3.5 w-3.5 text-[#085A53]" /> 探索身分稱號
+          </label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
@@ -222,31 +243,35 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
         </div>
 
         <div>
-          <label className="block text-xs font-extrabold text-[#16201F] mb-1.5">堅果證視覺款式</label>
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
+            <Palette className="h-3.5 w-3.5 text-[#085A53]" /> 堅果證視覺款式
+          </label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setTheme('green')}
-              className={`rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
                 theme === 'green' ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
               }`}
             >
-              🛡️ 深湖綠經典
+              <Shield className="h-3.5 w-3.5" /> 深湖綠經典
             </button>
             <button
               type="button"
               onClick={() => setTheme('orange')}
-              className={`rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
                 theme === 'orange' ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#9A5B06]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
               }`}
             >
-              ⚡ 雲林橘閃耀
+              <Zap className="h-3.5 w-3.5" /> 雲林橘閃耀
             </button>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-extrabold text-[#16201F] mb-1">大頭照（選填，未上傳顯示新雲林 CI）</label>
+          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
+            <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照（選填，未上傳顯示新雲林 CI）
+          </label>
           <input
             type="file"
             accept="image/*"
@@ -296,7 +321,9 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
 
       <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="text-sm font-black text-[#16201F]">等級：{tierName}（★ {stars}/6）</span>
+          <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#16201F]">
+            <Star className="h-4 w-4 text-[#E79A2E] fill-current" /> 等級：{tierName}（{stars}/6）
+          </span>
           <span className="text-xs font-extrabold text-[#085A53]">編號 No.{serial}</span>
         </div>
         <canvas ref={cvRef} width={1200} height={780} className="w-full h-auto rounded-2xl border border-[#E0E8E6]" />

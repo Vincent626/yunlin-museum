@@ -1,6 +1,18 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Map, Compass, Gift, MessageSquareHeart, BadgeCheck, Box, Layers, X } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Map,
+  Compass,
+  Gift,
+  MessageSquareHeart,
+  BadgeCheck,
+  HeartHandshake,
+  Star,
+  Sparkles,
+  ArrowRight,
+  X
+} from 'lucide-react';
 import { REALMS, BLESSINGS } from './data/yunlin';
+import { REALM_ICONS } from './utils/realmIcons';
 import {
   loadAppState,
   saveRealmsDone,
@@ -17,8 +29,6 @@ import GiftsView from './components/GiftsView';
 import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
 
-const Yunlin3DMap = lazy(() => import('./components/Yunlin3DMap'));
-
 function initialTabFromPath() {
   const p = window.location.pathname.replace(/\/+$/, '');
   if (p.endsWith('/douliu-mvp')) return 'douliu';
@@ -31,7 +41,6 @@ function initialTabFromPath() {
 export default function App() {
   const [state, setState] = useState(loadAppState);
   const [tab, setTab] = useState(initialTabFromPath);
-  const [mapMode, setMapMode] = useState('2d');
   const [activeRealmId, setActiveRealmId] = useState(null);
   const [blessOpen, setBlessOpen] = useState(false);
   const [blessInput, setBlessInput] = useState('');
@@ -120,7 +129,7 @@ export default function App() {
     { key: 'douliu', label: '斗六首發', icon: Compass },
     { key: 'gifts', label: `20件禮物 (${redeemedCount}/20)`, short: '禮物', icon: Gift },
     { key: 'issues', label: '地方議題', short: '議題', icon: MessageSquareHeart },
-    { key: 'pass', label: `堅果證 ★${stars}/6`, short: '堅果證', icon: BadgeCheck, cta: true }
+    { key: 'pass', label: `堅果證 ${stars}/6`, short: '堅果證', icon: BadgeCheck, cta: true }
   ];
 
   return (
@@ -142,13 +151,14 @@ export default function App() {
 
           <nav className="hidden md:flex items-center gap-1.5" aria-label="主導覽">
             {navItems.map((n) => {
+              const Icon = n.icon;
               const active = tab === n.key;
               return (
                 <button
                   key={n.key}
                   type="button"
                   onClick={() => setTab(n.key)}
-                  className={`rounded-full px-3.5 py-2 text-sm font-bold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition cursor-pointer ${
                     active
                       ? n.cta
                         ? 'bg-[#E79A2E] text-white'
@@ -158,7 +168,8 @@ export default function App() {
                       : 'text-[#5A6B69] hover:bg-[#E9F3F1] hover:text-[#085A53]'
                   }`}
                 >
-                  {n.label}
+                  <Icon className="h-4 w-4" />
+                  <span>{n.label}</span>
                 </button>
               );
             })}
@@ -178,7 +189,8 @@ export default function App() {
                   <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-56 md:w-full h-auto rounded-xl" />
                 </div>
                 <div className="text-center md:text-left">
-                  <span className="inline-block rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2.5">
+                    <Sparkles className="h-3.5 w-3.5" />
                     中央高度 × 國際視野 × 在地人才 × 新世代戰力
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-black text-[#16201F] mb-2">六境雲林，選一境走進去</h1>
@@ -189,78 +201,55 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setTab('douliu')}
-                      className="rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
                     >
-                      🚀 從斗六首發站開始
+                      <Compass className="h-4 w-4" /> 從斗六首發站開始
                     </button>
                     <button
                       type="button"
                       onClick={() => setTab('pass')}
-                      className="rounded-xl bg-[#085A53] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#085A53] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] transition cursor-pointer"
                     >
-                      🪪 製作雲林堅果證
+                      <BadgeCheck className="h-4 w-4" /> 製作雲林堅果證
                     </button>
                     <button
                       type="button"
                       onClick={() => setBlessOpen(true)}
-                      className="rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
                     >
-                      💌 給雲林的祝福
+                      <HeartHandshake className="h-4 w-4" /> 給雲林的祝福
                     </button>
-                    <span className="rounded-full bg-[#FEF5E6] px-3.5 py-1.5 text-xs font-extrabold text-[#9A5B06]">
-                      堅果證 ★ {stars} / 6
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF5E6] px-3.5 py-1.5 text-xs font-extrabold text-[#9A5B06]">
+                      <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars} / 6
                     </span>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* Interactive 2D / 3D Map */}
+            {/* Clean 2D Map */}
             <section className="mx-auto max-w-6xl px-5 pt-5">
               <div className="rounded-3xl bg-white border border-[#E0E8E6] shadow-sm overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#E0E8E6]">
                   <div>
-                    <h2 className="text-base font-black text-[#16201F]">六境雲林探索地圖</h2>
+                    <h2 className="inline-flex items-center gap-2 text-base font-black text-[#16201F]">
+                      <Map className="h-4 w-4 text-[#085A53]" /> 六境雲林探索地圖
+                    </h2>
                     <p className="text-xs font-semibold text-[#5A6B69]">
                       點擊「雲、林、溪、海、田、廟」任一境開啟文化徑與行動任務
                     </p>
                   </div>
-                  <div className="inline-flex rounded-xl bg-[#F5F7F6] p-1 border border-[#E0E8E6]">
-                    <button
-                      type="button"
-                      onClick={() => setMapMode('2d')}
-                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                        mapMode === '2d' ? 'bg-white text-[#085A53] shadow-xs' : 'text-[#5A6B69]'
-                      }`}
-                    >
-                      <Layers className="h-3.5 w-3.5" /> 2D 導覽圖
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMapMode('3d')}
-                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                        mapMode === '3d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69]'
-                      }`}
-                    >
-                      <Box className="h-3.5 w-3.5" /> 3D 實景 (Three.js)
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab('gifts')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                  >
+                    <Gift className="h-3.5 w-3.5" /> 查看 20 件城市禮物 <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
 
                 <div className="w-full aspect-16/9 min-h-[280px] max-h-[460px] bg-[#EDF4F3]">
-                  {mapMode === '2d' ? (
-                    <Yunlin2DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
-                  ) : (
-                    <Suspense
-                      fallback={
-                        <div className="grid h-full place-items-center text-sm font-bold text-[#085A53]">
-                          3D 雲林地景載入中…
-                        </div>
-                      }
-                    >
-                      <Yunlin3DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
-                    </Suspense>
-                  )}
+                  <Yunlin2DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
                 </div>
               </div>
             </section>
@@ -275,6 +264,7 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {REALMS.map((r) => {
                   const done = Boolean(state.realmsDone[r.id]);
+                  const RealmIcon = REALM_ICONS[r.id] || Compass;
                   return (
                     <button
                       key={r.id}
@@ -286,21 +276,24 @@ export default function App() {
                     >
                       <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: r.color }} />
                       <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="grid h-11 w-11 place-items-center rounded-xl text-white"
+                            style={{ backgroundColor: r.color }}
+                          >
+                            <RealmIcon className="h-5 w-5" />
+                          </span>
+                          <span className="text-lg font-black text-[#16201F]">{r.char}境</span>
+                        </div>
                         <span
-                          className="grid h-11 w-11 place-items-center rounded-xl text-xl font-black text-white"
-                          style={{ backgroundColor: r.color }}
-                        >
-                          {r.char}
-                        </span>
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold ${
                             done ? 'bg-[#FEF5E6] text-[#9A5B06]' : 'bg-[#F5F7F6] text-[#5A6B69]'
                           }`}
                         >
-                          {done ? '★ 已亮星' : '探索文化徑'}
+                          {done ? <><Star className="h-3 w-3 fill-current" /> 已亮星</> : '探索文化徑'}
                         </span>
                       </div>
-                      <h3 className="text-lg font-black text-[#16201F] mb-1">{r.name}</h3>
+                      <h3 className="text-base font-black text-[#16201F] mb-1">{r.name}</h3>
                       <p className="text-xs font-semibold text-[#5A6B69]">{r.subtitle}</p>
                     </button>
                   );
@@ -397,7 +390,9 @@ export default function App() {
             >
               <X className="h-5 w-5" />
             </button>
-            <h2 className="text-xl font-black text-[#16201F] mb-1">💌 給雲林的祝福與願景</h2>
+            <h2 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F] mb-1">
+              <HeartHandshake className="h-5 w-5 text-[#E79A2E]" /> 給雲林的祝福與願景
+            </h2>
             <p className="text-xs font-semibold text-[#5A6B69] mb-4">點選一句祝福送給雲林，或寫下你的期待：</p>
             <form onSubmit={handleAddBlessing} className="flex gap-2 mb-4">
               <input

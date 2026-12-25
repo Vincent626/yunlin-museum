@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Gift, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Gift, RotateCcw, CheckCircle2, MapPin, PackageCheck, ArrowRight, Compass } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
+import { REALM_ICONS } from '../utils/realmIcons';
 
 export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome, onReset }) {
   const [filter, setFilter] = useState('all');
@@ -32,29 +33,33 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
         <button
           type="button"
           onClick={() => setFilter('all')}
-          className={`rounded-full px-4 py-1.5 text-sm font-bold border transition cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold border transition cursor-pointer ${
             filter === 'all' ? 'bg-[#085A53] text-white border-[#085A53]' : 'bg-white text-[#5A6B69] border-[#DCE5E3]'
           }`}
         >
-          全部 20 鄉鎮
+          <Compass className="h-3.5 w-3.5" /> 全部 20 鄉鎮
         </button>
-        {REALMS.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => setFilter(r.id)}
-            className={`rounded-full px-4 py-1.5 text-sm font-bold border transition cursor-pointer ${
-              filter === r.id ? 'bg-[#085A53] text-white border-[#085A53]' : 'bg-white text-[#5A6B69] border-[#DCE5E3]'
-            }`}
-          >
-            {r.char}境
-          </button>
-        ))}
+        {REALMS.map((r) => {
+          const RIcon = REALM_ICONS[r.id] || Compass;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setFilter(r.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold border transition cursor-pointer ${
+                filter === r.id ? 'bg-[#085A53] text-white border-[#085A53]' : 'bg-white text-[#5A6B69] border-[#DCE5E3]'
+              }`}
+            >
+              <RIcon className="h-3.5 w-3.5" /> {r.char}境
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((t) => {
           const realm = REALMS.find((r) => r.id === t.realm);
+          const RIcon = REALM_ICONS[realm.id] || Compass;
           const unlocked = Boolean(realmsDone[t.realm]);
           const redeemed = vouchers[t.id]?.status === 'redeemed';
           return (
@@ -67,12 +72,15 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
               <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: realm.color }} />
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span
-                    className="grid h-9 w-9 place-items-center rounded-xl text-sm font-black text-white"
-                    style={{ backgroundColor: realm.color }}
-                  >
-                    {realm.char}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="grid h-9 w-9 place-items-center rounded-xl text-white"
+                      style={{ backgroundColor: realm.color }}
+                    >
+                      <RIcon className="h-4 w-4" />
+                    </span>
+                    <span className="text-xs font-extrabold text-[#5A6B69]">{realm.char}境</span>
+                  </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                       redeemed
@@ -85,13 +93,17 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
                     {redeemed ? '✓ 已兌換' : unlocked ? '可核銷' : '未解鎖'}
                   </span>
                 </div>
-                <h3 className="text-base font-black text-[#16201F] mb-1">
+                <h3 className="text-base font-black text-[#16201F] mb-1.5">
                   {t.name}｜{t.gift}
                 </h3>
-                <p className="text-xs font-semibold text-[#5A6B69]">
+                <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#5A6B69]">
+                  <PackageCheck className="h-3.5 w-3.5 text-[#085A53] shrink-0" />
                   文化徑：{t.trail}（庫存：{t.stock}）
                 </p>
-                <p className="text-xs text-[#5A6B69] mt-1">{t.route}</p>
+                <p className="inline-flex items-start gap-1 text-xs text-[#5A6B69] mt-1">
+                  <MapPin className="h-3.5 w-3.5 text-[#E79A2E] shrink-0 mt-0.5" />
+                  <span>{t.route}</span>
+                </p>
               </div>
 
               <div className="mt-4">
@@ -103,17 +115,17 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
                   <button
                     type="button"
                     onClick={() => onRedeemTown(t.id)}
-                    className="rounded-xl bg-[#E79A2E] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#C97D16] transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#C97D16] transition cursor-pointer"
                   >
-                    模擬店員核銷
+                    <CheckCircle2 className="h-3.5 w-3.5" /> 模擬店員核銷
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onGoHome(realm.id)}
-                    className="rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
                   >
-                    前往 {realm.char}境 解鎖
+                    前往 {realm.char}境 解鎖 <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
