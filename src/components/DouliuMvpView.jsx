@@ -15,7 +15,7 @@ export default function DouliuMvpView({ isLinDone, douliuVoucher, onOpenLinRealm
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#085A53] to-[#E79A2E]" />
         <div className="grid grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)] gap-5 items-center">
           <img
-            src="/new-yunlin.jpg"
+            src="/new-yunlin.png"
             alt="新雲林 NEW YUNLIN 拚拚拚"
             className="w-40 sm:w-full mx-auto rounded-2xl border border-[#E0E8E6]"
           />

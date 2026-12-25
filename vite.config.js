@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['new-yunlin.jpg'],
+      includeAssets: ['new-yunlin.png'],
       manifest: {
         name: '六境雲林・雲林堅果證',
         short_name: '六境雲林',
@@ -20,9 +20,9 @@ export default defineConfig({
         lang: 'zh-Hant',
         icons: [
           {
-            src: '/new-yunlin.jpg',
+            src: '/new-yunlin.png',
             sizes: '512x512',
-            type: 'image/jpeg'
+            type: 'image/png'
           }
         ]
       }

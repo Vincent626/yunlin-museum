@@ -11,11 +11,12 @@ import {
   ArrowRight,
   X
 } from 'lucide-react';
-import { REALMS, BLESSINGS } from './data/yunlin';
+import { REALMS, TOWNS_20, BLESSINGS } from './data/yunlin';
 import { REALM_ICONS } from './utils/realmIcons';
 import {
   loadAppState,
   saveRealmsDone,
+  saveTownsDone,
   saveVouchers,
   saveCard,
   saveBlessings,
@@ -41,7 +42,13 @@ function initialTabFromPath() {
 export default function App() {
   const [state, setState] = useState(loadAppState);
   const [tab, setTab] = useState(initialTabFromPath);
-  const [activeRealmId, setActiveRealmId] = useState(null);
+  const [activeRealmId, setActiveRealmId] = useState(() => {
+    const tId = new URLSearchParams(window.location.search).get('town');
+    if (!tId) return null;
+    const found = TOWNS_20.find((t) => t.id === tId);
+    return found ? found.realm : null;
+  });
+  const [initialTownId, setInitialTownId] = useState(() => new URLSearchParams(window.location.search).get('town'));
   const [blessOpen, setBlessOpen] = useState(false);
   const [blessInput, setBlessInput] = useState('');
   const [pickedBless, setPickedBless] = useState('');
@@ -58,20 +65,28 @@ export default function App() {
   }, [toast]);
 
   const stars = Object.keys(state.realmsDone).length;
+  const townsDoneCount = Object.keys(state.townsDone || {}).length;
   const redeemedCount = Object.values(state.vouchers).filter((v) => v.status === 'redeemed').length;
 
-  function handleCompleteRealm(realmId, townId) {
-    const fresh = !state.realmsDone[realmId];
+  function handleCompleteTown(realmId, townId) {
+    const freshRealm = !state.realmsDone[realmId];
     const nextRealms = { ...state.realmsDone, [realmId]: { at: Date.now() } };
+    const nextTowns = { ...(state.townsDone || {}), [townId]: { at: Date.now() } };
     const nextVouchers = { ...state.vouchers };
     if (townId && !nextVouchers[townId]) {
       nextVouchers[townId] = { status: 'claimed', claimedAt: Date.now() };
     }
     saveRealmsDone(nextRealms);
+    saveTownsDone(nextTowns);
     saveVouchers(nextVouchers);
-    setState((s) => ({ ...s, realmsDone: nextRealms, vouchers: nextVouchers }));
+    setState((s) => ({ ...s, realmsDone: nextRealms, townsDone: nextTowns, vouchers: nextVouchers }));
     const r = REALMS.find((x) => x.id === realmId);
-    showToast(fresh ? `點亮「${r?.char}境」一星！電子兌換券已領取` : `已完成「${r?.char}境」任務！`);
+    const t = TOWNS_20.find((x) => x.id === townId);
+    showToast(
+      freshRealm
+        ? `完成「${t?.name}」任務並點亮「${r?.char}境」一星！電子兌換券已領取`
+        : `完成「${t?.name}」任務！電子兌換券已解鎖`
+    );
   }
 
   function handleRedeemTown(townId) {
@@ -142,7 +157,7 @@ export default function App() {
             onClick={() => setTab('home')}
             className="flex items-center gap-3 text-left cursor-pointer"
           >
-            <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-10 w-auto rounded-lg" />
+            <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-10 w-auto rounded-lg" />
             <div className="leading-tight">
               <div className="text-sm sm:text-base font-black text-[#085A53]">六境雲林・雲林堅果證</div>
               <div className="text-[11px] font-bold text-[#5A6B69]">在地人才 × 新世代戰力</div>
@@ -185,7 +200,7 @@ export default function App() {
             <section className="mx-auto max-w-6xl px-5 pt-5">
               <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-6 items-center border-b-4 border-[#E79A2E]">
                 <div className="rounded-2xl bg-white p-2.5 shadow-md flex justify-center">
-                  <img src="/new-yunlin.jpg" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-52 md:w-full h-auto rounded-xl" />
+                  <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-52 md:w-full h-auto rounded-xl" />
                 </div>
                 <div className="text-center md:text-left">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E] mb-2.5">
@@ -219,7 +234,7 @@ export default function App() {
                       <HeartHandshake className="h-4 w-4" /> 給雲林的祝福
                     </button>
                     <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3.5 py-1.5 text-xs font-extrabold text-[#E79A2E]">
-                      <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars} / 6
+                      <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars}/6・鄉鎮 {townsDoneCount}/20
                     </span>
                   </div>
                 </div>
@@ -321,10 +336,12 @@ export default function App() {
         {tab === 'gifts' && (
           <GiftsView
             realmsDone={state.realmsDone}
+            townsDone={state.townsDone || {}}
             vouchers={state.vouchers}
             onRedeemTown={handleRedeemTown}
-            onGoHome={(realmId) => {
+            onGoHome={(realmId, townId) => {
               setTab('home');
+              setInitialTownId(townId || null);
               setActiveRealmId(realmId);
             }}
             onReset={handleReset}
@@ -372,11 +389,15 @@ export default function App() {
       {activeRealm && (
         <RealmModal
           realm={activeRealm}
-          isDone={Boolean(state.realmsDone[activeRealm.id])}
+          initialTownId={initialTownId}
+          townsDone={state.townsDone || {}}
           vouchers={state.vouchers}
           cardSerial={state.card?.serial}
-          onClose={() => setActiveRealmId(null)}
-          onCompleteRealm={handleCompleteRealm}
+          onClose={() => {
+            setActiveRealmId(null);
+            setInitialTownId(null);
+          }}
+          onCompleteTown={handleCompleteTown}
           onRedeemTown={handleRedeemTown}
           onToast={showToast}
         />

@@ -1,53 +1,75 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
-import { X, MapPin, Target, QrCode, CheckCircle2, Sparkles, Compass, Coffee, Cherry, Lamp, Award } from 'lucide-react';
+import {
+  X,
+  MapPin,
+  Target,
+  QrCode,
+  CheckCircle2,
+  Sparkles,
+  Compass,
+  Coffee,
+  Cherry,
+  Lamp,
+  Award,
+  Milk,
+  Carrot
+} from 'lucide-react';
 import { TOWNS_20 } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 
 export default function RealmModal({
   realm,
-  isDone,
+  initialTownId,
+  townsDone,
   vouchers,
   cardSerial,
   onClose,
-  onCompleteRealm,
+  onCompleteTown,
   onRedeemTown,
   onToast
 }) {
   const towns = TOWNS_20.filter((t) => t.realm === realm.id);
-  const [selectedTownId, setSelectedTownId] = useState(towns[0]?.id || '');
+  const [selectedTownId, setSelectedTownId] = useState(() => {
+    if (initialTownId && towns.some((t) => t.id === initialTownId)) return initialTownId;
+    return towns[0]?.id || '';
+  });
   const [redeemInput, setRedeemInput] = useState('');
   const [qrUrl, setQrUrl] = useState('');
 
   const selectedTown = towns.find((t) => t.id === selectedTownId) || towns[0];
+  const isTownDone = Boolean(townsDone[selectedTown?.id]);
   const voucher = vouchers[selectedTown?.id];
   const isRedeemed = voucher?.status === 'redeemed';
 
   useEffect(() => {
-    if (!isDone || !selectedTown) return;
+    if (!isTownDone || !selectedTown) return;
     const payload = `YUNLIN:${selectedTown.id}:${cardSerial || 'GUEST'}`;
     QRCode.toDataURL(payload, { width: 200, margin: 1, color: { dark: '#085A53', light: '#FFFFFF' } })
       .then(setQrUrl)
       .catch(() => {});
-  }, [isDone, selectedTown, cardSerial]);
+  }, [isTownDone, selectedTown, cardSerial]);
 
   function triggerDone() {
     confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 }, colors: ['#085A53', '#E79A2E', '#FFFFFF'] });
-    onCompleteRealm(realm.id, selectedTown?.id);
+    onCompleteTown(realm.id, selectedTown?.id);
   }
 
   function handleRedeem(e) {
     e.preventDefault();
     const code = redeemInput.trim();
-    if (code && code !== '8888') {
-      onToast('示範核銷碼為 8888（或留空直接模擬核銷）');
+    if (code !== '8888') {
+      onToast('請輸入 4 碼店員核銷確認碼（封測示範碼：8888）');
       return;
     }
     onRedeemTown(selectedTown.id);
     setRedeemInput('');
     confetti({ particleCount: 50, spread: 55, origin: { y: 0.7 } });
   }
+
+  const RIcon = REALM_ICONS[realm.id] || Compass;
+  const mission = selectedTown?.mission;
 
   return (
     <div
@@ -59,24 +81,19 @@ export default function RealmModal({
           type="button"
           onClick={onClose}
           aria-label="關閉"
-          className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] hover:bg-[#085A53] hover:text-white transition"
+          className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] hover:bg-[#085A53] hover:text-white transition cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
 
         {/* Hero */}
         <div className="flex items-center gap-4 border-b border-[#E0E8E6] pb-4 mb-4">
-          {(() => {
-            const RIcon = REALM_ICONS[realm.id] || Compass;
-            return (
-              <div
-                className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
-                style={{ backgroundColor: realm.color }}
-              >
-                <RIcon className="h-7 w-7" />
-              </div>
-            );
-          })()}
+          <div
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+            style={{ backgroundColor: realm.color }}
+          >
+            <RIcon className="h-7 w-7" />
+          </div>
           <div>
             <span className="text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
             <h2 className="text-xl font-black text-[#16201F]">{realm.name}</h2>
@@ -86,10 +103,11 @@ export default function RealmModal({
 
         {/* Step 1: Townships */}
         <div className="mb-4">
-          <div className="text-xs font-extrabold text-[#085A53] mb-2">1. 選擇本境鄉鎮文化徑與城市禮物</div>
+          <div className="text-xs font-extrabold text-[#085A53] mb-2">1. 選擇鄉鎮文化徑（各鄉鎮皆有獨立任務與禮物）</div>
           <div className="flex flex-wrap gap-2">
             {towns.map((t) => {
               const tv = vouchers[t.id];
+              const td = Boolean(townsDone[t.id]);
               const active = t.id === selectedTown?.id;
               return (
                 <button
@@ -101,11 +119,13 @@ export default function RealmModal({
                       ? 'bg-[#085A53] text-white border-[#085A53]'
                       : tv?.status === 'redeemed'
                       ? 'bg-[#FEF5E6] text-[#9A5B06] border-[#E79A2E]'
+                      : td
+                      ? 'bg-[#E9F3F1] text-[#085A53] border-[#085A53]/30'
                       : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
                   }`}
                 >
                   {t.name}
-                  {tv?.status === 'redeemed' ? ' ✓' : ''}
+                  {tv?.status === 'redeemed' ? '（已兌換）' : td ? '（已解鎖）' : ''}
                 </button>
               );
             })}
@@ -113,38 +133,46 @@ export default function RealmModal({
         </div>
 
         {/* Town Info & Mission Summary */}
-        {selectedTown && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-            <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53] mb-1">
-                <MapPin className="h-4 w-4" /> 文化徑與帶路人
+        {selectedTown && mission && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
+                <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53] mb-1">
+                  <MapPin className="h-4 w-4" /> 文化徑與帶路人
+                </div>
+                <p className="text-sm font-bold text-[#16201F] mb-1">
+                  {selectedTown.trail}（{selectedTown.route}）
+                </p>
+                <p className="text-xs text-[#5A6B69] mb-1">{selectedTown.guide}</p>
+                <p className="text-xs font-extrabold text-[#085A53]">
+                  禮物：{selectedTown.gift}｜庫存：{selectedTown.stock}
+                </p>
               </div>
-              <p className="text-sm font-bold text-[#16201F] mb-1">
-                {selectedTown.trail}（{selectedTown.route}）
-              </p>
-              <p className="text-xs text-[#5A6B69] mb-1">{selectedTown.guide}</p>
-              <p className="text-xs font-extrabold text-[#085A53]">
-                禮物：{selectedTown.gift}｜庫存：{selectedTown.stock}
-              </p>
+
+              <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
+                <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53] mb-1">
+                  <Target className="h-4 w-4" /> 2. {selectedTown.name}專屬任務
+                </div>
+                <p className="text-sm font-bold text-[#16201F] mb-1">{mission.title}</p>
+                <p className="text-xs text-[#5A6B69]">{mission.how}</p>
+              </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53] mb-1">
-                <Target className="h-4 w-4" /> 2. 本境行動任務
-              </div>
-              <p className="text-sm font-bold text-[#16201F] mb-1">{realm.mission.title}</p>
-              <p className="text-xs text-[#5A6B69]">{realm.mission.how}</p>
+            {/* Step 2: Interactive Mini-Game */}
+            <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 mb-4">
+              <MiniGame
+                key={selectedTown.id}
+                mission={mission}
+                townId={selectedTown.id}
+                isDone={isTownDone}
+                onComplete={triggerDone}
+              />
             </div>
-          </div>
+          </>
         )}
 
-        {/* Step 2: Interactive Mini-Game */}
-        <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 mb-4">
-          <MiniGame mission={realm.mission} realm={realm} isDone={isDone} onComplete={triggerDone} />
-        </div>
-
         {/* Step 3: Real QR Voucher */}
-        {isDone && selectedTown && (
+        {isTownDone && selectedTown && (
           <div className="rounded-2xl border-2 border-dashed border-[#E79A2E] bg-[#FEF5E6] p-4">
             <div className="flex flex-wrap items-center gap-4">
               {qrUrl && (
@@ -169,7 +197,7 @@ export default function RealmModal({
                 <p className="text-xs font-semibold text-[#5A6B69] mb-2.5">
                   {isRedeemed
                     ? `核銷時間：${new Date(voucher.redeemedAt).toLocaleString('zh-TW')}｜堅果證已亮星`
-                    : '到合作農會／店家出示真實 QR Code 或輸入店員確認碼（示範碼 8888）即可核銷'}
+                    : '請由合作農會／店家輸入 4 碼確認碼核銷（封測示範碼：8888）'}
                 </p>
                 {!isRedeemed && (
                   <form onSubmit={handleRedeem} className="flex flex-wrap gap-2">
@@ -178,8 +206,8 @@ export default function RealmModal({
                       maxLength={6}
                       value={redeemInput}
                       onChange={(e) => setRedeemInput(e.target.value)}
-                      placeholder="店員確認碼（示範 8888）"
-                      className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-sm font-semibold w-48"
+                      placeholder="輸入確認碼 8888"
+                      className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-sm font-semibold w-44"
                     />
                     <button
                       type="submit"
@@ -198,7 +226,7 @@ export default function RealmModal({
   );
 }
 
-function MiniGame({ mission, realm, isDone, onComplete }) {
+function MiniGame({ mission, townId, isDone, onComplete }) {
   const [tapCount, setTapCount] = useState(0);
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizMsg, setQuizMsg] = useState('');
@@ -208,15 +236,9 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
   const [scratchPct, setScratchPct] = useState(0);
 
   useEffect(() => {
-    setTapCount(0);
-    setQuizIdx(0);
-    setQuizMsg('');
-    setHoldPct(0);
-    setScratchPct(0);
     return () => clearInterval(holdTimer.current);
-  }, [realm.id]);
+  }, []);
 
-  // Scratch canvas init
   useEffect(() => {
     if (mission.type !== 'scratch' || !scratchCanvas.current) return;
     const cv = scratchCanvas.current;
@@ -228,25 +250,29 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
     ctx.font = '900 16px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('滑動刮開金箔', 140, 72);
-  }, [mission.type, realm.id]);
+  }, [mission.type, townId]);
 
   if (isDone) {
     return (
-      <div className="flex items-center justify-between gap-3 py-2">
-        <div className="flex items-center gap-2 text-sm font-extrabold text-[#085A53]">
-          <Sparkles className="h-5 w-5 text-[#E79A2E]" />
-          {mission.doneText}
-        </div>
+      <div className="flex items-center gap-2 py-2 text-sm font-extrabold text-[#085A53]">
+        <Sparkles className="h-5 w-5 text-[#E79A2E]" />
+        {mission.doneText}
       </div>
     );
   }
 
   if (mission.type === 'tap') {
-    const target = mission.target || 10;
-    const isCoffee = realm.id === 'yun';
+    const target = mission.target || 8;
+    const renderIcon = (lit) => {
+      if (lit) return townId === 'gukeng' ? <Coffee className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />;
+      if (townId === 'gukeng') return <Cherry className="h-5 w-5" />;
+      if (townId === 'lunbei') return <Milk className="h-5 w-5" />;
+      if (townId === 'dongshi') return <Carrot className="h-5 w-5" />;
+      return <Lamp className="h-5 w-5" />;
+    };
     return (
       <div className="text-center">
-        <div className="grid grid-cols-5 gap-2 max-w-xs mx-auto mb-3">
+        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-w-xs mx-auto mb-3">
           {Array.from({ length: target }).map((_, i) => {
             const lit = i < tapCount;
             return (
@@ -260,16 +286,12 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
                   if (next >= target) setTimeout(onComplete, 200);
                 }}
                 className={`grid place-items-center rounded-xl py-3 border transition cursor-pointer ${
-                  lit ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]' : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
+                  lit
+                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                    : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
                 }`}
               >
-                {lit ? (
-                  isCoffee ? <Coffee className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />
-                ) : isCoffee ? (
-                  <Cherry className="h-5 w-5" />
-                ) : (
-                  <Lamp className="h-5 w-5" />
-                )}
+                {renderIcon(lit)}
               </button>
             );
           })}
@@ -353,7 +375,7 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
           onPointerLeave={stopHold}
           className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm select-none touch-none cursor-pointer"
         >
-          按住日曬釀造
+          按住開始熟成
         </button>
       </div>
     );
@@ -382,7 +404,7 @@ function MiniGame({ mission, realm, isDone, onComplete }) {
         <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border border-[#E0E8E6] bg-[#FEF5E6] grid place-items-center">
           <div className="flex flex-col items-center text-base font-black text-[#B33A2B]">
             <Award className="h-6 w-6 mb-1 text-[#E79A2E]" />
-            <span>北港媽祖保佑</span>
+            <span>{townId === 'taixi' ? '臺西海口夢幻夕照' : '北港媽祖保佑'}</span>
             <span className="text-xs font-bold text-[#16201F]">平安順遂・萬事大吉</span>
           </div>
           <canvas

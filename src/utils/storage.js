@@ -1,5 +1,6 @@
 const KEYS = {
   realms: 'yl_nut_realms_v1',
+  towns: 'yl_nut_towns_v1',
   vouchers: 'yl_nut_vouchers_v1',
   card: 'yl_nut_card_v1',
   blessings: 'yl_nut_blessings_v1',
@@ -26,6 +27,7 @@ function writeJson(key, val) {
 export function loadAppState() {
   return {
     realmsDone: readJson(KEYS.realms, {}),
+    townsDone: readJson(KEYS.towns, {}),
     vouchers: readJson(KEYS.vouchers, {}),
     card: readJson(KEYS.card, null),
     blessings: readJson(KEYS.blessings, []),
@@ -35,6 +37,10 @@ export function loadAppState() {
 
 export function saveRealmsDone(realmsDone) {
   writeJson(KEYS.realms, realmsDone);
+}
+
+export function saveTownsDone(townsDone) {
+  writeJson(KEYS.towns, townsDone);
 }
 
 export function saveVouchers(vouchers) {

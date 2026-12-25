@@ -101,7 +101,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     img.onload = () => {
       if (active) setLogoImg(img);
     };
-    img.src = '/new-yunlin.jpg?v=2';
+    img.src = '/new-yunlin.png?v=3';
     return () => {
       active = false;
     };

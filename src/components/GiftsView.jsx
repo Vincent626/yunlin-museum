@@ -3,9 +3,10 @@ import { Gift, RotateCcw, CheckCircle2, MapPin, PackageCheck, ArrowRight, Compas
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 
-export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome, onReset }) {
+export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTown, onGoHome, onReset }) {
   const [filter, setFilter] = useState('all');
   const stars = Object.keys(realmsDone).length;
+  const townsCount = Object.keys(townsDone).length;
   const redeemedCount = Object.values(vouchers).filter((v) => v.status === 'redeemed').length;
   const list = filter === 'all' ? TOWNS_20 : TOWNS_20.filter((t) => t.realm === filter);
 
@@ -17,7 +18,7 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
             <Gift className="h-6 w-6 text-[#E79A2E]" /> 20 件雲林城市禮物與電子兌換券
           </h1>
           <p className="text-sm font-semibold text-[#5A6B69] mt-1">
-            堅果證已亮 {stars} / 6 星｜已兌換 {redeemedCount} / 20 件農會與店家城市禮物
+            堅果證已亮 {stars} / 6 星｜已完成 {townsCount} / 20 鄉鎮任務｜已兌換 {redeemedCount} / 20 件城市禮物
           </p>
         </div>
         <button
@@ -60,7 +61,7 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
         {list.map((t) => {
           const realm = REALMS.find((r) => r.id === t.realm);
           const RIcon = REALM_ICONS[realm.id] || Compass;
-          const unlocked = Boolean(realmsDone[t.realm]);
+          const unlocked = Boolean(townsDone[t.id]);
           const redeemed = vouchers[t.id]?.status === 'redeemed';
           return (
             <div
@@ -117,12 +118,12 @@ export default function GiftsView({ realmsDone, vouchers, onRedeemTown, onGoHome
                     onClick={() => onRedeemTown(t.id)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#C97D16] transition cursor-pointer"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> 模擬店員核銷
+                    <CheckCircle2 className="h-3.5 w-3.5" /> 店員核銷
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onGoHome(realm.id)}
+                    onClick={() => onGoHome(realm.id, t.id)}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-bold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
                   >
                     前往 {realm.char}境 解鎖 <ArrowRight className="h-3.5 w-3.5" />
