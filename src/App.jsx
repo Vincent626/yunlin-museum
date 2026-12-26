@@ -353,11 +353,13 @@ export default function App() {
                   <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-52 md:w-full h-auto rounded-xl" />
                 </div>
                 <div className="text-center md:text-left">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E] mb-2.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    20 條文化徑 × 20 件雲林好禮
-                  </span>
-                  <h1 className="inline-flex items-center justify-center md:justify-start gap-2 text-2xl sm:text-3xl font-black text-white mb-2">
+                  <div className="mb-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      20 條文化徑 × 20 件雲林好禮
+                    </span>
+                  </div>
+                  <h1 className="flex items-center justify-center md:justify-start gap-2 text-2xl sm:text-3xl font-black text-white mb-2">
                     <Compass className="h-6 w-6 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
                     <span>六境雲林，選一境走進去</span>
                   </h1>
@@ -505,13 +507,13 @@ export default function App() {
             <main className="mx-auto max-w-6xl px-5 py-7">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
+                  <h2 className="flex items-center gap-2 text-xl font-black text-[#16201F]">
                     <Compass className="h-5 w-5 text-[#085A53] shrink-0" />
                     <span>地景六境・20 條文化徑</span>
                   </h2>
-                  <span className="text-xs font-semibold text-[#5A6B69]">
+                  <p className="text-xs font-semibold text-[#5A6B69] mt-0.5">
                     左右滑動選擇一境・任務是行動，不是消費
-                  </span>
+                  </p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button

@@ -120,8 +120,8 @@ export default function RealmModal({
             <RIcon className="h-7 w-7" />
           </div>
           <div>
-            <span className="text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
-            <h2 className="inline-flex items-center gap-1.5 text-xl font-black text-[#16201F]">
+            <span className="block text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
+            <h2 className="flex items-center gap-1.5 text-xl font-black text-[#16201F]">
               <RIcon className="h-5 w-5 shrink-0" style={{ color: realm.color }} />
               <span>{realm.name}</span>
             </h2>

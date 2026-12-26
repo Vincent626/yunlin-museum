@@ -173,7 +173,7 @@ export default function DouliuMvpView({
               )}
             </div>
 
-            <h1 className="inline-flex items-center gap-2 text-2xl font-black text-[#16201F] mb-1.5">
+            <h1 className="flex items-center gap-2 text-2xl font-black text-[#16201F] mb-1.5">
               <Landmark className="h-6 w-6 text-[#085A53] shrink-0" />
               <span>{town.name}｜{town.trail}</span>
             </h1>

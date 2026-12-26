@@ -17,8 +17,8 @@ export default function AboutModal({ onClose }) {
         </button>
 
         <div>
-          <span className="text-xs font-extrabold tracking-wider text-[#085A53]">ABOUT THIS PROJECT</span>
-          <h2 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
+          <span className="block text-xs font-extrabold tracking-wider text-[#085A53]">ABOUT THIS PROJECT</span>
+          <h2 className="flex items-center gap-2 text-xl font-black text-[#16201F]">
             <Info className="h-5 w-5 text-[#085A53] shrink-0" />
             <span>關於六境雲林・聲明與宣告</span>
           </h2>
