@@ -209,6 +209,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
   const stars = Object.keys(realmsDone).length;
   const isSSR = stars >= 6;
+  const displaySerial = lineUser?.serial || serial;
   const tierName = isSSR ? 'SSR 榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
 
   useEffect(() => {
@@ -388,31 +389,41 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fillText('六境雲林行動展', 54, 134);
 
     ctx.fillStyle = cream;
-    roundRectPath(ctx, 54, 166, 360, 86, 16);
+    roundRectPath(ctx, 54, 166, 380, 86, 16);
     ctx.fill();
     ctx.fillStyle = ink;
     ctx.font = '900 38px "Noto Sans TC", sans-serif';
-    ctx.fillText('雲林堅果證', 84, 214);
-    ctx.fillStyle = '#6A5E51';
-    ctx.font = '700 15px "Noto Sans TC", sans-serif';
-    ctx.fillText(`YUNLIN PASSPORT  •  NO.${serial}`, 84, 238);
+    ctx.fillText('雲林堅果證', 80, 212);
+    ctx.fillStyle = '#085A53';
+    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.fillText(`證號 NO.${displaySerial}`, 80, 240);
 
-    // SSR Badge on card when all 6 realms completed
+    // Prominent Serial Pill next to badge (or before SSR badge)
     if (isSSR) {
-      const grad = ctx.createLinearGradient(432, 166, 560, 252);
+      const grad = ctx.createLinearGradient(452, 166, 580, 252);
       grad.addColorStop(0, '#FFD23F');
       grad.addColorStop(0.5, '#FFF3B0');
       grad.addColorStop(1, '#E79A2E');
       ctx.fillStyle = grad;
-      roundRectPath(ctx, 434, 174, 138, 70, 14);
+      roundRectPath(ctx, 454, 174, 138, 70, 14);
       ctx.fill();
       ctx.fillStyle = ink;
       ctx.font = '900 30px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SSR', 503, 214);
+      ctx.fillText('SSR', 523, 214);
       ctx.font = '800 12px "Noto Sans TC", sans-serif';
-      ctx.fillText('六境全制霸', 503, 234);
+      ctx.fillText('六境全制霸', 523, 234);
       ctx.textAlign = 'left';
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      roundRectPath(ctx, 454, 174, 248, 70, 14);
+      ctx.fill();
+      ctx.fillStyle = '#FFD23F';
+      ctx.font = '800 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('SERIAL NUMBER', 474, 200);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 24px "Noto Sans TC", sans-serif';
+      ctx.fillText(`NO.${displaySerial}`, 474, 230);
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
@@ -449,7 +460,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
     ctx.fillStyle = '#D5E2DF';
     ctx.font = '700 20px "Noto Sans TC", sans-serif';
-    ctx.fillText(`等級：${tierName}  ｜  本證僅證實持證人走進雲林六境`, 54, 524);
+    ctx.fillText(`證號 NO.${displaySerial}  ｜  等級：${tierName}`, 54, 524);
 
     // Right Photo / CI Panel
     const px = 774, py = 56, pw = 370, ph = 420;
@@ -556,7 +567,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat');
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-  }, [name, town, role, theme, motto, serial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, isSSR, tierName, grainCanvas]);
+  }, [name, town, role, theme, motto, serial, displaySerial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, isSSR, tierName, grainCanvas]);
 
   function handleFileChange(e) {
     const f = e.target.files?.[0];
@@ -928,7 +939,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 <Smartphone className="h-3.5 w-3.5" /> 開啟陀螺儀閃卡
               </button>
             )}
-            <span className="text-xs font-extrabold text-[#085A53]">編號 No.{serial}</span>
+            <span className="text-xs font-extrabold text-[#085A53]">證號 NO.{displaySerial}</span>
           </div>
         </div>
 
