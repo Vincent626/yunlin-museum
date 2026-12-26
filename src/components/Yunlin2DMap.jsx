@@ -3,8 +3,8 @@ import { REALMS, TOWNS_20 } from '../data/yunlin';
 const LANDMARK_NAMES = {
   yun: '華山咖啡山莊',
   lin: '太平老街巴洛克',
-  xi: '西螺紅色鋼拱橋',
-  hai: '成龍濕地水上屋',
+  xi: '西螺舊醬油缸',
+  hai: '三條崙海清宮',
   tian: '虎尾素還真',
   miao: '北港朝天宮'
 };
@@ -55,35 +55,44 @@ function LandmarkArt({ id, done }) {
   }
 
   if (id === 'xi') {
-    // 西螺紅色鋼拱大橋 (2.5D)
+    // 西螺百年舊醬油缸陣 (2.5D 日曝陶缸群)
     return (
       <g>
-        <ellipse cx="0" cy="15" rx="38" ry="11" fill="rgba(46,125,138,0.22)" />
-        {/* Bridge deck */}
-        <polygon points="-34,6 28,-8 34,-2 -28,12" fill="#DCE5E3" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        {/* Three iconic red steel arches */}
-        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke="#C83E2B" strokeWidth="3.5" strokeLinecap="round" />
-        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke={done ? gold : '#E75A47'} strokeWidth="1.5" strokeLinecap="round" />
-        {/* Truss verticals */}
-        <path d="M-18,-6 V4 M2,-10 V0 M22,-13 V-4" stroke="#C83E2B" strokeWidth="1.4" />
+        <ellipse cx="0" cy="16" rx="36" ry="12" fill="rgba(46,125,138,0.22)" />
+        {/* Wooden courtyard base */}
+        <polygon points="-28,10 0,-2 28,10 0,22" fill="#F4EEE3" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
+        {/* 3 classic soy sauce clay jars with bamboo lids */}
+        {[
+          [-12, 6],
+          [10, 6],
+          [-1, 13]
+        ].map(([jx, jy], idx) => (
+          <g key={idx} transform={`translate(${jx}, ${jy})`}>
+            <path d="M-8,-6 Q-10,4 -6,10 H6 Q10,4 8,-6 Z" fill="#6D3B24" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
+            <ellipse cx="0" cy="-6" rx="8.5" ry="3.5" fill={done ? gold : '#D8A24A'} stroke={dark} strokeWidth="1.4" />
+            <path d="M-4,-8 L0,-11 L4,-8" fill="none" stroke={dark} strokeWidth="1.2" />
+          </g>
+        ))}
+        {/* Sunbeams */}
+        <circle cx="-20" cy="-16" r="5" fill={gold} />
       </g>
     );
   }
 
   if (id === 'hai') {
-    // 口湖成龍濕地水上高腳屋 (2.5D)
+    // 四湖三條崙海清宮＋黑森林海風風車 (2.5D)
     return (
       <g>
-        <ellipse cx="0" cy="15" rx="34" ry="12" fill="#5FA7B3" opacity="0.45" />
-        <path d="M-22,14 Q0,10 22,14" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.7" />
-        {/* Stilts */}
-        <path d="M-12,6 V15 M0,10 V19 M12,6 V15" stroke={dark} strokeWidth="2" />
-        {/* Stilt house */}
-        <polygon points="-16,4 -16,-10 0,-3 0,11" fill={cream} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        <polygon points="0,-3 16,-10 16,4 0,11" fill="#D5E2DF" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        <polygon points="-19,-9 0,-21 19,-9 0,-2" fill={done ? gold : '#1B4F6E'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        {/* Sunset orb */}
-        <circle cx="-22" cy="-18" r="6" fill={gold} />
+        <ellipse cx="0" cy="16" rx="36" ry="12" fill="#5FA7B3" opacity="0.45" />
+        <path d="M-24,15 Q0,11 24,15" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.7" />
+        {/* Haiching Temple Hall */}
+        <polygon points="-18,10 -18,-3 0,4 0,17" fill="#1B4F6E" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
+        <polygon points="0,4 18,-3 18,10 0,17" fill="#133A52" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M-23,-3 Q0,-15 23,-3 L15,3 Q0,-5 -15,3 Z" fill={done ? gold : '#E79A2E'} stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
+        {/* Coastal wind turbine & pine */}
+        <path d="M23,12 V-14" stroke="#FFFFFF" strokeWidth="2.2" />
+        <path d="M23,-14 L16,-20 M23,-14 L30,-19 M23,-14 L24,-6" stroke={dark} strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="-22" cy="8" r="6" fill="#2E7D5B" stroke={dark} strokeWidth="1.3" />
       </g>
     );
   }
