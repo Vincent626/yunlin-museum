@@ -1,11 +1,11 @@
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 
 const LANDMARK_NAMES = {
-  yun: '華山咖啡山莊',
-  lin: '斗六行啟紀念館',
+  yun: '華山咖啡',
+  lin: '行啟紀念館',
   xi: '西螺大橋',
-  hai: '三條崙海清宮',
-  tian: '虎尾素還真',
+  hai: '三條崙',
+  tian: '虎尾還真',
   miao: '北港朝天宮'
 };
 
@@ -250,9 +250,9 @@ export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm 
               {/* Editorial Stamp Label (inspired by current.puma.taipei/route/) */}
               <g transform="translate(0, 36)">
                 <rect
-                  x="-58"
+                  x="-64"
                   y="-12"
-                  width="116"
+                  width="128"
                   height="26"
                   rx="4"
                   fill={allDone ? '#E79A2E' : '#074B45'}
@@ -267,7 +267,7 @@ export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm 
                   fontWeight="800"
                   fill="#FFFFFF"
                 >
-                  {r.char}境・{landmarkLabel.slice(0, 4)} {doneCount}/{realmTowns.length}
+                  {r.char}境・{landmarkLabel} {doneCount}/{realmTowns.length}
                 </text>
               </g>
             </g>
