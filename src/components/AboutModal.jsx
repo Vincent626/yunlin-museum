@@ -6,7 +6,7 @@ export default function AboutModal({ onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs overflow-y-auto"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-[#DCE5E3] space-y-5">
+      <div className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-white p-4 sm:p-6 shadow-2xl border border-[#DCE5E3] space-y-5">
         <button
           type="button"
           onClick={onClose}

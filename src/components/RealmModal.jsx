@@ -20,9 +20,14 @@ import {
   Shell,
   Carrot,
   Milk,
-  Leaf
+  Leaf,
+  TrainFront,
+  Navigation,
+  Car,
+  Footprints,
+  ExternalLink
 } from 'lucide-react';
-import { TOWNS_20 } from '../data/yunlin';
+import { TOWNS_20, ORIGIN_PRESETS, TRANSIT_BY_TOWN } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 
 export default function RealmModal({
@@ -43,9 +48,18 @@ export default function RealmModal({
   });
   const [redeemInput, setRedeemInput] = useState('');
   const [qrUrl, setQrUrl] = useState('');
+  const [originId, setOriginId] = useState('current');
+  const [travelMode, setTravelMode] = useState('transit');
   const voucherRef = useRef(null);
 
   const selectedTown = towns.find((t) => t.id === selectedTownId) || towns[0];
+  const transitInfo = selectedTown ? TRANSIT_BY_TOWN[selectedTown.id] : null;
+  const selectedOrigin = ORIGIN_PRESETS.find((o) => o.id === originId) || ORIGIN_PRESETS[0];
+  const mapsDirectionsUrl = selectedTown
+    ? `https://www.google.com/maps/dir/?api=1${
+        selectedOrigin.query ? `&origin=${encodeURIComponent(selectedOrigin.query)}` : ''
+      }&destination=${encodeURIComponent(transitInfo?.dest || `雲林${selectedTown.name}`)}&travelmode=${travelMode}`
+    : '#';
   const isTownDone = Boolean(townsDone[selectedTown?.id]);
   const voucher = vouchers[selectedTown?.id];
   const isRedeemed = voucher?.status === 'redeemed';
@@ -179,6 +193,76 @@ export default function RealmModal({
                 onComplete={triggerDone}
               />
             </div>
+
+            {/* Transit Guide: How to get here */}
+            {transitInfo && (
+              <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-3.5 sm:p-4 mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#085A53]">
+                    <TrainFront className="h-4 w-4 text-[#E79A2E]" /> 我要怎麼抵達「{selectedTown.name}」？
+                  </div>
+                  <span className="rounded-full bg-[#E9F3F1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#085A53]">
+                    {transitInfo.tag}
+                  </span>
+                </div>
+                <p className="text-xs text-[#5A6B69] leading-relaxed mb-3">{transitInfo.tip}</p>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                    <span className="text-[11px] font-extrabold text-[#5A6B69] shrink-0">出發點</span>
+                    <select
+                      aria-label="選擇出發點"
+                      value={originId}
+                      onChange={(e) => setOriginId(e.target.value)}
+                      className="w-full sm:w-auto flex-1 min-w-0 rounded-xl border border-[#DCE5E3] bg-white px-2.5 py-1.5 text-xs font-bold text-[#16201F]"
+                    >
+                      {ORIGIN_PRESETS.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-1" role="group" aria-label="交通方式">
+                    {[
+                      { id: 'transit', label: '大眾運輸', icon: TrainFront },
+                      { id: 'driving', label: '開車', icon: Car },
+                      { id: 'walking', label: '步行', icon: Footprints }
+                    ].map((m) => {
+                      const MIcon = m.icon;
+                      const active = travelMode === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setTravelMode(m.id)}
+                          className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition cursor-pointer ${
+                            active
+                              ? 'border-[#085A53] bg-[#085A53] text-white'
+                              : 'border-[#DCE5E3] bg-white text-[#5A6B69] hover:border-[#085A53]'
+                          }`}
+                        >
+                          <MIcon className="h-3 w-3" />
+                          <span>{m.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <a
+                    href={mapsDirectionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E79A2E] px-3.5 py-1.5 text-xs font-black text-white hover:bg-[#C97D16] transition shrink-0"
+                  >
+                    <Navigation className="h-3.5 w-3.5" />
+                    查看抵達路線
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
+            )}
           </>
         )}
 

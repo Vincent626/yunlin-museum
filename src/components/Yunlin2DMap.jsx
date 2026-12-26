@@ -1,4 +1,4 @@
-import { REALMS, TOWNS_20 } from '../data/yunlin';
+import { REALMS, TOWNS_20, RAIL_STATIONS } from '../data/yunlin';
 
 const LANDMARK_NAMES = {
   yun: '華山咖啡',
@@ -127,7 +127,14 @@ function LandmarkArt({ id, done }) {
   );
 }
 
-export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm }) {
+export default function Yunlin2DMap({
+  realmsDone,
+  townsDone = {},
+  onSelectRealm,
+  showTransit = false,
+  selectedStationId = null,
+  onSelectStation
+}) {
   const routes = [
     ['hai', 'miao'],
     ['hai', 'tian'],
@@ -137,6 +144,9 @@ export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm 
     ['miao', 'tian']
   ];
   const byId = Object.fromEntries(REALMS.map((r) => [r.id, r]));
+  const traPoints = RAIL_STATIONS.filter((s) => s.type === 'tra')
+    .map((s) => `${s.iso.x},${s.iso.y}`)
+    .join(' ');
 
   return (
     <svg
@@ -212,6 +222,99 @@ export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm 
           />
         );
       })}
+
+      {/* Optional HSR & TRA Transit Layer */}
+      {showTransit && (
+        <g aria-label="高鐵與台鐵站點圖層">
+          {/* HSR Corridor (North-South through Huwei) */}
+          <path
+            d="M490 60 Q478 135 472 204 Q464 300 448 415"
+            fill="none"
+            stroke="#D97706"
+            strokeWidth="3.2"
+            strokeDasharray="8 5"
+            opacity="0.82"
+          />
+          {/* TRA Corridor (Linnei -> Douliu -> Dounan -> Shigui) */}
+          <polyline
+            points={`738,95 ${traPoints} 504,355`}
+            fill="none"
+            stroke="#1D4ED8"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.78"
+          />
+          <polyline
+            points={`738,95 ${traPoints} 504,355`}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="1.2"
+            strokeDasharray="6 6"
+            opacity="0.85"
+          />
+
+          {RAIL_STATIONS.map((st) => {
+            const isHsr = st.type === 'hsr';
+            const isSelected = selectedStationId === st.id;
+            const badgeColor = isHsr ? '#D97706' : '#1D4ED8';
+            const labelText = isHsr ? '高鐵雲林' : st.name;
+            const labelW = isHsr ? 68 : st.minor ? 46 : 52;
+            return (
+              <g
+                key={st.id}
+                transform={`translate(${st.iso.x}, ${st.iso.y})`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectStation?.(st);
+                }}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectStation?.(st);
+                  }
+                }}
+              >
+                <circle
+                  cx="0"
+                  cy="0"
+                  r={isSelected ? 9 : st.minor ? 5.5 : 7}
+                  fill="#FFFFFF"
+                  stroke={badgeColor}
+                  strokeWidth={isSelected ? 3.5 : 2.6}
+                />
+                <circle cx="0" cy="0" r={st.minor ? 2.2 : 3} fill={badgeColor} />
+                <g transform={`translate(${isHsr ? -labelW - 10 : 10}, -11)`}>
+                  <rect
+                    x="0"
+                    y="0"
+                    width={labelW}
+                    height="20"
+                    rx="10"
+                    fill={isSelected ? badgeColor : '#FFFFFF'}
+                    stroke={badgeColor}
+                    strokeWidth="1.5"
+                    opacity="0.96"
+                  />
+                  <text
+                    x={labelW / 2}
+                    y="13.5"
+                    textAnchor="middle"
+                    fontSize={st.minor ? '9.5' : '10.5'}
+                    fontWeight="800"
+                    fill={isSelected ? '#FFFFFF' : badgeColor}
+                  >
+                    {labelText}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
+        </g>
+      )}
 
       {/* 6 Iconic 2.5D Landmarks + Route-style Editorial Stamp Badges */}
       {REALMS.map((r) => {

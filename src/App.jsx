@@ -12,6 +12,8 @@ import {
   ArrowUp,
   ChevronLeft,
   ChevronRight,
+  TrainFront,
+  Navigation,
   X
 } from 'lucide-react';
 import { REALMS, TOWNS_20, BLESSINGS } from './data/yunlin';
@@ -63,6 +65,8 @@ export default function App() {
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [showTransitLayer, setShowTransitLayer] = useState(false);
+  const [selectedStation, setSelectedStation] = useState(null);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -399,13 +403,33 @@ export default function App() {
                       點擊「雲、林、溪、海、田、廟」任一境開啟文化徑與行動任務
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setTab('gifts')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
-                  >
-                    <Gift className="h-3.5 w-3.5" /> 查看 20 件城市禮物 <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowTransitLayer((v) => {
+                          if (v) setSelectedStation(null);
+                          return !v;
+                        });
+                      }}
+                      aria-pressed={showTransitLayer}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                        showTransitLayer
+                          ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+                          : 'border-[#DCE5E3] bg-white text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
+                      }`}
+                    >
+                      <TrainFront className="h-3.5 w-3.5" />
+                      {showTransitLayer ? '隱藏高鐵 / 台鐵站點' : '高鐵 / 台鐵站點'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('gifts')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                    >
+                      <Gift className="h-3.5 w-3.5" /> 查看 20 件城市禮物 <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="w-full aspect-[16/10] sm:aspect-16/9 min-h-[220px] max-h-[460px] bg-[#EDF4F3]">
@@ -413,8 +437,64 @@ export default function App() {
                     realmsDone={state.realmsDone}
                     townsDone={state.townsDone || {}}
                     onSelectRealm={setActiveRealmId}
+                    showTransit={showTransitLayer}
+                    selectedStationId={selectedStation?.id || null}
+                    onSelectStation={(st) => setSelectedStation(st)}
                   />
                 </div>
+
+                {showTransitLayer && (
+                  <div className="border-t border-[#E0E8E6] bg-[#F8FBFA] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                    {selectedStation ? (
+                      <>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black text-white ${
+                                selectedStation.type === 'hsr' ? 'bg-[#D97706]' : 'bg-[#1D4ED8]'
+                              }`}
+                            >
+                              <TrainFront className="h-3 w-3" />
+                              {selectedStation.type === 'hsr' ? '高鐵' : '台鐵'}
+                            </span>
+                            <span className="text-sm font-black text-[#16201F]">{selectedStation.name}</span>
+                          </div>
+                          <p className="text-xs font-semibold text-[#5A6B69]">{selectedStation.tip}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInitialTownId(selectedStation.townId);
+                              setActiveRealmId(selectedStation.realmId);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-xl bg-[#085A53] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-[#053F3A] transition cursor-pointer"
+                          >
+                            探索鄰近任務 <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                          <a
+                            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedStation.query)}&travelmode=transit`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#16201F] hover:border-[#085A53] transition"
+                          >
+                            <Navigation className="h-3.5 w-3.5 text-[#E79A2E]" /> 導航到此站
+                          </a>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#5A6B69]">
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#D97706]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> 高鐵雲林站（虎尾）
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" /> 台鐵縱貫線（林內・石榴・斗六・斗南・石龜）
+                        </span>
+                        <span>點選地圖任一車站，可查看轉乘建議與鄰近境任務</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </section>
 
