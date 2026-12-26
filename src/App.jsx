@@ -466,44 +466,45 @@ export default function App() {
                         setInitialTownId(null);
                         setActiveRealmId(r.id);
                       }}
-                      className={`shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-start group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between min-h-[168px] ${
+                      className={`shrink-0 w-[64%] sm:w-[38%] lg:w-[23%] snap-start group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between min-h-[260px] ${
                         allDone ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
                       }`}
                     >
                       <div className="absolute top-0 left-0 right-0 h-1.5" style={{ backgroundColor: r.color }} />
-                      <span
+                      <RealmIcon
                         aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-3 right-2 text-7xl font-black opacity-[0.06] select-none"
+                        className="pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 opacity-[0.08] select-none transition-transform group-hover:scale-105"
                         style={{ color: r.color }}
-                      >
-                        {r.char}
-                      </span>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2.5">
+                      />
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-4">
                           <span
-                            className="grid h-11 w-11 place-items-center rounded-xl text-white"
+                            className="grid h-12 w-12 place-items-center rounded-2xl text-white shadow-xs"
                             style={{ backgroundColor: r.color }}
                           >
-                            <RealmIcon className="h-5 w-5" />
+                            <RealmIcon className="h-6 w-6" />
                           </span>
-                          <span className="text-lg font-black text-[#16201F]">{r.char}境</span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold ${
+                              allDone
+                                ? 'bg-[#FEF5E6] text-[#9A5B06]'
+                                : anyDone
+                                ? 'bg-[#E9F3F1] text-[#085A53]'
+                                : 'bg-[#F5F7F6] text-[#5A6B69]'
+                            }`}
+                          >
+                            {anyDone && <Star className="h-3 w-3 fill-current" />}
+                            {doneInRealm} / {realmTowns.length}
+                          </span>
                         </div>
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold ${
-                            allDone
-                              ? 'bg-[#FEF5E6] text-[#9A5B06]'
-                              : anyDone
-                              ? 'bg-[#E9F3F1] text-[#085A53]'
-                              : 'bg-[#F5F7F6] text-[#5A6B69]'
-                          }`}
-                        >
-                          {anyDone && <Star className="h-3 w-3 fill-current" />}
-                          {doneInRealm} / {realmTowns.length} 鄉鎮
-                        </span>
+                        <div className="text-xl font-black text-[#16201F] mb-1">{r.char}境</div>
+                        <h3 className="text-sm font-extrabold text-[#085A53] mb-2">{r.name}</h3>
+                        <p className="text-xs font-semibold text-[#5A6B69] leading-relaxed">{r.subtitle}</p>
                       </div>
-                      <div>
-                        <h3 className="text-base font-black text-[#16201F] mb-1">{r.name}</h3>
-                        <p className="text-xs font-semibold text-[#5A6B69] line-clamp-2">{r.subtitle}</p>
+
+                      <div className="relative z-10 mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-[#085A53]">
+                        <span>進入探索</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </div>
                     </button>
                   );
