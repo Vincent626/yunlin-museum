@@ -18,7 +18,8 @@ import {
   Upload,
   Sparkles,
   Smartphone,
-  CloudUpload
+  CloudUpload,
+  Share2
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
@@ -617,6 +618,27 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     return saved;
   }
 
+  async function handleShareToAlbum() {
+    if (!saveSheet) return;
+    try {
+      const res = await fetch(saveSheet.url);
+      const blob = await res.blob();
+      const file = new File([blob], saveSheet.filename, { type: blob.type || 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: '我的雲林堅果證'
+        });
+        return;
+      }
+      onToast('請直接長按上方圖片，選擇「儲存影像／加入照片」即可存進相簿');
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        onToast('請直接長按上方圖片，選擇「儲存影像／加入照片」即可存進相簿');
+      }
+    }
+  }
+
   async function handleSaveAndDownload() {
     await saveSettingsOnly();
     const cleanName = name.trim() || '雲林旅人';
@@ -960,22 +982,29 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           onClick={(e) => e.target === e.currentTarget && setSaveSheet(null)}
         >
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE5E3] text-center space-y-3">
-            <h2 className="text-lg font-black text-[#16201F]">長按下方圖片即可儲存到相簿</h2>
+            <h2 className="text-lg font-black text-[#16201F]">儲存堅果證到手機相簿</h2>
             <p className="text-xs font-semibold text-[#5A6B69]">
-              LINE／手機瀏覽器支援長按圖片存圖，也可點擊下方按鈕直接下載或分享
+              請 <strong>長按下方圖片</strong> 選擇「加入照片／儲存圖片」，或點「儲存影像／分享」即可存進相簿
             </p>
             <img
               src={saveSheet.url}
               alt={saveSheet.filename}
-              className="w-full h-auto rounded-2xl border border-[#E0E8E6] shadow-sm"
+              className="w-full h-auto rounded-2xl border border-[#E0E8E6] shadow-sm select-auto"
             />
-            <div className="flex gap-2 justify-center pt-1">
+            <div className="flex flex-wrap gap-2 justify-center pt-1">
+              <button
+                type="button"
+                onClick={handleShareToAlbum}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white cursor-pointer"
+              >
+                <Share2 className="h-4 w-4" /> 儲存影像 / 分享
+              </button>
               <a
                 href={saveSheet.url}
                 download={saveSheet.filename}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3.5 py-2 text-xs font-bold text-[#5A6B69]"
               >
-                <Download className="h-4 w-4" /> 直接下載檔案
+                <Download className="h-3.5 w-3.5" /> 另存檔案
               </a>
               <button
                 type="button"
