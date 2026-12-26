@@ -188,15 +188,34 @@ export default function App() {
     showToast('線下核銷完成！已收入城市禮物紀錄');
   }
 
-  function handleSaveCard(cardPayload) {
+  async function handleSaveCard(cardPayload) {
     const payload = lineUser ? { ...cardPayload, serial: lineUser.serial } : cardPayload;
     const saved = saveCard(payload);
+    let nextState;
     setState((s) => {
-      const updated = { ...s, card: saved };
-      syncToCloud(updated);
-      return updated;
+      nextState = { ...s, card: saved };
+      return nextState;
     });
-    return saved;
+    if (lineUser) {
+      try {
+        const res = await fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            card: saved,
+            realmsDone: nextState?.realmsDone || state.realmsDone,
+            townsDone: nextState?.townsDone || state.townsDone,
+            vouchers: nextState?.vouchers || state.vouchers
+          })
+        });
+        if (res.ok) {
+          return { ...saved, cloudSaved: true };
+        }
+      } catch {
+        // fallback to local saved
+      }
+    }
+    return { ...saved, cloudSaved: false };
   }
 
   function handleToggleVote(issueId) {

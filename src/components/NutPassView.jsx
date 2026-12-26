@@ -17,7 +17,8 @@ import {
   RotateCcw,
   Upload,
   Sparkles,
-  Smartphone
+  Smartphone,
+  CloudUpload
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
@@ -86,6 +87,98 @@ function drawStamp(ctx, cx, cy, r, accentColor) {
   ctx.restore();
 }
 
+function drawRealmGlyph(ctx, id, cx, cy, color) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (id === 'yun') {
+    // 雲：雙峰山與雲朵
+    ctx.beginPath();
+    ctx.moveTo(-12, 6);
+    ctx.lineTo(-4, -5);
+    ctx.lineTo(2, 3);
+    ctx.lineTo(7, -3);
+    ctx.lineTo(13, 6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(-4, -7, 4, Math.PI, 0);
+    ctx.arc(2, -8, 4.5, Math.PI, 0);
+    ctx.stroke();
+  } else if (id === 'lin') {
+    // 林：雙樹林木
+    [-6, 6].forEach((tx, idx) => {
+      const top = idx === 0 ? -11 : -8;
+      ctx.beginPath();
+      ctx.moveTo(tx, top);
+      ctx.lineTo(tx - 6, 3);
+      ctx.lineTo(tx + 6, 3);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tx, 3);
+      ctx.lineTo(tx, 9);
+      ctx.stroke();
+    });
+  } else if (id === 'xi') {
+    // 溪：三道流水波紋
+    [-6, 0, 6].forEach((y) => {
+      ctx.beginPath();
+      ctx.moveTo(-12, y);
+      ctx.quadraticCurveTo(-6, y - 4, 0, y);
+      ctx.quadraticCurveTo(6, y + 4, 12, y);
+      ctx.stroke();
+    });
+  } else if (id === 'hai') {
+    // 海：船錨與海浪
+    ctx.beginPath();
+    ctx.arc(0, -8, 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.lineTo(0, 9);
+    ctx.moveTo(-6, -1);
+    ctx.lineTo(6, -1);
+    ctx.moveTo(-10, 4);
+    ctx.quadraticCurveTo(0, 13, 10, 4);
+    ctx.stroke();
+  } else if (id === 'tian') {
+    // 田：稻穗麥浪
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.lineTo(0, -10);
+    ctx.stroke();
+    [-5, 0, 5].forEach((y) => {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(-7, y - 4);
+      ctx.moveTo(0, y);
+      ctx.lineTo(7, y - 4);
+      ctx.stroke();
+    });
+  } else if (id === 'miao') {
+    // 廟：飛簷廟宇
+    ctx.beginPath();
+    ctx.moveTo(-13, -2);
+    ctx.quadraticCurveTo(0, -13, 13, -2);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-8, -2);
+    ctx.lineTo(-8, 8);
+    ctx.moveTo(8, -2);
+    ctx.lineTo(8, 8);
+    ctx.moveTo(-11, 8);
+    ctx.lineTo(11, 8);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, onSaveCard, onToast }) {
   const cvRef = useRef(null);
   const cardWrapRef = useRef(null);
@@ -98,9 +191,11 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
   const [motto, setMotto] = useState(card?.motto || MOTTOS[0]);
   const [serial, setSerial] = useState(card?.serial || String(Math.floor(1000 + Math.random() * 9000)));
   const [photoImg, setPhotoImg] = useState(null);
+  const [photoDataUrl, setPhotoDataUrl] = useState(card?.photoDataUrl || '');
   const [photoName, setPhotoName] = useState('');
-  const [photoZoom, setPhotoZoom] = useState(1);
-  const [photoPan, setPhotoPan] = useState({ x: 0, y: 0 });
+  const [photoZoom, setPhotoZoom] = useState(card?.photoZoom || 1);
+  const [photoPan, setPhotoPan] = useState(card?.photoPan || { x: 0, y: 0 });
+  const [saving, setSaving] = useState(false);
   const [logoImg, setLogoImg] = useState(null);
   const [saveSheet, setSaveSheet] = useState(null);
 
@@ -118,9 +213,30 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
   useEffect(() => {
     if (lineUser?.serial) {
       setSerial(lineUser.serial);
-      if (!name && lineUser.displayName) setName(lineUser.displayName);
     }
-  }, [lineUser?.serial, lineUser?.displayName]);
+    if (card) {
+      if (card.name) setName(card.name);
+      if (card.town) setTown(card.town);
+      if (card.role) setRole(card.role);
+      if (card.theme) setTheme(card.theme);
+      if (card.motto) setMotto(card.motto);
+      if (typeof card.photoZoom === 'number') setPhotoZoom(card.photoZoom);
+      if (card.photoPan) setPhotoPan(card.photoPan);
+      if (card.photoDataUrl && card.photoDataUrl !== photoDataUrl) {
+        setPhotoDataUrl(card.photoDataUrl);
+      }
+    }
+  }, [lineUser?.serial, card]);
+
+  useEffect(() => {
+    if (!photoDataUrl) {
+      setPhotoImg(null);
+      return;
+    }
+    const im = new Image();
+    im.onload = () => setPhotoImg(im);
+    im.src = photoDataUrl;
+  }, [photoDataUrl]);
 
   useEffect(() => {
     let active = true;
@@ -299,26 +415,27 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    roundRectPath(ctx, 54, 276, 650, 86, 16);
+    roundRectPath(ctx, 54, 274, 650, 96, 16);
     ctx.fill();
 
     REALMS.forEach((r, idx) => {
       const cx = 112 + idx * 106;
-      const cy = 319;
+      const cy = 313;
       const lit = Boolean(realmsDone[r.id]);
       ctx.fillStyle = lit ? accent : 'rgba(255,255,255,0.14)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 25, 0, Math.PI * 2);
       ctx.fill();
       if (lit) {
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 22px "Noto Sans TC", sans-serif';
+      drawRealmGlyph(ctx, r.id, cx, cy, lit ? '#FFFFFF' : 'rgba(255,255,255,0.75)');
+      ctx.fillStyle = lit ? '#FFD23F' : 'rgba(255,255,255,0.68)';
+      ctx.font = '800 13px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(r.char, cx, cy + 8);
+      ctx.fillText(`${r.char}境`, cx, cy + 43);
     });
     ctx.textAlign = 'left';
 
@@ -447,11 +564,21 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     rd.onload = () => {
       const im = new Image();
       im.onload = () => {
-        setPhotoImg(im);
+        // Compress to lightweight JPEG dataURL (~25KB) so it syncs reliably to Cloudflare D1
+        const maxSide = 720;
+        const sc = Math.min(1, maxSide / Math.max(im.width, im.height));
+        const cw = Math.round(im.width * sc);
+        const ch = Math.round(im.height * sc);
+        const tmp = document.createElement('canvas');
+        tmp.width = cw;
+        tmp.height = ch;
+        tmp.getContext('2d').drawImage(im, 0, 0, cw, ch);
+        const compressedUrl = tmp.toDataURL('image/jpeg', 0.78);
+        setPhotoDataUrl(compressedUrl);
         setPhotoName(f.name);
         setPhotoZoom(1);
         setPhotoPan({ x: 0, y: 0 });
-        onToast('照片已載入，可使用下方滑桿微調大小與位置');
+        onToast('照片已載入，記得點擊「線上儲存設定」同步到雲端');
       };
       im.onerror = () => {
         onToast('這張圖片無法讀取，請換一張 JPG 或 PNG 試試');
@@ -463,16 +590,36 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
   function handleClearPhoto() {
     setPhotoImg(null);
+    setPhotoDataUrl('');
     setPhotoName('');
     setPhotoZoom(1);
     setPhotoPan({ x: 0, y: 0 });
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  function handleSaveAndDownload() {
+  async function saveSettingsOnly() {
+    setSaving(true);
     const cleanName = name.trim() || '雲林旅人';
-    const saved = onSaveCard({ name: cleanName, town, role, theme, motto, serial });
+    const saved = await onSaveCard({
+      name: cleanName,
+      town,
+      role,
+      theme,
+      motto,
+      serial,
+      photoZoom,
+      photoPan,
+      photoDataUrl
+    });
     setSerial(saved.serial);
+    setSaving(false);
+    onToast(saved.cloudSaved ? '堅果證設定已線上存檔至 LINE 雲端！' : '已儲存於本機（綁定 LINE 可跨裝置線上存檔）');
+    return saved;
+  }
+
+  async function handleSaveAndDownload() {
+    await saveSettingsOnly();
+    const cleanName = name.trim() || '雲林旅人';
     const ext = photoImg ? 'jpg' : 'png';
     const mime = photoImg ? 'image/jpeg' : 'image/png';
     const filename = `雲林堅果證-${cleanName}.${ext}`;
@@ -724,13 +871,24 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           <Shuffle className="h-4 w-4" /> 換一句新雲林口號
         </button>
 
-        <button
-          type="button"
-          onClick={handleSaveAndDownload}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#E79A2E] py-3 text-sm font-black text-white shadow-md hover:bg-[#C97D16] transition cursor-pointer"
-        >
-          <Download className="h-4 w-4" /> 儲存並下載雲林堅果證
-        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={saveSettingsOnly}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#085A53] py-3 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] disabled:opacity-60 transition cursor-pointer"
+          >
+            <CloudUpload className="h-4 w-4" /> {saving ? '儲存中…' : '線上儲存設定'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveAndDownload}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#E79A2E] py-3 text-sm font-black text-white shadow-md hover:bg-[#C97D16] transition cursor-pointer"
+          >
+            <Download className="h-4 w-4" /> 下載堅果證
+          </button>
+        </div>
       </section>
 
       <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm">
