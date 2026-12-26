@@ -29,6 +29,7 @@ import NutPassView from './components/NutPassView';
 import GiftsView from './components/GiftsView';
 import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
+import AboutModal from './components/AboutModal';
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -57,6 +58,7 @@ export default function App() {
   const [pickedBless, setPickedBless] = useState('');
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -489,8 +491,25 @@ export default function App() {
         )}
       </div>
 
-      <footer className="border-t border-[#E0E8E6] bg-white py-5 text-center text-xs font-semibold text-[#5A6B69]">
-        六境雲林・雲林堅果證｜中央高度 × 國際視野 × 在地人才 × 新世代戰力
+      <footer className="border-t border-[#E0E8E6] bg-white py-5 px-4 text-center text-xs font-semibold text-[#5A6B69] space-y-2">
+        <div>六境雲林・雲林堅果證｜中央高度 × 國際視野 × 在地人才 × 新世代戰力</div>
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#085A53]">
+          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
+            設計發想與開發致敬
+          </button>
+          <span className="text-[#DCE5E3]">|</span>
+          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
+            免責聲明
+          </button>
+          <span className="text-[#DCE5E3]">|</span>
+          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
+            版權宣告
+          </button>
+          <span className="text-[#DCE5E3]">|</span>
+          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
+            隱私權宣告
+          </button>
+        </div>
       </footer>
 
       {/* Mobile Bottom Tab Bar */}
@@ -589,6 +608,9 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* About / Tribute / Disclaimer / Privacy Modal */}
+      {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
 
       {/* Toast */}
       {toast && (
