@@ -2,8 +2,8 @@ import { REALMS, TOWNS_20 } from '../data/yunlin';
 
 const LANDMARK_NAMES = {
   yun: '華山咖啡山莊',
-  lin: '太平老街巴洛克',
-  xi: '西螺舊醬油缸',
+  lin: '斗六行啟紀念館',
+  xi: '西螺大橋',
   hai: '三條崙海清宮',
   tian: '虎尾素還真',
   miao: '北港朝天宮'
@@ -34,47 +34,39 @@ function LandmarkArt({ id, done }) {
   }
 
   if (id === 'lin') {
-    // 斗六太平老街巴洛克山牆樓 (2.5D)
+    // 斗六行啟紀念館 (2.5D 紅磚洋風歷史建築＋古典拱門廊＋老樹綠蔭)
     return (
       <g>
-        <ellipse cx="0" cy="16" rx="34" ry="12" fill="rgba(8,90,83,0.16)" />
-        {/* Left & Right isometric building walls */}
-        <polygon points="-20,10 -20,-14 0,-4 0,20" fill="#C85A3B" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        <polygon points="0,-4 20,-14 20,10 0,20" fill="#A64227" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        {/* Roof */}
-        <polygon points="-22,-14 0,-25 22,-14 0,-4" fill={done ? gold : '#E79A2E'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
-        {/* Baroque gable arch */}
-        <path d="M-14,-11 Q-10,-22 -4,-7" fill="#FFFDF8" stroke={dark} strokeWidth="1.4" />
-        {/* Arch windows */}
-        <rect x="-14" y="-2" width="5" height="9" rx="2.5" fill={cream} />
-        <rect x="6" y="-2" width="5" height="9" rx="2.5" fill={cream} />
-        {/* Street tree */}
-        <circle cx="24" cy="4" r="7" fill={green} stroke={dark} strokeWidth="1.4" />
+        <ellipse cx="0" cy="16" rx="36" ry="12" fill="rgba(8,90,83,0.16)" />
+        {/* Main red-brick hall */}
+        <polygon points="-24,10 -24,-10 0,0 0,20" fill="#B84A39" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="0,0 24,-10 24,10 0,20" fill="#943728" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* White horizontal stone trim band */}
+        <polyline points="-24,-1 0,9 24,-1" fill="none" stroke="#FFFDF8" strokeWidth="2.2" />
+        {/* Hipped roof */}
+        <polygon points="-26,-10 0,-22 26,-10 0,0" fill={done ? gold : '#4A5D5A'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Classical entrance portico & arches */}
+        <polygon points="-14,15 -14,2 -4,7 -4,20" fill="#FFFDF8" stroke={dark} strokeWidth="1.4" />
+        <rect x="-11" y="7" width="4.5" height="9" rx="2.2" fill={dark} />
+        <rect x="7" y="1" width="5" height="8" rx="2.5" fill={cream} />
+        <rect x="15" y="-2" width="5" height="8" rx="2.5" fill={cream} />
+        {/* Old tree beside memorial hall */}
+        <circle cx="-26" cy="4" r="7" fill={green} stroke={dark} strokeWidth="1.4" />
       </g>
     );
   }
 
   if (id === 'xi') {
-    // 西螺百年舊醬油缸陣 (2.5D 日曝陶缸群)
+    // 西螺大橋經典紅色鋼桁架拱橋 (2.5D)
     return (
       <g>
-        <ellipse cx="0" cy="16" rx="36" ry="12" fill="rgba(46,125,138,0.22)" />
-        {/* Wooden courtyard base */}
-        <polygon points="-28,10 0,-2 28,10 0,22" fill="#F4EEE3" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
-        {/* 3 classic soy sauce clay jars with bamboo lids */}
-        {[
-          [-12, 6],
-          [10, 6],
-          [-1, 13]
-        ].map(([jx, jy], idx) => (
-          <g key={idx} transform={`translate(${jx}, ${jy})`}>
-            <path d="M-8,-6 Q-10,4 -6,10 H6 Q10,4 8,-6 Z" fill="#6D3B24" stroke={dark} strokeWidth="1.5" strokeLinejoin="round" />
-            <ellipse cx="0" cy="-6" rx="8.5" ry="3.5" fill={done ? gold : '#D8A24A'} stroke={dark} strokeWidth="1.4" />
-            <path d="M-4,-8 L0,-11 L4,-8" fill="none" stroke={dark} strokeWidth="1.2" />
-          </g>
-        ))}
-        {/* Sunbeams */}
-        <circle cx="-20" cy="-16" r="5" fill={gold} />
+        <ellipse cx="0" cy="15" rx="38" ry="11" fill="rgba(46,125,138,0.22)" />
+        {/* Bridge deck */}
+        <polygon points="-34,6 28,-8 34,-2 -28,12" fill="#DCE5E3" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Iconic continuous red steel truss arches */}
+        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke="#C83E2B" strokeWidth="3.8" strokeLinecap="round" />
+        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke={done ? gold : '#F06A57'} strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M-18,-6 V4 M2,-10 V0 M22,-13 V-4" stroke="#C83E2B" strokeWidth="1.5" />
       </g>
     );
   }
