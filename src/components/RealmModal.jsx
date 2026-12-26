@@ -8,12 +8,19 @@ import {
   CheckCircle2,
   Sparkles,
   Compass,
-  Coffee,
-  Cherry,
   Lamp,
   Award,
+  Coffee,
+  Droplets,
+  Sprout,
+  Sun,
+  Drum,
+  Wind,
+  Eye,
+  Shell,
+  Carrot,
   Milk,
-  Carrot
+  Leaf
 } from 'lucide-react';
 import { TOWNS_20 } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
@@ -231,54 +238,66 @@ export default function RealmModal({
 }
 
 function MiniGame({ mission, townId, isDone, onComplete }) {
+  const completedRef = useRef(false);
   const [tapCount, setTapCount] = useState(0);
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizMsg, setQuizMsg] = useState('');
   const [holdPct, setHoldPct] = useState(0);
   const holdTimer = useRef(null);
-  const holdDoneRef = useRef(false);
   const scratchCanvas = useRef(null);
   const isScratchingRef = useRef(false);
-  const scratchDoneRef = useRef(false);
   const [scratchPct, setScratchPct] = useState(0);
-
-  // Memory game state
   const [flipped, setFlipped] = useState([]);
   const [matched, setMatched] = useState([]);
-
-  // Timing game state
   const [cursorPos, setCursorPos] = useState(50);
   const [timingHits, setTimingHits] = useState(0);
   const [timingMsg, setTimingMsg] = useState('');
 
+  // New unique games state
+  const [pourPct, setPourPct] = useState(0);
+  const [sortScore, setSortScore] = useState(0);
+  const [sortMsg, setSortMsg] = useState('');
+  const [bloomSteps, setBloomSteps] = useState([0, 0, 0]);
+  const [shakePct, setShakePct] = useState(0);
+  const [pullProgress, setPullProgress] = useState([0, 0, 0, 0, 0]);
+  const [rhythmSide, setRhythmSide] = useState('left');
+  const [rhythmHits, setRhythmHits] = useState(0);
+  const [tideOpened, setTideOpened] = useState([]);
+  const [windPct, setWindPct] = useState(0);
+  const [focusVal, setFocusVal] = useState(15);
+
+  const safeComplete = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setTimeout(onComplete, 220);
+  };
+
   useEffect(() => {
-    scratchDoneRef.current = false;
+    completedRef.current = false;
     isScratchingRef.current = false;
-    holdDoneRef.current = false;
-    setFlipped([]);
-    setMatched([]);
-    setTimingHits(0);
-    setTimingMsg('');
     return () => clearInterval(holdTimer.current);
   }, [townId]);
 
   useEffect(() => {
-    if (mission.type === 'hold' && holdPct >= 100 && !holdDoneRef.current) {
-      holdDoneRef.current = true;
+    if (mission.type === 'hold' && holdPct >= 100) {
       clearInterval(holdTimer.current);
       holdTimer.current = null;
-      const t = setTimeout(onComplete, 200);
-      return () => clearTimeout(t);
+      safeComplete();
     }
-  }, [holdPct, mission.type, onComplete]);
+  }, [holdPct, mission.type]);
+
+  useEffect(() => {
+    if (mission.type !== 'wind' || isDone || windPct <= 0 || windPct >= 100) return;
+    const t = setInterval(() => setWindPct((p) => Math.max(0, p - 2)), 140);
+    return () => clearInterval(t);
+  }, [mission.type, isDone, windPct]);
 
   useEffect(() => {
     if (mission.type !== 'timing' || isDone) return;
     let raf;
     const t0 = performance.now();
     const tick = (now) => {
-      const s = (now - t0) / 1000;
-      setCursorPos(50 + Math.sin(s * 3.1) * 45);
+      setCursorPos(50 + Math.sin(((now - t0) / 1000) * 3.1) * 45);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -307,6 +326,28 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     return items;
   }, [mission, quizIdx, townId]);
 
+  const tideGrid = useMemo(() => {
+    if (mission.type !== 'tide') return [];
+    const arr = ['clam', 'clam', 'clam', 'clam', 'shell', 'shell', 'shell', 'shell', 'shell'];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [mission.type, townId]);
+
+  const sortGrid = useMemo(() => {
+    if (mission.type !== 'sort') return [];
+    const arr = ['mustard', 'mustard', 'mustard', 'mustard', 'mustard', 'mustard', 'weed', 'weed', 'weed'];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [mission.type, townId]);
+
+  const focusTarget = useMemo(() => 64 + (townId.charCodeAt(0) % 16), [townId]);
+
   useEffect(() => {
     if (mission.type !== 'scratch' || !scratchCanvas.current) return;
     const cv = scratchCanvas.current;
@@ -330,17 +371,10 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'tap') {
-    const target = mission.target || 8;
-    const renderIcon = (lit) => {
-      if (lit) return townId === 'gukeng' ? <Coffee className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />;
-      if (townId === 'gukeng') return <Cherry className="h-5 w-5" />;
-      if (townId === 'lunbei') return <Milk className="h-5 w-5" />;
-      if (townId === 'dongshi') return <Carrot className="h-5 w-5" />;
-      return <Lamp className="h-5 w-5" />;
-    };
+    const target = mission.target || 10;
     return (
       <div className="text-center">
-        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-w-xs mx-auto mb-3">
+        <div className="grid grid-cols-5 gap-2 max-w-xs mx-auto mb-3">
           {Array.from({ length: target }).map((_, i) => {
             const lit = i < tapCount;
             return (
@@ -351,7 +385,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                 onClick={() => {
                   const next = tapCount + 1;
                   setTapCount(next);
-                  if (next >= target) setTimeout(onComplete, 200);
+                  if (next >= target) safeComplete();
                 }}
                 className={`grid place-items-center rounded-xl py-3 border transition cursor-pointer ${
                   lit
@@ -359,7 +393,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                     : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
                 }`}
               >
-                {renderIcon(lit)}
+                {lit ? <Sparkles className="h-5 w-5" /> : <Lamp className="h-5 w-5" />}
               </button>
             );
           })}
@@ -367,6 +401,284 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         <p className="text-xs font-extrabold text-[#085A53]">
           進度：{tapCount} / {target} {mission.unit}
         </p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'pour') {
+    const addPour = () => {
+      setPourPct((p) => {
+        const next = Math.min(100, p + 10);
+        if (next >= 100) safeComplete();
+        return next;
+      });
+    };
+    return (
+      <div className="text-center">
+        <div
+          onPointerMove={(e) => { if (e.buttons === 1 || e.pointerType === 'touch') addPour(); }}
+          onClick={addPour}
+          className="mx-auto mb-3 grid h-28 w-28 place-items-center rounded-full border-4 border-[#085A53] bg-white cursor-pointer select-none touch-none"
+          style={{ background: `conic-gradient(#085A53 ${pourPct * 3.6}deg, #FFFFFF 0deg)` }}
+        >
+          <span className="grid h-22 w-22 place-items-center rounded-full bg-white text-sm font-black text-[#085A53]">
+            <Coffee className="h-6 w-6 mb-0.5 text-[#E79A2E]" />
+            {pourPct}%
+          </span>
+        </div>
+        <p className="text-xs font-bold text-[#5A6B69]">在咖啡濾杯上滑動繞圈或連點注水</p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'sort') {
+    return (
+      <div className="text-center">
+        <div className="grid grid-cols-3 gap-2 max-w-xs mx-auto mb-2.5">
+          {sortGrid.map((item, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={(e) => {
+                if (e.currentTarget.dataset.picked) return;
+                if (item === 'mustard') {
+                  e.currentTarget.dataset.picked = '1';
+                  e.currentTarget.disabled = true;
+                  const next = sortScore + 1;
+                  setSortScore(next);
+                  setSortMsg('漂亮！收進一顆大芥菜');
+                  if (next >= (mission.target || 6)) safeComplete();
+                } else {
+                  setSortMsg('這是雜草，跳過它！');
+                }
+              }}
+              className="flex flex-col items-center justify-center rounded-xl border border-[#DCE5E3] bg-white py-2.5 text-xs font-bold hover:border-[#085A53] disabled:bg-[#E9F3F1] disabled:border-[#085A53] cursor-pointer"
+            >
+              {item === 'mustard' ? (
+                <>
+                  <Leaf className="h-5 w-5 text-[#085A53] mb-0.5" />
+                  <span>大芥菜</span>
+                </>
+              ) : (
+                <>
+                  <Sprout className="h-5 w-5 text-[#9AA8A6] mb-0.5" />
+                  <span className="text-[#9AA8A6]">雜草</span>
+                </>
+              )}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">
+          已挑選：{sortScore} / {mission.target || 6} 顆 {sortMsg ? `・${sortMsg}` : ''}
+        </p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'bloom') {
+    const labels = ['1. 鬆土', '2. 澆水', '3. 綻放花海'];
+    const handleStep = (idx) => {
+      setBloomSteps((prev) => {
+        const next = [...prev];
+        next[idx] = Math.min(2, next[idx] + 1);
+        if (next.every((v) => v === 2)) safeComplete();
+        return next;
+      });
+    };
+    return (
+      <div className="grid grid-cols-3 gap-2.5 max-w-sm mx-auto text-center">
+        {bloomSteps.map((st, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => handleStep(idx)}
+            className={`flex flex-col items-center justify-center rounded-2xl border p-3 transition cursor-pointer ${
+              st === 2 ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]' : 'bg-white border-[#DCE5E3] text-[#085A53]'
+            }`}
+          >
+            {st === 0 && <Sprout className="h-6 w-6 mb-1" />}
+            {st === 1 && <Droplets className="h-6 w-6 mb-1 text-[#2E7D8A]" />}
+            {st === 2 && <Sun className="h-6 w-6 mb-1 text-[#E79A2E]" />}
+            <span className="text-xs font-black">{labels[st]}</span>
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  if (mission.type === 'shake') {
+    const target = mission.target || 10;
+    const pct = Math.min(100, Math.round((shakePct / target) * 100));
+    return (
+      <div className="text-center">
+        <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-[#085A53] bg-white">
+          <Milk className={`h-9 w-9 text-[#085A53] transition-transform ${shakePct % 2 ? 'rotate-12' : '-rotate-12'}`} />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const next = shakePct + 1;
+            setShakePct(next);
+            if (next >= target) safeComplete();
+          }}
+          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95"
+        >
+          搖一搖鮮乳（{pct}%）
+        </button>
+      </div>
+    );
+  }
+
+  if (mission.type === 'pull') {
+    return (
+      <div className="grid grid-cols-5 gap-2 max-w-sm mx-auto text-center">
+        {pullProgress.map((lv, idx) => (
+          <button
+            key={idx}
+            type="button"
+            disabled={lv >= 2}
+            onClick={() => {
+              setPullProgress((prev) => {
+                const next = [...prev];
+                next[idx] = Math.min(2, next[idx] + 1);
+                if (next.every((v) => v >= 2)) safeComplete();
+                return next;
+              });
+            }}
+            className={`flex flex-col items-center justify-center rounded-xl border py-3 transition cursor-pointer ${
+              lv >= 2 ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]' : 'bg-white border-[#DCE5E3] text-[#085A53]'
+            }`}
+          >
+            <Carrot className={`h-6 w-6 transition-transform ${lv === 1 ? '-translate-y-1' : lv >= 2 ? '-translate-y-2' : ''}`} />
+            <span className="text-[10px] font-extrabold mt-1">{lv >= 2 ? '已拔起' : lv === 1 ? '再拉一下' : '點兩下'}</span>
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  if (mission.type === 'rhythm') {
+    const target = mission.target || 6;
+    const hitDrum = (side) => {
+      if (side !== rhythmSide) return;
+      const next = rhythmHits + 1;
+      setRhythmHits(next);
+      setRhythmSide(side === 'left' ? 'right' : 'left');
+      if (next >= target) safeComplete();
+    };
+    return (
+      <div className="text-center">
+        <div className="flex justify-center gap-4 mb-3">
+          {['left', 'right'].map((side) => {
+            const active = rhythmSide === side;
+            return (
+              <button
+                key={side}
+                type="button"
+                onClick={() => hitDrum(side)}
+                className={`flex flex-col items-center justify-center h-24 w-28 rounded-2xl border-2 transition cursor-pointer ${
+                  active ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16] scale-105' : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
+                }`}
+              >
+                <Drum className="h-7 w-7 mb-1" />
+                <span className="text-xs font-black">{side === 'left' ? '左花鼓' : '右花鼓'}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">擊鼓節拍：{rhythmHits} / {target}</p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'tide') {
+    const foundCount = tideOpened.filter((idx) => tideGrid[idx] === 'clam').length;
+    return (
+      <div className="text-center">
+        <div className="grid grid-cols-3 gap-2 max-w-xs mx-auto mb-2.5">
+          {tideGrid.map((cell, idx) => {
+            const open = tideOpened.includes(idx);
+            const isClam = cell === 'clam';
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={open}
+                onClick={() => {
+                  const next = [...tideOpened, idx];
+                  setTideOpened(next);
+                  const count = next.filter((i) => tideGrid[i] === 'clam').length;
+                  if (count >= (mission.target || 4)) safeComplete();
+                }}
+                className={`h-14 rounded-xl border text-xs font-black flex items-center justify-center gap-1 transition cursor-pointer ${
+                  open
+                    ? isClam
+                      ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                      : 'bg-[#F5F7F6] border-[#DCE5E3] text-[#9AA8A6]'
+                    : 'bg-white border-[#DCE5E3] text-[#1B4F6E] hover:border-[#1B4F6E]'
+                }`}
+              >
+                {open ? (isClam ? <><Shell className="h-4 w-4" /> 文蛤</> : '空泥灘') : '摸一下'}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-extrabold text-[#1B4F6E]">已摸到文蛤：{foundCount} / {mission.target || 4} 顆</p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'wind') {
+    return (
+      <div className="text-center">
+        <div className="mx-auto mb-3 grid h-20 w-20 place-items-center rounded-full border-2 border-[#1B4F6E] bg-white">
+          <Wind className="h-8 w-8 text-[#1B4F6E]" />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const next = Math.min(100, windPct + 16);
+            setWindPct(next);
+            if (next >= 100) safeComplete();
+          }}
+          className="rounded-xl bg-[#1B4F6E] px-6 py-2.5 text-sm font-black text-white cursor-pointer active:scale-95"
+        >
+          連點催動海風發電（{windPct}%）
+        </button>
+      </div>
+    );
+  }
+
+  if (mission.type === 'focus') {
+    const diff = Math.abs(focusVal - focusTarget);
+    const blurPx = Math.max(0, (diff - 5) * 0.25);
+    const inFocus = diff <= 6;
+    return (
+      <div className="text-center max-w-sm mx-auto">
+        <div className="mb-3 rounded-2xl bg-[#1B4F6E] p-4 text-white">
+          <div style={{ filter: `blur(${blurPx}px)` }} className="flex flex-col items-center transition-all">
+            <Eye className="h-8 w-8 text-[#E79A2E] mb-1" />
+            <span className="text-sm font-black">成龍濕地・黑面琵鷺現身</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={focusVal}
+          onChange={(e) => setFocusVal(Number(e.target.value))}
+          className="w-full accent-[#085A53] mb-2 cursor-pointer"
+        />
+        <button
+          type="button"
+          disabled={!inFocus}
+          onClick={safeComplete}
+          className={`rounded-xl px-5 py-2 text-xs font-black transition cursor-pointer ${
+            inFocus ? 'bg-[#E79A2E] text-white' : 'bg-[#DCE5E3] text-[#5A6B69] cursor-not-allowed'
+          }`}
+        >
+          {inFocus ? '焦距清晰！點擊鎖定拍攝' : '拖曳滑桿對焦直到畫面清晰'}
+        </button>
       </div>
     );
   }
@@ -389,7 +701,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                   const next = quizIdx + 1;
                   if (next >= mission.questions.length) {
                     setQuizMsg('全部答對！');
-                    setTimeout(onComplete, 250);
+                    safeComplete();
                   } else {
                     setQuizMsg('答對了！');
                     setTimeout(() => {
@@ -415,7 +727,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   if (mission.type === 'hold') {
     const startHold = (e) => {
       e.preventDefault();
-      if (holdDoneRef.current || holdTimer.current) return;
+      if (completedRef.current || holdTimer.current) return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
       holdTimer.current = setInterval(() => {
         setHoldPct((p) => (p >= 100 ? 100 : Math.min(100, p + 4)));
@@ -430,14 +742,10 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     return (
       <div className="text-center select-none">
         <div
-          className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white text-2xl font-black text-[#085A53] transition-transform"
-          style={{
-            background: `conic-gradient(#E79A2E ${holdPct * 3.6}deg, #FFFFFF 0deg)`
-          }}
+          className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white text-2xl font-black text-[#085A53]"
+          style={{ background: `conic-gradient(#E79A2E ${holdPct * 3.6}deg, #FFFFFF 0deg)` }}
         >
-          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white">
-            {holdPct}%
-          </span>
+          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white">{holdPct}%</span>
         </div>
         <button
           type="button"
@@ -466,9 +774,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           const nextMatched = [...matched, memoryCards[a].label];
           setMatched(nextMatched);
           setFlipped([]);
-          if (nextMatched.length >= mission.pairs.length) {
-            setTimeout(onComplete, 260);
-          }
+          if (nextMatched.length >= mission.pairs.length) safeComplete();
         } else {
           setTimeout(() => setFlipped([]), 650);
         }
@@ -510,14 +816,11 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     const target = mission.target || 2;
     const handleTapTiming = () => {
       if (timingHits >= target) return;
-      const inZone = cursorPos >= 36 && cursorPos <= 64;
-      if (inZone) {
+      if (cursorPos >= 36 && cursorPos <= 64) {
         const next = timingHits + 1;
         setTimingHits(next);
         setTimingMsg('精準命中！');
-        if (next >= target) {
-          setTimeout(onComplete, 240);
-        }
+        if (next >= target) safeComplete();
       } else {
         setTimingMsg('差一點，瞄準中間綠色區間再點一次！');
       }
@@ -545,13 +848,11 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'scratch') {
-    const TARGET_CLEAR_RATIO = 0.55; // Must actually clear 55% of the foil surface
-
+    const TARGET_CLEAR_RATIO = 0.55;
     const calcRealClearedPct = (ctx) => {
       const data = ctx.getImageData(0, 0, 280, 130).data;
       let cleared = 0;
       let total = 0;
-      // Sample every 4th pixel for fast, accurate area measurement
       for (let i = 3; i < data.length; i += 16) {
         total++;
         if (data[i] < 128) cleared++;
@@ -560,7 +861,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     };
 
     const scratchAt = (e) => {
-      if (scratchDoneRef.current) return;
+      if (completedRef.current) return;
       const cv = scratchCanvas.current;
       if (!cv) return;
       const ctx = cv.getContext('2d', { willReadFrequently: true });
@@ -574,52 +875,23 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
 
       const pct = calcRealClearedPct(ctx);
       setScratchPct(pct);
-      if (pct >= 100 && !scratchDoneRef.current) {
-        scratchDoneRef.current = true;
-        setTimeout(onComplete, 250);
-      }
+      if (pct >= 100) safeComplete();
     };
-
-    const isTaixi = townId === 'taixi';
 
     return (
       <div className="text-center">
         <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border-2 border-[#E79A2E] bg-white shadow-sm grid place-items-center">
-          {/* Illustrated Underlay Artwork */}
-          <svg
-            viewBox="0 0 280 130"
-            className="absolute inset-0 h-full w-full pointer-events-none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="bgScratch" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={isTaixi ? '#E8F3F6' : '#FFF7E6'} />
-                <stop offset="100%" stopColor={isTaixi ? '#D0E6EE' : '#FDE8C4'} />
-              </linearGradient>
-            </defs>
-            <rect width="280" height="130" fill="url(#bgScratch)" />
-            {isTaixi ? (
-              <>
-                <circle cx="220" cy="36" r="22" fill="#E79A2E" opacity="0.85" />
-                <path d="M0 95 Q70 80 140 95 T280 95 L280 130 L0 130 Z" fill="#2E7D8A" opacity="0.35" />
-                <path d="M0 108 Q70 96 140 108 T280 108 L280 130 L0 130 Z" fill="#1B4F6E" opacity="0.45" />
-              </>
-            ) : (
-              <>
-                <circle cx="140" cy="65" r="56" fill="#E79A2E" opacity="0.16" />
-                <path d="M40 108 Q140 72 240 108 L230 116 L50 116 Z" fill="#B33A2B" opacity="0.22" />
-                <path d="M68 116 H212 V130 H68 Z" fill="#085A53" opacity="0.15" />
-              </>
-            )}
+          <svg viewBox="0 0 280 130" className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true">
+            <rect width="280" height="130" fill="#FFF7E6" />
+            <circle cx="140" cy="65" r="56" fill="#E79A2E" opacity="0.16" />
+            <path d="M40 108 Q140 72 240 108 L230 116 L50 116 Z" fill="#B33A2B" opacity="0.22" />
             <rect x="6" y="6" width="268" height="118" rx="12" fill="none" stroke="#E79A2E" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
           </svg>
-
           <div className="relative z-0 flex flex-col items-center text-base font-black text-[#B33A2B] pointer-events-none">
             <Award className="h-6 w-6 mb-1 text-[#E79A2E]" />
-            <span>{isTaixi ? '臺西海口夢幻夕照' : '北港媽祖保佑'}</span>
+            <span>北港媽祖保佑</span>
             <span className="text-xs font-bold text-[#16201F]">平安順遂・萬事大吉</span>
           </div>
-
           <canvas
             ref={scratchCanvas}
             width={280}
@@ -633,12 +905,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
               if (!isScratchingRef.current) return;
               scratchAt(e);
             }}
-            onPointerUp={() => {
-              isScratchingRef.current = false;
-            }}
-            onPointerCancel={() => {
-              isScratchingRef.current = false;
-            }}
+            onPointerUp={() => { isScratchingRef.current = false; }}
+            onPointerCancel={() => { isScratchingRef.current = false; }}
             className="absolute inset-0 z-10 h-full w-full touch-none cursor-crosshair"
           />
         </div>

@@ -69,25 +69,24 @@ export const TOWNS_20 = [
     id: 'gukeng', realm: 'yun', name: '古坑鄉', trail: '咖啡山徑', route: '華山→草嶺→石壁',
     gift: '古坑掛耳咖啡包（農會）', stock: '充足', guide: '「午後山嵐起來時，在華山喝一杯台灣咖啡剛剛好。」',
     mission: {
-      type: 'tap', title: '採收 10 顆熟成咖啡紅果', how: '點擊畫面中的 10 顆咖啡紅果，烘焙出香濃古坑咖啡！',
-      target: 10, unit: '顆紅果', doneText: '一杯手沖古坑咖啡完成！已解鎖古坑掛耳咖啡包。'
+      type: 'pour', title: '手沖一杯古坑台灣咖啡', how: '在手沖濾杯上滑動或連點繞圈注水，萃取率達 100% 即完成！',
+      doneText: '一杯香醇古坑手沖咖啡完成！已解鎖古坑掛耳咖啡包。'
     }
   },
   {
     id: 'dapi', realm: 'tian', name: '大埤鄉', trail: '酸菜田徑', route: '酸菜館→三秀園→怡然村',
     gift: '大埤古法酸菜小包（農會）', stock: '充足', guide: '「冬季大埤的黃金酸菜桶景觀全台獨一無二。」',
     mission: {
-      type: 'hold', title: '古法大埤酸菜醃漬熟成 100%', how: '按住「古法鹽壓」按鈕集氣至 100%，完成大埤酸菜製作！',
-      doneText: '清脆甘醇的酸菜完成！已解鎖大埤古法酸菜小包。'
+      type: 'sort', title: '大埤大芥菜入桶挑選', how: '只點擊「翠綠大芥菜」收進酸菜桶（集滿 6 顆，小心別點到雜草）！',
+      target: 6, doneText: '清脆甘醇的酸菜完成！已解鎖大埤古法酸菜小包。'
     }
   },
   {
     id: 'citong', realm: 'tian', name: '莿桐鄉', trail: '蒜香田徑', route: '莿桐老街→孩沙里花海',
     gift: '莿桐精選蒜頭禮（農會）', stock: '充足', guide: '「春節前後來孩沙里看花海，順道帶把莿桐蒜頭。」',
     mission: {
-      type: 'memory', title: '孩沙里花海記憶翻牌', how: '翻牌配對 3 組莿桐花海與蒜香特產，完成即可領券！',
-      pairs: ['孩沙里花海', '莿桐蒜頭', '向日葵田'],
-      doneText: '花海配對完成！已解鎖莿桐精選蒜頭禮。'
+      type: 'bloom', title: '種出孩沙里向日葵花海', how: '依序點擊 3 塊花田完成「鬆土 → 澆水 → 綻放花海」！',
+      doneText: '黃金向日葵花海綻放！已解鎖莿桐精選蒜頭禮。'
     }
   },
   {
@@ -115,8 +114,8 @@ export const TOWNS_20 = [
     id: 'lunbei', realm: 'xi', name: '崙背鄉', trail: '酪農詔安徑', route: '詔安客家文化館→千巧谷→悠紙生活館',
     gift: '崙背鮮乳饅頭體驗券（店家）', stock: '少量', guide: '「酪農區的鮮奶點心是小朋友的最愛。」',
     mission: {
-      type: 'tap', title: '收集 8 瓶崙背鮮乳', how: '點擊畫面收集 8 瓶在地酪農新鮮牛乳！',
-      target: 8, unit: '瓶鮮乳', doneText: '香醇鮮乳收集完成！已解鎖崙背鮮乳饅頭體驗券。'
+      type: 'shake', title: '崙背鮮乳搖搖變奶酪', how: '快速點擊「搖一搖」讓新鮮生乳均勻乳化成香濃鮮奶酪！',
+      target: 10, doneText: '香醇鮮乳奶酪完成！已解鎖崙背鮮乳饅頭體驗券。'
     }
   },
   {
@@ -135,25 +134,24 @@ export const TOWNS_20 = [
     id: 'dongshi', realm: 'tian', name: '東勢鄉', trail: '紅蘿蔔田徑', route: '東勢賜安宮→月眉彩繪村→胡蘿蔔產區',
     gift: '東勢紅蘿蔔汁兌換券（農會）', stock: '充足', guide: '「台灣最大的胡蘿蔔產區就在這裡，現榨超清甜。」',
     mission: {
-      type: 'tap', title: '採收 8 根東勢紅蘿蔔', how: '點擊田埂中的 8 根紅蘿蔔，現榨一杯清甜果汁！',
-      target: 8, unit: '根紅蘿蔔', doneText: '現榨紅蘿蔔汁完成！已解鎖東勢紅蘿蔔汁兌換券。'
+      type: 'pull', title: '田埂拔起 5 根東勢紅蘿蔔', how: '每根紅蘿蔔連點 2 下用力拔起，收集 5 根新鮮胡蘿蔔！',
+      target: 5, doneText: '現榨紅蘿蔔汁完成！已解鎖東勢紅蘿蔔汁兌換券。'
     }
   },
   {
     id: 'baozhong', realm: 'tian', name: '褒忠鄉', trail: '花鼓馬鳴徑', route: '馬鳴山鎮安宮五年千歲公園→花鼓文化園區',
     gift: '褒忠黑麻油／花鼓紀念禮（店家）', stock: '充足', guide: '「五年千歲公園的奇岩迷宮走一趟超有挑戰性！」',
     mission: {
-      type: 'timing', title: '褒忠花鼓陣精準擊鼓', how: '抓準移動節拍點，在綠色節奏區點擊擊鼓（完成 2 次）！',
-      actionLabel: '精準擊鼓', target: 2,
-      doneText: '鼓聲震天！已解鎖褒忠特色好禮。'
+      type: 'rhythm', title: '褒忠花鼓陣雙鼓連擊', how: '跟著提示節拍，依序點擊亮起的「左鼓」或「右鼓」（完成 6 拍）！',
+      target: 6, doneText: '鼓聲震天！已解鎖褒忠特色好禮。'
     }
   },
   {
     id: 'taixi', realm: 'hai', name: '臺西鄉', trail: '蚵鄉海口徑', route: '臺西海口生活館→夢幻沙灘→五條港安西府',
     gift: '臺西文蛤／牡蠣體驗禮（店家）', stock: '充足', guide: '「黃昏在夢幻沙灘吹海風，看滿潮時的倒影最美。」',
     mission: {
-      type: 'scratch', title: '刮開臺西夢幻沙灘夕照卡', how: '滑動刮開塗層，揭曉臺西海口漁村祝福！',
-      doneText: '海風夕照收進口袋！已解鎖臺西海口體驗禮。'
+      type: 'tide', title: '臺西潮間帶摸文蛤尋寶', how: '在 9 格泥灘裡翻找躲起來的 4 顆鮮美文蛤！',
+      target: 4, doneText: '滿載而歸！已解鎖臺西海口體驗禮。'
     }
   },
   {
@@ -172,16 +170,15 @@ export const TOWNS_20 = [
     id: 'sihu', realm: 'hai', name: '四湖鄉', trail: '三條崙海風徑', route: '三條崙海清宮→黑森林自行車道→箔子寮彩繪村',
     gift: '四湖黑蒜／花生醬小禮（農會）', stock: '充足', guide: '「在黑森林單車道騎車迎著海風超舒服。」',
     mission: {
-      type: 'hold', title: '四湖黑蒜發酵熟成 100%', how: '按住「恆溫熟成」集氣至 100%，完成四湖黑蒜製作！',
-      doneText: '營養滿分的黑蒜完成！已解鎖四湖農會小禮。'
+      type: 'wind', title: '四湖海風風車發電 100%', how: '連續點擊風車加速旋轉，讓海口風力蓄電達到 100%！',
+      doneText: '海風滿滿！已解鎖四湖農會小禮。'
     }
   },
   {
     id: 'kouhu', realm: 'hai', name: '口湖鄉', trail: '成龍濕地徑', route: '成龍濕地→口湖遊客中心→萡子寮漁港',
     gift: '口湖烏魚子／漁村小禮（店家）', stock: '少量', guide: '「成龍濕地的環境藝術與候鳥夕照，看過一次就難忘。」',
     mission: {
-      type: 'timing', title: '成龍濕地候鳥望遠鏡對焦', how: '當對焦游標滑進綠色「清晰對焦區」時點擊拍照（完成 2 次）！',
-      actionLabel: '清晰對焦拍攝', target: 2,
+      type: 'focus', title: '成龍濕地望遠鏡清晰對焦', how: '拖曳下方對焦環滑桿，找到最清晰的焦距鎖定拍攝水鳥！',
       doneText: '拍到珍貴水鳥！已解鎖口湖漁村小禮。'
     }
   },
