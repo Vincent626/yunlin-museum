@@ -5,7 +5,7 @@ const LANDMARK_NAMES = {
   lin: '行啟紀念館',
   xi: '西螺大橋',
   hai: '三條崙',
-  tian: '虎尾還真',
+  tian: '虎尾素還真',
   miao: '北港朝天宮'
 };
 
@@ -223,96 +223,34 @@ export default function Yunlin2DMap({
         );
       })}
 
-      {/* Optional HSR & TRA Transit Layer */}
+      {/* Optional HSR & TRA Rail Corridors (rendered underneath landmarks) */}
       {showTransit && (
-        <g aria-label="高鐵與台鐵站點圖層">
-          {/* HSR Corridor (North-South through Huwei) */}
+        <g aria-hidden="true">
           <path
-            d="M490 60 Q478 135 472 204 Q464 300 448 415"
+            d="M402 65 Q380 135 368 204 Q376 310 392 415"
             fill="none"
             stroke="#D97706"
-            strokeWidth="3.2"
+            strokeWidth="3"
             strokeDasharray="8 5"
-            opacity="0.82"
+            opacity="0.72"
           />
-          {/* TRA Corridor (Linnei -> Douliu -> Dounan -> Shigui) */}
           <polyline
-            points={`738,95 ${traPoints} 504,355`}
+            points={`775,112 ${traPoints} 534,408`}
             fill="none"
             stroke="#1D4ED8"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.78"
+            opacity="0.72"
           />
           <polyline
-            points={`738,95 ${traPoints} 504,355`}
+            points={`775,112 ${traPoints} 534,408`}
             fill="none"
             stroke="#FFFFFF"
             strokeWidth="1.2"
             strokeDasharray="6 6"
-            opacity="0.85"
+            opacity="0.82"
           />
-
-          {RAIL_STATIONS.map((st) => {
-            const isHsr = st.type === 'hsr';
-            const isSelected = selectedStationId === st.id;
-            const badgeColor = isHsr ? '#D97706' : '#1D4ED8';
-            const labelText = isHsr ? '高鐵雲林' : st.name;
-            const labelW = isHsr ? 68 : st.minor ? 46 : 52;
-            return (
-              <g
-                key={st.id}
-                transform={`translate(${st.iso.x}, ${st.iso.y})`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectStation?.(st);
-                }}
-                className="cursor-pointer"
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectStation?.(st);
-                  }
-                }}
-              >
-                <circle
-                  cx="0"
-                  cy="0"
-                  r={isSelected ? 9 : st.minor ? 5.5 : 7}
-                  fill="#FFFFFF"
-                  stroke={badgeColor}
-                  strokeWidth={isSelected ? 3.5 : 2.6}
-                />
-                <circle cx="0" cy="0" r={st.minor ? 2.2 : 3} fill={badgeColor} />
-                <g transform={`translate(${isHsr ? -labelW - 10 : 10}, -11)`}>
-                  <rect
-                    x="0"
-                    y="0"
-                    width={labelW}
-                    height="20"
-                    rx="10"
-                    fill={isSelected ? badgeColor : '#FFFFFF'}
-                    stroke={badgeColor}
-                    strokeWidth="1.5"
-                    opacity="0.96"
-                  />
-                  <text
-                    x={labelW / 2}
-                    y="13.5"
-                    textAnchor="middle"
-                    fontSize={st.minor ? '9.5' : '10.5'}
-                    fontWeight="800"
-                    fill={isSelected ? '#FFFFFF' : badgeColor}
-                  >
-                    {labelText}
-                  </text>
-                </g>
-              </g>
-            );
-          })}
         </g>
       )}
 
@@ -377,6 +315,73 @@ export default function Yunlin2DMap({
           </g>
         );
       })}
+
+      {/* Optional HSR & TRA Station Pins (positioned in clear pockets away from landmarks) */}
+      {showTransit && (
+        <g aria-label="高鐵與台鐵站點圖層">
+          {RAIL_STATIONS.map((st) => {
+            const isHsr = st.type === 'hsr';
+            const isSelected = selectedStationId === st.id;
+            const badgeColor = isHsr ? '#D97706' : '#1D4ED8';
+            const labelText = isHsr ? '高鐵雲林' : st.name;
+            const labelW = isHsr ? 68 : st.minor ? 46 : 52;
+            const labelLeft = st.id === 'hsr-yunlin' || st.id === 'tra-douliu';
+            const labelX = labelLeft ? -labelW - 10 : 10;
+            return (
+              <g
+                key={st.id}
+                transform={`translate(${st.iso.x}, ${st.iso.y})`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectStation?.(st);
+                }}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectStation?.(st);
+                  }
+                }}
+              >
+                <circle
+                  cx="0"
+                  cy="0"
+                  r={isSelected ? 9 : st.minor ? 5.5 : 7}
+                  fill="#FFFFFF"
+                  stroke={badgeColor}
+                  strokeWidth={isSelected ? 3.5 : 2.6}
+                />
+                <circle cx="0" cy="0" r={st.minor ? 2.2 : 3} fill={badgeColor} />
+                <g transform={`translate(${labelX}, -10)`}>
+                  <rect
+                    x="0"
+                    y="0"
+                    width={labelW}
+                    height="20"
+                    rx="10"
+                    fill={isSelected ? badgeColor : '#FFFFFF'}
+                    stroke={badgeColor}
+                    strokeWidth="1.5"
+                    opacity="0.97"
+                  />
+                  <text
+                    x={labelW / 2}
+                    y="13.5"
+                    textAnchor="middle"
+                    fontSize={st.minor ? '9.5' : '10.5'}
+                    fontWeight="800"
+                    fill={isSelected ? '#FFFFFF' : badgeColor}
+                  >
+                    {labelText}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
+        </g>
+      )}
     </svg>
   );
 }
