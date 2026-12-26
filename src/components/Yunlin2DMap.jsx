@@ -268,7 +268,7 @@ export default function Yunlin2DMap({
             key={r.id}
             transform={`translate(${x}, ${y})`}
             onClick={() => onSelectRealm(r.id)}
-            className="cursor-pointer"
+            className="cursor-pointer outline-none focus:outline-none"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -335,7 +335,7 @@ export default function Yunlin2DMap({
                   e.stopPropagation();
                   onSelectStation?.(st);
                 }}
-                className="cursor-pointer"
+                className="cursor-pointer outline-none focus:outline-none"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
