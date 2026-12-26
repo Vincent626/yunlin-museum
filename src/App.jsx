@@ -294,19 +294,19 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-dvh flex flex-col pb-16 md:pb-0">
+    <div className="min-h-dvh flex flex-col pb-20 md:pb-0 overflow-x-clip">
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-md border-b border-[#E0E8E6]">
-        <div className="mx-auto max-w-6xl px-5 py-2.5 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-6xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setTab('home')}
-            className="flex items-center gap-3 text-left cursor-pointer"
+            className="flex items-center gap-2.5 sm:gap-3 text-left min-w-0 cursor-pointer"
           >
-            <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-10 w-auto rounded-lg" />
-            <div className="leading-tight">
-              <div className="text-sm sm:text-base font-black text-[#085A53]">六境雲林・雲林堅果證</div>
-              <div className="text-[11px] font-bold text-[#5A6B69]">在地人才 × 新世代戰力</div>
+            <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-9 sm:h-10 w-auto shrink-0 rounded-lg" />
+            <div className="leading-tight min-w-0">
+              <div className="text-sm sm:text-base font-black text-[#085A53] truncate">六境雲林・雲林堅果證</div>
+              <div className="text-[11px] font-bold text-[#5A6B69] truncate">雲林 20 鄉鎮・掃碼輕旅行</div>
             </div>
           </button>
 
@@ -351,11 +351,11 @@ export default function App() {
                 <div className="text-center md:text-left">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E] mb-2.5">
                     <Sparkles className="h-3.5 w-3.5" />
-                    中央高度 × 國際視野 × 在地人才 × 新世代戰力
+                    20 條文化徑 × 20 件雲林好禮
                   </span>
                   <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">六境雲林，選一境走進去</h1>
                   <p className="text-sm text-[#D5E2DF] mb-5">
-                    免下載 App、免註冊，掃碼即玩。走進雲林 20 鄉鎮市文化徑，完成行動任務領取農會與店家電子兌換券，點亮你的雲林堅果證六星。
+                    不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，把在地農產好禮與六星堅果證帶回家。
                   </p>
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
                     <button
@@ -408,7 +408,7 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="w-full aspect-16/9 min-h-[280px] max-h-[460px] bg-[#EDF4F3]">
+                <div className="w-full aspect-[16/10] sm:aspect-16/9 min-h-[220px] max-h-[460px] bg-[#EDF4F3]">
                   <Yunlin2DMap
                     realmsDone={state.realmsDone}
                     townsDone={state.townsDone || {}}
@@ -450,7 +450,7 @@ export default function App() {
               <div
                 ref={sliderRef}
                 onScroll={handleSliderScroll}
-                className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-5 px-5"
+                className="no-scrollbar flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth scroll-px-4 sm:scroll-px-5 pb-3 -mx-5 px-5"
               >
                 {REALMS.map((r) => {
                   const realmTowns = TOWNS_20.filter((t) => t.realm === r.id);
@@ -466,7 +466,7 @@ export default function App() {
                         setInitialTownId(null);
                         setActiveRealmId(r.id);
                       }}
-                      className={`shrink-0 w-[64%] sm:w-[38%] lg:w-[23%] snap-start group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between min-h-[260px] ${
+                      className={`shrink-0 w-[68%] min-w-[230px] sm:w-[38%] lg:w-[23%] snap-start group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between min-h-[250px] ${
                         allDone ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
                       }`}
                     >

@@ -66,7 +66,7 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
           return (
             <div
               key={t.id}
-              className={`relative rounded-2xl border p-5 bg-white shadow-xs flex flex-col justify-between overflow-hidden ${
+              className={`min-w-0 relative rounded-2xl border p-5 bg-white shadow-xs flex flex-col justify-between overflow-hidden ${
                 redeemed ? 'border-[#F2D29B] bg-[#FFFDF8]' : 'border-[#E0E8E6]'
               }`}
             >

@@ -87,7 +87,7 @@ export default function RealmModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs overflow-y-auto"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-[#DCE5E3]">
+      <div className="relative w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-4 sm:p-6 shadow-2xl border border-[#DCE5E3]">
         <button
           type="button"
           onClick={onClose}
@@ -218,7 +218,7 @@ export default function RealmModal({
                       value={redeemInput}
                       onChange={(e) => setRedeemInput(e.target.value)}
                       placeholder="輸入確認碼 8888"
-                      className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-sm font-semibold w-44"
+                      className="rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-sm font-semibold w-full sm:w-44"
                     />
                     <button
                       type="submit"
@@ -880,7 +880,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
 
     return (
       <div className="text-center">
-        <div className="relative mx-auto h-[130px] w-[280px] overflow-hidden rounded-2xl border-2 border-[#E79A2E] bg-white shadow-sm grid place-items-center">
+        <div className="relative mx-auto w-full max-w-[280px] aspect-[280/130] overflow-hidden rounded-2xl border-2 border-[#E79A2E] bg-white shadow-sm grid place-items-center">
           <svg viewBox="0 0 280 130" className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true">
             <rect width="280" height="130" fill="#FFF7E6" />
             <circle cx="140" cy="65" r="56" fill="#E79A2E" opacity="0.16" />

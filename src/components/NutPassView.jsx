@@ -456,7 +456,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
-    ctx.fillText(motto, 78, 437);
+    ctx.fillText(motto, 78, 437, 602);
 
     ctx.fillStyle = '#D5E2DF';
     ctx.font = '700 20px "Noto Sans TC", sans-serif';
@@ -544,7 +544,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
       ctx.fillText(c.label, c.x, DARK + 68);
       ctx.fillStyle = ink;
       ctx.font = '900 34px "Noto Sans TC", sans-serif';
-      ctx.fillText(c.val, c.x, DARK + 124);
+      ctx.fillText(c.val, c.x, DARK + 124, 240);
     });
 
     drawStamp(ctx, 1098, DARK - 12, 62, theme === 'green' ? '#E79A2E' : '#085A53');
@@ -684,8 +684,8 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
   const ssrGlareBg = `radial-gradient(circle at ${holo.gx}% ${holo.gy}%, rgba(255,255,255,0.42) 0%, rgba(95,251,241,0.18) 28%, rgba(255,126,179,0.14) 52%, transparent 72%)`;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-7 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
-      <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm space-y-4">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-7 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
+      <section className="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-[#E0E8E6] shadow-sm space-y-4">
         <div>
           <h1 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
             <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
@@ -924,7 +924,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
         </div>
       </section>
 
-      <section className="rounded-3xl bg-white p-6 border border-[#E0E8E6] shadow-sm">
+      <section className="min-w-0 rounded-3xl bg-white p-4 sm:p-6 border border-[#E0E8E6] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#16201F]">
             <Star className="h-4 w-4 text-[#E79A2E] fill-current" /> 等級：{tierName}（{stars}/6）
