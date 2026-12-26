@@ -1,43 +1,198 @@
-import { Sparkles, ArrowRight, Compass, Landmark, Trees, Coffee } from 'lucide-react';
+import { useState } from 'react';
+import {
+  Sparkles,
+  ArrowRight,
+  Compass,
+  Landmark,
+  Trees,
+  Coffee,
+  TrainFront,
+  Utensils,
+  Sprout,
+  Waves,
+  Navigation,
+  Gift,
+  CheckCircle2
+} from 'lucide-react';
+import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN } from '../data/yunlin';
+import { REALM_ICONS } from '../utils/realmIcons';
 
-export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouliu, onGoPass }) {
-  const redeemed = douliuVoucher?.status === 'redeemed';
+const STOP_ICONS = {
+  landmark: Landmark,
+  trees: Trees,
+  coffee: Coffee,
+  train: TrainFront,
+  utensils: Utensils,
+  sprout: Sprout,
+  waves: Waves,
+  sparkles: Sparkles
+};
 
-  const stops = [
-    { no: '1', icon: Landmark, title: '太平老街', desc: '百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。' },
-    { no: '2', icon: Trees, title: '行啟記念館', desc: '老樹蔭下的文化客廳，假日不定期有在地市集與展覽。' },
-    { no: '3', icon: Coffee, title: '雲中街生活聚落', desc: '日式木造宿舍群與青年咖啡香，在地人才慢活基地。' }
-  ];
+export default function DouliuMvpView({
+  townsDone = {},
+  vouchers = {},
+  onOpenTown,
+  onGoPass
+}) {
+  const [selectedRealm, setSelectedRealm] = useState('all');
+  const [selectedTownId, setSelectedTownId] = useState('douliu');
+
+  const visibleTowns =
+    selectedRealm === 'all' ? TOWNS_20 : TOWNS_20.filter((t) => t.realm === selectedRealm);
+
+  const town =
+    TOWNS_20.find((t) => t.id === selectedTownId) || visibleTowns[0] || TOWNS_20[0];
+  const realm = REALMS.find((r) => r.id === town.realm) || REALMS[0];
+  const RealmIcon = REALM_ICONS[realm.id] || Compass;
+
+  const isDone = Boolean(townsDone[town.id]);
+  const redeemed = vouchers[town.id]?.status === 'redeemed';
+  const stops = TRAIL_STOPS_BY_TOWN[town.id] || [];
+  const transit = TRANSIT_BY_TOWN[town.id];
+  const mapsUrl = transit
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(transit.dest)}&travelmode=transit`
+    : '#';
+
+  function handleSelectRealm(realmId) {
+    setSelectedRealm(realmId);
+    if (realmId !== 'all') {
+      const firstInRealm = TOWNS_20.find((t) => t.realm === realmId);
+      if (firstInRealm) setSelectedTownId(firstInRealm.id);
+    }
+  }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-7 space-y-5">
-      <section className="relative overflow-hidden rounded-3xl bg-white border border-[#E0E8E6] p-6 shadow-sm">
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#085A53] to-[#E79A2E]" />
-        <div className="grid grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)] gap-5 items-center">
+    <div className="mx-auto max-w-4xl px-4 sm:px-5 py-7 space-y-5">
+      {/* Realm & 20-Township Switcher */}
+      <section className="rounded-3xl bg-white border border-[#E0E8E6] p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#085A53]">
+            <Compass className="h-4 w-4 text-[#E79A2E]" /> 切換六境與 20 鄉鎮文化徑（預設：斗六首發站）
+          </div>
+          <span className="text-[11px] font-bold text-[#5A6B69]">
+            已解鎖 {Object.keys(townsDone).length} / 20 鄉鎮
+          </span>
+        </div>
+
+        {/* Realm Filter */}
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleSelectRealm('all')}
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold border transition cursor-pointer ${
+              selectedRealm === 'all'
+                ? 'bg-[#085A53] text-white border-[#085A53]'
+                : 'bg-[#F5F7F6] text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+            }`}
+          >
+            <Compass className="h-3 w-3" /> 全部 20 鄉鎮
+          </button>
+          {REALMS.map((r) => {
+            const RIcon = REALM_ICONS[r.id] || Compass;
+            const active = selectedRealm === r.id;
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => handleSelectRealm(r.id)}
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold border transition cursor-pointer ${
+                  active
+                    ? 'text-white border-transparent'
+                    : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+                }`}
+                style={active ? { backgroundColor: r.color } : undefined}
+              >
+                <RIcon className="h-3 w-3" /> {r.char}境
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Township Pills */}
+        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#E0E8E6]">
+          {visibleTowns.map((t) => {
+            const active = t.id === town.id;
+            const tDone = Boolean(townsDone[t.id]);
+            const tRedeemed = vouchers[t.id]?.status === 'redeemed';
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedTownId(t.id)}
+                className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                  active
+                    ? 'bg-[#E79A2E] text-white border-[#E79A2E] shadow-xs'
+                    : tRedeemed
+                    ? 'bg-[#FEF5E6] text-[#9A5B06] border-[#F2D29B]'
+                    : tDone
+                    ? 'bg-[#E9F3F1] text-[#085A53] border-[#085A53]/30'
+                    : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+                }`}
+              >
+                {(tDone || tRedeemed) && <CheckCircle2 className="h-3 w-3 shrink-0" />}
+                <span>{t.name}</span>
+                {t.id === 'douliu' && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-black ${
+                      active ? 'bg-white/25 text-white' : 'bg-[#E9F3F1] text-[#085A53]'
+                    }`}
+                  >
+                    首發
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Selected Township Hero Card */}
+      <section className="relative overflow-hidden rounded-3xl bg-white border border-[#E0E8E6] p-5 sm:p-6 shadow-sm">
+        <div
+          className="absolute top-0 left-0 right-0 h-1.5"
+          style={{ background: `linear-gradient(90deg, ${realm.color}, #E79A2E)` }}
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-5 items-center">
           <img
             src="/new-yunlin.png"
             alt="新雲林 NEW YUNLIN 拚拚拚"
-            className="w-40 sm:w-full mx-auto rounded-2xl border border-[#E0E8E6]"
+            className="w-36 sm:w-full mx-auto rounded-2xl border border-[#E0E8E6]"
           />
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2">
-              <Compass className="h-3.5 w-3.5" /> 六境雲林・首發示範站
-            </span>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-white"
+                style={{ backgroundColor: realm.color }}
+              >
+                <RealmIcon className="h-3.5 w-3.5" /> {realm.char}境・{realm.name.split('・')[1] || realm.name}
+              </span>
+              {town.id === 'douliu' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF5E6] px-2.5 py-1 text-xs font-extrabold text-[#9A5B06]">
+                  <Sparkles className="h-3 w-3 text-[#E79A2E]" /> 推薦首發示範站
+                </span>
+              )}
+            </div>
+
             <h1 className="inline-flex items-center gap-2 text-2xl font-black text-[#16201F] mb-1.5">
               <Landmark className="h-6 w-6 text-[#085A53] shrink-0" />
-              <span>斗六市｜太平老街徑</span>
+              <span>{town.name}｜{town.trail}</span>
             </h1>
-            <p className="text-sm text-[#5A6B69] mb-4">
-              太平老街 → 行啟記念館 → 雲中街生活聚落｜免下載免註冊，完成任務立即領斗六文旦體驗禮。
+
+            <p className="text-sm text-[#5A6B69] mb-2">{town.guide}</p>
+
+            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#085A53] mb-4">
+              <Gift className="h-3.5 w-3.5 text-[#E79A2E]" />
+              完賽好禮：{town.gift}（庫存：{town.stock}）
             </p>
+
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
-                onClick={onOpenDouliu}
+                onClick={() => onOpenTown(town.realm, town.id)}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
-                {isDouliuDone ? (redeemed ? '查看已兌換憑證' : '開啟電子兌換券') : '立即開始斗六任務'}
+                {isDone ? (redeemed ? '查看已兌換憑證' : '開啟電子兌換券') : `立即開始${town.name}任務`}
               </button>
               <button
                 type="button"
@@ -51,9 +206,10 @@ export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouli
         </div>
       </section>
 
+      {/* 3 Curated Stops */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {stops.map((s) => {
-          const Icon = s.icon;
+          const Icon = STOP_ICONS[s.icon] || Landmark;
           return (
             <div key={s.no} className="rounded-2xl bg-white border border-[#E0E8E6] p-4 shadow-xs">
               <div className="flex items-center justify-between mb-2">
@@ -71,6 +227,31 @@ export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouli
           );
         })}
       </section>
+
+      {/* Quick Transit Strip */}
+      {transit && (
+        <section className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="inline-flex items-center gap-1 text-xs font-black text-[#085A53]">
+                <TrainFront className="h-4 w-4 text-[#E79A2E]" /> 交通怎麼去
+              </span>
+              <span className="rounded-full bg-[#E9F3F1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#085A53]">
+                {transit.tag}
+              </span>
+            </div>
+            <p className="text-xs text-[#5A6B69] leading-relaxed">{transit.tip}</p>
+          </div>
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#085A53] px-4 py-2 text-xs font-black text-white hover:bg-[#053F3A] transition shrink-0"
+          >
+            <Navigation className="h-3.5 w-3.5 text-[#E79A2E]" /> 開啟 Google Maps 路線
+          </a>
+        </section>
+      )}
     </div>
   );
 }

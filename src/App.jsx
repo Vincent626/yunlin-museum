@@ -291,7 +291,7 @@ export default function App() {
 
   const navItems = [
     { key: 'home', label: '六境地圖', icon: Map },
-    { key: 'douliu', label: '斗六首發', icon: Compass },
+    { key: 'douliu', label: '首發導覽', short: '導覽', icon: Compass },
     { key: 'gifts', label: `20件禮物 (${redeemedCount}/20)`, short: '禮物', icon: Gift },
     { key: 'issues', label: '地方議題', short: '議題', icon: MessageSquareHeart },
     { key: 'pass', label: `堅果證 ${stars}/6`, short: '堅果證', icon: BadgeCheck, cta: true }
@@ -622,11 +622,11 @@ export default function App() {
 
         {tab === 'douliu' && (
           <DouliuMvpView
-            isDouliuDone={Boolean((state.townsDone || {}).douliu)}
-            douliuVoucher={state.vouchers.douliu}
-            onOpenDouliu={() => {
-              setInitialTownId('douliu');
-              setActiveRealmId('lin');
+            townsDone={state.townsDone || {}}
+            vouchers={state.vouchers}
+            onOpenTown={(realmId, townId) => {
+              setInitialTownId(townId);
+              setActiveRealmId(realmId);
             }}
             onGoPass={() => setTab('pass')}
           />

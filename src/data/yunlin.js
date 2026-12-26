@@ -423,3 +423,106 @@ export const TRANSIT_BY_TOWN = {
     dest: '雲林水林黃金蝙蝠生態館'
   }
 };
+
+export const TRAIL_STOPS_BY_TOWN = {
+  douliu: [
+    { no: '1', icon: 'landmark', title: '太平老街', desc: '百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。' },
+    { no: '2', icon: 'trees', title: '行啟記念館', desc: '老樹蔭下的文化客廳，假日不定期有在地市集與展覽。' },
+    { no: '3', icon: 'coffee', title: '雲中街生活聚落', desc: '日式木造宿舍群與青年咖啡香，在地人才慢活基地。' }
+  ],
+  dounan: [
+    { no: '1', icon: 'train', title: '他里霧文化園區', desc: '斗南火車站旁舊鐵道倉庫改建，繪本館與微電影空間超好拍。' },
+    { no: '2', icon: 'landmark', title: '斗南順安宮', desc: '香火鼎盛的菜脯媽信仰中心，串聯老市區生活圈。' },
+    { no: '3', icon: 'trees', title: '石龜溪聚落', desc: '沿鐵道南下欣賞田園風光，感受慢步調的農村日常。' }
+  ],
+  huwei: [
+    { no: '1', icon: 'landmark', title: '虎尾糖廠與鐵橋', desc: '冬季限定製糖甜香與五分車鐵道，見證百年糖都風華。' },
+    { no: '2', icon: 'sparkles', title: '雲林布袋戲館', desc: '日治虎尾郡役所變身掌中戲殿堂，認識素還真的故鄉。' },
+    { no: '3', icon: 'coffee', title: '合同廳舍與故事館', desc: '歷史建築裡的書店與咖啡香，最適合午後歇腳散步。' }
+  ],
+  xiluo: [
+    { no: '1', icon: 'landmark', title: '西螺大橋', desc: '橫跨濁水溪的紅色鋼桁架經典地標，夕陽時分最壯麗。' },
+    { no: '2', icon: 'utensils', title: '延平老街', desc: '洋樓立面與百年醬油老店林立，滿街都是日曝黑豆醬香。' },
+    { no: '3', icon: 'sparkles', title: '西螺福興宮', desc: '太平媽祖守護濁水溪畔，廟口小吃與文化故事最豐富。' }
+  ],
+  tuku: [
+    { no: '1', icon: 'utensils', title: '土庫老街', desc: '百年第一市場木造街屋與古早味花生糖、雙糕潤老舖。' },
+    { no: '2', icon: 'landmark', title: '土庫順天宮', desc: '清代古廟建築工藝精湛，是土庫小鎮的信仰與生活核心。' },
+    { no: '3', icon: 'trees', title: '馬光厝羊蹄甲大道', desc: '春季粉紅花海綿延數公里，適合騎車慢遊拍照。' }
+  ],
+  beigang: [
+    { no: '1', icon: 'sparkles', title: '北港朝天宮', desc: '全台媽祖信仰重鎮，感受國定古蹟剪黏交趾陶與香火文化。' },
+    { no: '2', icon: 'utensils', title: '中山路百年老街', desc: '冷壓麻油香、傳統大餅與老字號糕餅舖一次逛足。' },
+    { no: '3', icon: 'landmark', title: '北港女兒橋與溪畔', desc: '橫跨北港溪的流線景觀橋，黃昏散步看糖鐵舊橋墩。' }
+  ],
+  gukeng: [
+    { no: '1', icon: 'coffee', title: '華山咖啡大街', desc: '台灣咖啡原鄉，找一間山景咖啡館手沖一杯古坑豆。' },
+    { no: '2', icon: 'trees', title: '草嶺地質生態區', desc: '雲霧繚繞的峭壁峽谷與竹林步道，享受山林芬多精。' },
+    { no: '3', icon: 'trees', title: '石壁九芎神木與竹林', desc: '高海拔森林療癒基地，四季皆有不同山嵐風景。' }
+  ],
+  dapi: [
+    { no: '1', icon: 'utensils', title: '大埤酸菜文化館', desc: '認識大芥菜醃漬智慧，冬季可見壯觀的黃金酸菜桶。' },
+    { no: '2', icon: 'trees', title: '三秀園', desc: '百年詩人私人園林，小橋流水與亭台樓閣清幽雅致。' },
+    { no: '3', icon: 'sprout', title: '怡然村稻田景觀', desc: '走進稻香平原聚落，體驗純樸農村人情味。' }
+  ],
+  citong: [
+    { no: '1', icon: 'landmark', title: '莿桐老街', desc: '採買在地精選蒜頭與米食點心，感受熱鬧早市氛圍。' },
+    { no: '2', icon: 'sprout', title: '孩沙里向日葵花海', desc: '春節前後休耕花田綻放，黃金向日葵與波斯菊超好拍。' },
+    { no: '3', icon: 'trees', title: '樹仔腳堤防綠道', desc: '濁水溪南岸的寧靜田野單車道，遠望群山視野開闊。' }
+  ],
+  linnei: [
+    { no: '1', icon: 'train', title: '林內驛站與老街', desc: '台鐵山線進入雲林的第一站，步行即可開始生態小旅行。' },
+    { no: '2', icon: 'trees', title: '農田水利文物陳列館', desc: '落羽松倒映水池畔，秋冬變色時節宛如北國畫卷。' },
+    { no: '3', icon: 'coffee', title: '坪頂茶園步道', desc: '淺山丘陵茶園與八色鳥棲地，遠眺濁水溪沖積扇。' }
+  ],
+  erlun: [
+    { no: '1', icon: 'landmark', title: '二崙故事屋', desc: '舊派出所木造建築重生，聽一段濁水溪畔詔安客庄故事。' },
+    { no: '2', icon: 'sprout', title: '來惠社區彩繪聚落', desc: '結合農村生活的立體牆面彩繪與在地西瓜文化。' },
+    { no: '3', icon: 'trees', title: '濁水溪堤防自行車道', desc: '沿河堤吹風看瓜田，體驗客庄與河岸共生的日常。' }
+  ],
+  lunbei: [
+    { no: '1', icon: 'landmark', title: '詔安客家文化館', desc: '認識台灣罕見的詔安客語、武術與開口獅文化。' },
+    { no: '2', icon: 'utensils', title: '千巧谷牛樂園牧場', desc: '酪農區必訪！品嚐鮮奶麵包、鮮乳霜淇淋與可愛乳牛互動。' },
+    { no: '3', icon: 'sparkles', title: '悠紙生活館', desc: '以瓦楞紙打造的親子創意樂園，手作紙藝超有趣。' }
+  ],
+  mailiao: [
+    { no: '1', icon: 'sparkles', title: '麥寮拱範宮', desc: '國定古蹟開山媽祖廟，細賞傳統木雕與交趾陶工藝。' },
+    { no: '2', icon: 'trees', title: '麥寮公園與社教園區', desc: '結合生態池與親子草地的海線綠洲，傍晚散步很愜意。' },
+    { no: '3', icon: 'waves', title: '濁水溪出海口濕地', desc: '海風吹拂的河海交界處，觀察候鳥與海口夕照。' }
+  ],
+  dongshi: [
+    { no: '1', icon: 'sparkles', title: '東勢賜安宮', desc: '三山國王信仰與在地聚落中心，感受純樸農鄉節奏。' },
+    { no: '2', icon: 'landmark', title: '月眉彩繪村', desc: '巷弄間充滿童趣壁畫與紅蘿蔔意象，邊走邊拍很輕鬆。' },
+    { no: '3', icon: 'sprout', title: '黃金胡蘿蔔產區', desc: '冬季採收季可見大片翠綠菜葉田，別忘了喝杯現榨胡蘿蔔汁。' }
+  ],
+  baozhong: [
+    { no: '1', icon: 'sparkles', title: '五年千歲公園', desc: '全台最具挑戰性的奇岩景觀迷宮，九龍巨船與彩虹橋必走。' },
+    { no: '2', icon: 'landmark', title: '馬鳴山鎮安宮', desc: '百年五年千歲信仰重鎮，建築雕樑畫棟極具氣勢。' },
+    { no: '3', icon: 'sparkles', title: '褒忠花鼓文化園區', desc: '認識在地傳統花鼓陣頭活力，感受民俗節慶魅力。' }
+  ],
+  taixi: [
+    { no: '1', icon: 'waves', title: '臺西海口生活館', desc: '架在潮間帶上的木造展館，近距離認識養蚵與文蛤產業。' },
+    { no: '2', icon: 'waves', title: '夢幻沙灘', desc: '退潮時如鏡面般倒映天光雲影，雲林海線最浪漫夕照秘境。' },
+    { no: '3', icon: 'sparkles', title: '五條港安西府', desc: '張李莫千歲信仰中心，廟前海味小吃與海風相伴。' }
+  ],
+  yuanchang: [
+    { no: '1', icon: 'sparkles', title: '元長鰲峯宮', desc: '保生大帝守護的百年庄頭，老街市場藏著古早味點心。' },
+    { no: '2', icon: 'utensils', title: '客厝與鹿寮花生聚落', desc: '造訪黑金剛花生產區，尋找手工烘焙的酥香鳥仔餅。' },
+    { no: '3', icon: 'sprout', title: '瓦磘田園風光', desc: '一望無際的平原農田與古厝，享受遠離喧囂的寧靜。' }
+  ],
+  sihu: [
+    { no: '1', icon: 'sparkles', title: '三條崙海清宮', desc: '包公祖廟信仰與海風風車相映，海線最具代表性地標。' },
+    { no: '2', icon: 'trees', title: '黑森林自行車道', desc: '穿梭防風林蔭與海堤之間，迎著海風騎單車最消暑。' },
+    { no: '3', icon: 'landmark', title: '萡子寮喔熊藝術村', desc: '融合神話與 3D 立體彩繪的漁村聚落，巷弄處處是驚喜。' }
+  ],
+  kouhu: [
+    { no: '1', icon: 'waves', title: '成龍濕地', desc: '地層下陷農田轉化為國際級環境藝術濕地，夕陽與水鳥絕美。' },
+    { no: '2', icon: 'coffee', title: '口湖遊客中心', desc: '海線旅遊最佳補給站，認識濕地生態與在地烏魚子文化。' },
+    { no: '3', icon: 'utensils', title: '萡子寮漁港', desc: '看漁船進港與曬烏魚子風景，品嚐最新鮮的海口海味。' }
+  ],
+  shuilin: [
+    { no: '1', icon: 'landmark', title: '顏思齊故事館', desc: '探索 17 世紀大航海時代開台文化與水林聚落起源。' },
+    { no: '2', icon: 'trees', title: '黃金蝙蝠生態館', desc: '全台首座以黃金蝙蝠為主題的生態教室，寓教於樂。' },
+    { no: '3', icon: 'utensils', title: '蕃薯寮媽與番薯產區', desc: '台農 57 號黃金地瓜原鄉，現烤地瓜與地瓜酥香甜必買。' }
+  ]
+};
