@@ -31,6 +31,9 @@ import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
 
 function initialTabFromPath() {
+  const params = new URLSearchParams(window.location.search);
+  const tabParam = params.get('tab');
+  if (tabParam && ['home', 'douliu', 'gifts', 'issues', 'pass'].includes(tabParam)) return tabParam;
   const p = window.location.pathname.replace(/\/+$/, '');
   if (p.endsWith('/douliu-mvp')) return 'douliu';
   if (p.endsWith('/gifts')) return 'gifts';
@@ -53,10 +56,84 @@ export default function App() {
   const [blessInput, setBlessInput] = useState('');
   const [pickedBless, setPickedBless] = useState('');
   const [toast, setToast] = useState('');
+  const [lineUser, setLineUser] = useState(null);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const lineStatus = params.get('line');
+    if (lineStatus === 'ok') {
+      setToast('LINE 綁定成功！已取得專屬唯一流水號');
+    } else if (lineStatus && lineStatus !== 'cancelled') {
+      setToast('LINE 登入未完成，請再試一次');
+    }
+    if (lineStatus || params.get('tab')) {
+      params.delete('line');
+      params.delete('tab');
+      const qs = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    }
+
+    fetch('/api/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(async (data) => {
+        if (!data?.loggedIn) return;
+        setLineUser({
+          displayName: data.user.displayName,
+          pictureUrl: data.user.pictureUrl,
+          serial: data.user.serial
+        });
+        const local = loadAppState();
+        const syncRes = await fetch('/api/sync', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            card: local.card || { name: data.user.displayName },
+            realmsDone: local.realmsDone,
+            townsDone: local.townsDone,
+            vouchers: local.vouchers
+          })
+        });
+        if (syncRes.ok) {
+          const merged = await syncRes.json();
+          saveRealmsDone(merged.realmsDone);
+          saveTownsDone(merged.townsDone);
+          saveVouchers(merged.vouchers);
+          const syncedCard = saveCard(merged.card);
+          setState((s) => ({
+            ...s,
+            realmsDone: merged.realmsDone,
+            townsDone: merged.townsDone,
+            vouchers: merged.vouchers,
+            card: syncedCard
+          }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  function syncToCloud(nextState) {
+    if (!lineUser) return;
+    fetch('/api/sync', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        card: nextState.card,
+        realmsDone: nextState.realmsDone,
+        townsDone: nextState.townsDone,
+        vouchers: nextState.vouchers
+      })
+    }).catch(() => {});
+  }
+
+  async function handleLineLogout() {
+    await fetch('/api/line/logout', { method: 'POST' }).catch(() => {});
+    setLineUser(null);
+    showToast('已登出 LINE 帳號（本機資料仍保留）');
+  }
 
   useEffect(() => {
     if (!toast) return;
@@ -79,7 +156,11 @@ export default function App() {
     saveRealmsDone(nextRealms);
     saveTownsDone(nextTowns);
     saveVouchers(nextVouchers);
-    setState((s) => ({ ...s, realmsDone: nextRealms, townsDone: nextTowns, vouchers: nextVouchers }));
+    setState((s) => {
+      const updated = { ...s, realmsDone: nextRealms, townsDone: nextTowns, vouchers: nextVouchers };
+      syncToCloud(updated);
+      return updated;
+    });
     const r = REALMS.find((x) => x.id === realmId);
     const t = TOWNS_20.find((x) => x.id === townId);
     showToast(
@@ -99,13 +180,22 @@ export default function App() {
       }
     };
     saveVouchers(nextVouchers);
-    setState((s) => ({ ...s, vouchers: nextVouchers }));
+    setState((s) => {
+      const updated = { ...s, vouchers: nextVouchers };
+      syncToCloud(updated);
+      return updated;
+    });
     showToast('線下核銷完成！已收入城市禮物紀錄');
   }
 
   function handleSaveCard(cardPayload) {
-    const saved = saveCard(cardPayload);
-    setState((s) => ({ ...s, card: saved }));
+    const payload = lineUser ? { ...cardPayload, serial: lineUser.serial } : cardPayload;
+    const saved = saveCard(payload);
+    setState((s) => {
+      const updated = { ...s, card: saved };
+      syncToCloud(updated);
+      return updated;
+    });
     return saved;
   }
 
@@ -368,6 +458,8 @@ export default function App() {
           <NutPassView
             card={state.card}
             realmsDone={state.realmsDone}
+            lineUser={lineUser}
+            onLineLogout={handleLineLogout}
             onSaveCard={handleSaveCard}
             onToast={showToast}
           />

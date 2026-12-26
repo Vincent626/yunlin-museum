@@ -1,0 +1,8 @@
+name = "yunlin-museum"
+compatibility_date = "2026-12-17"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yunlin-museum-db"
+database_id = "98065306-1fca-4400-94dd-ca0987c6e35e"

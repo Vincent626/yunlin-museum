@@ -86,7 +86,7 @@ function drawStamp(ctx, cx, cy, r, accentColor) {
   ctx.restore();
 }
 
-export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
+export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, onSaveCard, onToast }) {
   const cvRef = useRef(null);
   const cardWrapRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -114,6 +114,13 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const stars = Object.keys(realmsDone).length;
   const isSSR = stars >= 6;
   const tierName = isSSR ? 'SSR 榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
+
+  useEffect(() => {
+    if (lineUser?.serial) {
+      setSerial(lineUser.serial);
+      if (!name && lineUser.displayName) setName(lineUser.displayName);
+    }
+  }, [lineUser?.serial, lineUser?.displayName]);
 
   useEffect(() => {
     let active = true;
@@ -504,9 +511,38 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
             <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
           </h1>
           <p className="text-xs font-semibold text-[#5A6B69] mt-1">
-            免註冊、不上傳伺服器。集滿六境即解鎖 SSR 閃卡特效！
+            免註冊即可體驗；綁定 LINE 領取全縣唯一遞增流水號！
           </p>
         </div>
+
+        {/* LINE Binding Status Card */}
+        {lineUser ? (
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#E9F3F1] border border-[#085A53]/30 p-3">
+            <div className="min-w-0">
+              <div className="text-xs font-black text-[#085A53] truncate">
+                已綁定 LINE：{lineUser.displayName}
+              </div>
+              <div className="text-[11px] font-bold text-[#5A6B69]">
+                官方流水號：{lineUser.serial}（雲端同步中）
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onLineLogout}
+              className="shrink-0 rounded-xl bg-white border border-[#DCE5E3] px-3 py-1.5 text-xs font-bold text-[#5A6B69] hover:text-[#16201F] cursor-pointer"
+            >
+              登出
+            </button>
+          </div>
+        ) : (
+          <a
+            href="/api/line/login?tab=pass"
+            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#06C755] px-4 py-3 text-sm font-black text-white shadow-sm hover:bg-[#05B34C] transition"
+          >
+            <BadgeCheck className="h-4 w-4" />
+            綁定 LINE 領取唯一流水號
+          </a>
+        )}
 
         <div>
           <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">

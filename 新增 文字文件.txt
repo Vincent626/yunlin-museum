@@ -1,0 +1,4 @@
+
+Resume with -c (or command below):
+agy --conversation=34ac7240-6199-4b3d-985e-b3d6d5c6e2a9
+PS D:\AI\yunlin-museum>
