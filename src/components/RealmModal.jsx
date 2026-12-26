@@ -295,6 +295,18 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     return deck;
   }, [mission, townId]);
 
+  const shuffledOpts = useMemo(() => {
+    if (mission.type !== 'quiz') return [];
+    const q = mission.questions[quizIdx];
+    if (!q) return [];
+    const items = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }, [mission, quizIdx, townId]);
+
   useEffect(() => {
     if (mission.type !== 'scratch' || !scratchCanvas.current) return;
     const cv = scratchCanvas.current;
@@ -358,17 +370,6 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
       </div>
     );
   }
-
-  const shuffledOpts = useMemo(() => {
-    if (mission.type !== 'quiz') return [];
-    const q = mission.questions[quizIdx];
-    const items = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
-    for (let i = items.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [items[i], items[j]] = [items[j], items[i]];
-    }
-    return items;
-  }, [mission, quizIdx, townId]);
 
   if (mission.type === 'quiz') {
     const q = mission.questions[quizIdx];

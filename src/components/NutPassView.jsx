@@ -102,6 +102,7 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
   const [photoZoom, setPhotoZoom] = useState(1);
   const [photoPan, setPhotoPan] = useState({ x: 0, y: 0 });
   const [logoImg, setLogoImg] = useState(null);
+  const [saveSheet, setSaveSheet] = useState(null);
 
   // SSR Holographic state (rx, ry tilt degrees, gx/gy light % 0..100, angle deg)
   const [holo, setHolo] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, angle: 125 });
@@ -467,18 +468,29 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
     setSerial(saved.serial);
     const ext = photoImg ? 'jpg' : 'png';
     const mime = photoImg ? 'image/jpeg' : 'image/png';
-    cvRef.current.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
+    const filename = `雲林堅果證-${cleanName}.${ext}`;
+
+    try {
+      const dataUrl = cvRef.current.toDataURL(mime, 0.92);
+      const isTouchOrLine =
+        window.matchMedia('(pointer:coarse)').matches || /Line|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+
+      if (isTouchOrLine) {
+        setSaveSheet({ url: dataUrl, filename });
+        onToast('堅果證已生成！請長按圖片儲存到相簿');
+        return;
+      }
+
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `雲林堅果證-${cleanName}.${ext}`;
+      a.href = dataUrl;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
       onToast('雲林堅果證已儲存並開始下載！');
-    }, mime, 0.92);
+    } catch {
+      onToast('圖片生成失敗，請確認照片格式後再試一次');
+    }
   }
 
   const ssrBorderGradient = `linear-gradient(${holo.angle}deg, #FFD23F 0%, #5FFBF1 24%, #FF7EB3 50%, #E79A2E 76%, #FFD23F 100%)`;
@@ -746,6 +758,42 @@ export default function NutPassView({ card, realmsDone, onSaveCard, onToast }) {
             : `再完成 ${6 - stars} 個境的任一鄉鎮任務，即可解鎖 SSR 動態閃卡邊框！`}
         </p>
       </section>
+
+      {/* Mobile / LINE Long-Press Save Modal */}
+      {saveSheet && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/75 p-4 backdrop-blur-xs"
+          onClick={(e) => e.target === e.currentTarget && setSaveSheet(null)}
+        >
+          <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE5E3] text-center space-y-3">
+            <h2 className="text-lg font-black text-[#16201F]">長按下方圖片即可儲存到相簿</h2>
+            <p className="text-xs font-semibold text-[#5A6B69]">
+              LINE／手機瀏覽器支援長按圖片存圖，也可點擊下方按鈕直接下載或分享
+            </p>
+            <img
+              src={saveSheet.url}
+              alt={saveSheet.filename}
+              className="w-full h-auto rounded-2xl border border-[#E0E8E6] shadow-sm"
+            />
+            <div className="flex gap-2 justify-center pt-1">
+              <a
+                href={saveSheet.url}
+                download={saveSheet.filename}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white"
+              >
+                <Download className="h-4 w-4" /> 直接下載檔案
+              </a>
+              <button
+                type="button"
+                onClick={() => setSaveSheet(null)}
+                className="rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-4 py-2 text-xs font-bold text-[#5A6B69] cursor-pointer"
+              >
+                關閉
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
