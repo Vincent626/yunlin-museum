@@ -357,7 +357,10 @@ export default function App() {
                     <Sparkles className="h-3.5 w-3.5" />
                     20 條文化徑 × 20 件雲林好禮
                   </span>
-                  <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">六境雲林，選一境走進去</h1>
+                  <h1 className="inline-flex items-center justify-center md:justify-start gap-2 text-2xl sm:text-3xl font-black text-white mb-2">
+                    <Compass className="h-6 w-6 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
+                    <span>六境雲林，選一境走進去</span>
+                  </h1>
                   <p className="text-sm text-[#D5E2DF] mb-5">
                     不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，把在地農產好禮與六星堅果證帶回家。
                   </p>
@@ -502,7 +505,10 @@ export default function App() {
             <main className="mx-auto max-w-6xl px-5 py-7">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="text-xl font-black text-[#16201F]">地景六境・20 條文化徑</h2>
+                  <h2 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
+                    <Compass className="h-5 w-5 text-[#085A53] shrink-0" />
+                    <span>地景六境・20 條文化徑</span>
+                  </h2>
                   <span className="text-xs font-semibold text-[#5A6B69]">
                     左右滑動選擇一境・任務是行動，不是消費
                   </span>

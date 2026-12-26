@@ -1,4 +1,4 @@
-import { ThumbsUp, Heart, MessageSquareHeart, Tag, MapPin } from 'lucide-react';
+import { ThumbsUp, Heart, MessageSquareHeart, Tag, MapPin, Lightbulb } from 'lucide-react';
 import { ISSUES } from '../data/yunlin';
 
 export default function IssuesView({ votes, onToggleVote }) {
@@ -34,7 +34,10 @@ export default function IssuesView({ votes, onToggleVote }) {
                     <MapPin className="h-3.5 w-3.5 text-[#E79A2E]" /> {item.town}
                   </span>
                 </div>
-                <h2 className="text-lg font-black text-[#16201F] mb-1.5">{item.title}</h2>
+                <h2 className="flex items-start gap-2 text-lg font-black text-[#16201F] mb-1.5">
+                  <Lightbulb className="h-5 w-5 text-[#E79A2E] shrink-0 mt-0.5" />
+                  <span>{item.title}</span>
+                </h2>
                 <p className="text-sm text-[#5A6B69]">{item.summary}</p>
               </div>
               <div>

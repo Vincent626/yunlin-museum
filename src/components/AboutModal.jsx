@@ -1,4 +1,4 @@
-import { X, Lightbulb, HeartHandshake, ShieldAlert, Lock, Copyright, MessageCircle, ExternalLink } from 'lucide-react';
+import { X, Info, Lightbulb, HeartHandshake, ShieldAlert, Lock, Copyright, MessageCircle, ExternalLink } from 'lucide-react';
 
 export default function AboutModal({ onClose }) {
   return (
@@ -18,7 +18,10 @@ export default function AboutModal({ onClose }) {
 
         <div>
           <span className="text-xs font-extrabold tracking-wider text-[#085A53]">ABOUT THIS PROJECT</span>
-          <h2 className="text-xl font-black text-[#16201F]">關於六境雲林・聲明與宣告</h2>
+          <h2 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
+            <Info className="h-5 w-5 text-[#085A53] shrink-0" />
+            <span>關於六境雲林・聲明與宣告</span>
+          </h2>
         </div>
 
         <section className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 space-y-1.5">

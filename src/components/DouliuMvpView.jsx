@@ -23,7 +23,10 @@ export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouli
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53] mb-2">
               <Compass className="h-3.5 w-3.5" /> 六境雲林・首發示範站
             </span>
-            <h1 className="text-2xl font-black text-[#16201F] mb-1.5">斗六市｜太平老街徑</h1>
+            <h1 className="inline-flex items-center gap-2 text-2xl font-black text-[#16201F] mb-1.5">
+              <Landmark className="h-6 w-6 text-[#085A53] shrink-0" />
+              <span>斗六市｜太平老街徑</span>
+            </h1>
             <p className="text-sm text-[#5A6B69] mb-4">
               太平老街 → 行啟記念館 → 雲中街生活聚落｜免下載免註冊，完成任務立即領斗六文旦體驗禮。
             </p>
@@ -59,7 +62,10 @@ export default function DouliuMvpView({ isDouliuDone, douliuVoucher, onOpenDouli
                 </span>
                 <Icon className="h-4 w-4 text-[#E79A2E]" />
               </div>
-              <h2 className="text-base font-black text-[#16201F] mb-1">{s.title}</h2>
+              <h2 className="inline-flex items-center gap-1.5 text-base font-black text-[#16201F] mb-1">
+                <Icon className="h-4 w-4 text-[#085A53] shrink-0" />
+                <span>{s.title}</span>
+              </h2>
               <p className="text-xs text-[#5A6B69] leading-relaxed">{s.desc}</p>
             </div>
           );

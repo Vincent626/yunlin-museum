@@ -993,7 +993,10 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           onClick={(e) => e.target === e.currentTarget && setSaveSheet(null)}
         >
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE5E3] text-center space-y-3">
-            <h2 className="text-lg font-black text-[#16201F]">儲存堅果證到手機相簿</h2>
+            <h2 className="inline-flex items-center justify-center gap-2 text-lg font-black text-[#16201F]">
+              <Download className="h-5 w-5 text-[#085A53] shrink-0" />
+              <span>儲存堅果證到手機相簿</span>
+            </h2>
             <p className="text-xs font-semibold text-[#5A6B69]">
               請 <strong>長按下方圖片</strong> 選擇「加入照片／儲存圖片」，或點「儲存影像／分享」即可存進相簿
             </p>

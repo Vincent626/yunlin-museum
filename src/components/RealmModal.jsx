@@ -121,7 +121,10 @@ export default function RealmModal({
           </div>
           <div>
             <span className="text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
-            <h2 className="text-xl font-black text-[#16201F]">{realm.name}</h2>
+            <h2 className="inline-flex items-center gap-1.5 text-xl font-black text-[#16201F]">
+              <RIcon className="h-5 w-5 shrink-0" style={{ color: realm.color }} />
+              <span>{realm.name}</span>
+            </h2>
             <p className="text-sm text-[#5A6B69]">涵蓋鄉鎮：{realm.subtitle}</p>
           </div>
         </div>
