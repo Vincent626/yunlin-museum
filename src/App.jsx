@@ -9,6 +9,7 @@ import {
   Star,
   Sparkles,
   ArrowRight,
+  ArrowUp,
   X
 } from 'lucide-react';
 import { REALMS, TOWNS_20, BLESSINGS } from './data/yunlin';
@@ -59,6 +60,17 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [tab]);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 240);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -492,7 +504,17 @@ export default function App() {
       </div>
 
       <footer className="border-t border-[#E0E8E6] bg-white py-5 px-4 text-center text-xs font-semibold text-[#5A6B69] space-y-2">
-        <div>六境雲林・雲林堅果證｜中央高度 × 國際視野 × 在地人才 × 新世代戰力</div>
+        <div>
+          六境雲林・雲林堅果證｜設計開發：
+          <a
+            href="https://www.threads.com/@momocai0626"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#085A53] font-extrabold hover:underline"
+          >
+            @momocai0626
+          </a>
+        </div>
         <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#085A53]">
           <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
             設計發想與開發致敬
@@ -509,6 +531,15 @@ export default function App() {
           <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
             隱私權宣告
           </button>
+          <span className="text-[#DCE5E3]">|</span>
+          <a
+            href="https://www.threads.com/@momocai0626/post/DhZsCKoEmcV?hl=zh-tw"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline text-[#C97D16]"
+          >
+            建議與回饋串文 (Threads)
+          </a>
         </div>
       </footer>
 
@@ -611,6 +642,18 @@ export default function App() {
 
       {/* About / Tribute / Disclaimer / Privacy Modal */}
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+
+      {/* Scroll to Top Button */}
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="回到頂部"
+          className="fixed bottom-20 md:bottom-6 right-5 z-40 grid h-11 w-11 place-items-center rounded-full bg-[#085A53] text-white shadow-lg border-2 border-[#E79A2E] hover:bg-[#053F3A] transition cursor-pointer"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      )}
 
       {/* Toast */}
       {toast && (

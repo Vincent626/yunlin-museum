@@ -1,4 +1,4 @@
-import { X, Lightbulb, HeartHandshake, ShieldAlert, Lock, Copyright } from 'lucide-react';
+import { X, Lightbulb, HeartHandshake, ShieldAlert, Lock, Copyright, MessageCircle, ExternalLink } from 'lucide-react';
 
 export default function AboutModal({ onClose }) {
   return (
@@ -60,7 +60,16 @@ export default function AboutModal({ onClose }) {
               <strong>視覺識別（Logo / CI）引用來源</strong>：本網站展示之「新雲林 NEW YUNLIN 拚拚拚」主視覺與盾牌徽章圖檔，係引用自專案提案方提供之識別素材，僅供本概念驗證與封閉測試展示使用，其商標、字體與圖案著作權均歸原權利人所有。
             </li>
             <li>
-              <strong>在地地標與程式碼</strong>：雲林六境 2.5D 等距地標插畫、堅果證產製引擎與互動邏輯為本專案開發實作；介面圖示採用 MIT 開源授權之 Lucide Icons。
+              <strong>在地地標與程式碼</strong>：雲林六境 2.5D 等距地標插畫、堅果證產製引擎與互動邏輯由{' '}
+              <a
+                href="https://www.threads.com/@momocai0626"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-extrabold text-[#085A53] underline"
+              >
+                @momocai0626
+              </a>{' '}
+              設計開發；介面圖示採用 MIT 開源授權之 Lucide Icons。
             </li>
           </ul>
         </section>
@@ -80,6 +89,25 @@ export default function AboutModal({ onClose }) {
               本系統不蒐集您的電子郵件、手機號碼或精確 GPS 定位，亦絕不將資料用於第三方商業用途；您隨時可於堅果證頁面登出。
             </li>
           </ul>
+        </section>
+
+        <section className="rounded-2xl bg-[#E9F3F1] border border-[#085A53]/25 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="inline-flex items-center gap-1.5 text-sm font-black text-[#085A53]">
+              <MessageCircle className="h-4 w-4 text-[#E79A2E]" /> 封測建議與回饋串文
+            </h3>
+            <p className="text-xs text-[#5A6B69] mt-0.5">
+              歡迎前往 Threads 回饋串文留下你的使用心得、BUG 回報或地方建議！
+            </p>
+          </div>
+          <a
+            href="https://www.threads.com/@momocai0626/post/DhZsCKoEmcV?hl=zh-tw"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#085A53] px-4 py-2 text-xs font-black text-white hover:bg-[#053F3A] transition"
+          >
+            前往 Threads 回饋串文 <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </section>
       </div>
     </div>
