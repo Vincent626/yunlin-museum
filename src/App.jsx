@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Map,
   Compass,
@@ -10,6 +10,8 @@ import {
   Sparkles,
   ArrowRight,
   ArrowUp,
+  ChevronLeft,
+  ChevronRight,
   X
 } from 'lucide-react';
 import { REALMS, TOWNS_20, BLESSINGS } from './data/yunlin';
@@ -61,6 +63,27 @@ export default function App() {
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const sliderRef = useRef(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  function scrollSlider(dir) {
+    const el = sliderRef.current;
+    if (!el) return;
+    const step = Math.max(260, el.clientWidth * 0.78);
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  }
+
+  function handleSliderScroll() {
+    const el = sliderRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      setActiveSlide(0);
+      return;
+    }
+    const idx = Math.round((el.scrollLeft / maxScroll) * (REALMS.length - 1));
+    setActiveSlide(Math.max(0, Math.min(REALMS.length - 1, idx)));
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -395,14 +418,40 @@ export default function App() {
               </div>
             </section>
 
-            {/* 6 Realm Cards */}
+            {/* 6 Realm Cards Slider (Mobile Portrait Swipe + Desktop Arrows) */}
             <main className="mx-auto max-w-6xl px-5 py-7">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                <h2 className="text-xl font-black text-[#16201F]">地景六境・20 條文化徑</h2>
-                <span className="text-xs font-semibold text-[#5A6B69]">任務是行動，不是消費；消費在兌換時自然發生</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="text-xl font-black text-[#16201F]">地景六境・20 條文化徑</h2>
+                  <span className="text-xs font-semibold text-[#5A6B69]">
+                    左右滑動選擇一境・任務是行動，不是消費
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => scrollSlider(-1)}
+                    aria-label="上一張"
+                    className="grid h-9 w-9 place-items-center rounded-full border border-[#DCE5E3] bg-white text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollSlider(1)}
+                    aria-label="下一張"
+                    className="grid h-9 w-9 place-items-center rounded-full border border-[#DCE5E3] bg-white text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div
+                ref={sliderRef}
+                onScroll={handleSliderScroll}
+                className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-5 px-5"
+              >
                 {REALMS.map((r) => {
                   const realmTowns = TOWNS_20.filter((t) => t.realm === r.id);
                   const doneInRealm = realmTowns.filter((t) => Boolean((state.townsDone || {})[t.id])).length;
@@ -417,11 +466,11 @@ export default function App() {
                         setInitialTownId(null);
                         setActiveRealmId(r.id);
                       }}
-                      className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${
+                      className={`shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-start group relative overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md cursor-pointer flex flex-col justify-between min-h-[168px] ${
                         allDone ? 'bg-[#FFFDF8] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
                       }`}
                     >
-                      <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: r.color }} />
+                      <div className="absolute top-0 left-0 right-0 h-1.5" style={{ backgroundColor: r.color }} />
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute -bottom-3 right-2 text-7xl font-black opacity-[0.06] select-none"
@@ -452,11 +501,33 @@ export default function App() {
                           {doneInRealm} / {realmTowns.length} 鄉鎮
                         </span>
                       </div>
-                      <h3 className="text-base font-black text-[#16201F] mb-1">{r.name}</h3>
-                      <p className="text-xs font-semibold text-[#5A6B69]">{r.subtitle}</p>
+                      <div>
+                        <h3 className="text-base font-black text-[#16201F] mb-1">{r.name}</h3>
+                        <p className="text-xs font-semibold text-[#5A6B69] line-clamp-2">{r.subtitle}</p>
+                      </div>
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Slider Dots */}
+              <div className="mt-2 flex items-center justify-center gap-1.5">
+                {REALMS.map((r, idx) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    aria-label={`跳至 ${r.name}`}
+                    onClick={() => {
+                      const el = sliderRef.current;
+                      if (!el) return;
+                      const maxScroll = el.scrollWidth - el.clientWidth;
+                      el.scrollTo({ left: (maxScroll * idx) / (REALMS.length - 1), behavior: 'smooth' });
+                    }}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      activeSlide === idx ? 'w-6 bg-[#085A53]' : 'w-2 bg-[#C8D5D2]'
+                    }`}
+                  />
+                ))}
               </div>
             </main>
           </>

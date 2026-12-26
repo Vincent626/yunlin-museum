@@ -9,8 +9,17 @@
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font);
   background-color: #F5F7F6;
   color: #16201F;
   -webkit-font-smoothing: antialiased;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
