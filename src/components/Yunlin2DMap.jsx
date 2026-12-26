@@ -1,6 +1,132 @@
-import { REALMS } from '../data/yunlin';
+import { REALMS, TOWNS_20 } from '../data/yunlin';
 
-export default function Yunlin2DMap({ realmsDone, onSelectRealm }) {
+const LANDMARK_NAMES = {
+  yun: '華山咖啡山莊',
+  lin: '太平老街巴洛克',
+  xi: '西螺紅色鋼拱橋',
+  hai: '成龍濕地水上屋',
+  tian: '虎尾素還真',
+  miao: '北港朝天宮'
+};
+
+function LandmarkArt({ id, done }) {
+  const gold = '#E79A2E';
+  const green = '#085A53';
+  const dark = '#074B45';
+  const cream = '#FFFDF8';
+
+  if (id === 'yun') {
+    // 華山咖啡山莊＋雙峰雲霧 (2.5D)
+    return (
+      <g>
+        <ellipse cx="0" cy="14" rx="34" ry="12" fill="rgba(8,90,83,0.16)" />
+        {/* Back & front peaks */}
+        <polygon points="-28,10 -6,-28 16,10" fill="#2E7D5B" stroke={dark} strokeWidth="1.8" strokeLinejoin="round" />
+        <polygon points="0,12 18,-18 34,12" fill="#469672" stroke={dark} strokeWidth="1.8" strokeLinejoin="round" />
+        {/* 2.5D Coffee cabin */}
+        <polygon points="-14,12 -14,-2 0,5 0,19" fill={cream} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="0,5 14,-2 14,12 0,19" fill="#DCE5E3" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="-17,-1 0,-11 17,-1 0,7" fill={done ? gold : '#B33A2B'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Floating cloud */}
+        <path d="M-24,-14 Q-18,-22 -10,-16 Q-2,-22 4,-14 Z" fill="#FFFFFF" opacity="0.92" />
+      </g>
+    );
+  }
+
+  if (id === 'lin') {
+    // 斗六太平老街巴洛克山牆樓 (2.5D)
+    return (
+      <g>
+        <ellipse cx="0" cy="16" rx="34" ry="12" fill="rgba(8,90,83,0.16)" />
+        {/* Left & Right isometric building walls */}
+        <polygon points="-20,10 -20,-14 0,-4 0,20" fill="#C85A3B" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="0,-4 20,-14 20,10 0,20" fill="#A64227" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Roof */}
+        <polygon points="-22,-14 0,-25 22,-14 0,-4" fill={done ? gold : '#E79A2E'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Baroque gable arch */}
+        <path d="M-14,-11 Q-10,-22 -4,-7" fill="#FFFDF8" stroke={dark} strokeWidth="1.4" />
+        {/* Arch windows */}
+        <rect x="-14" y="-2" width="5" height="9" rx="2.5" fill={cream} />
+        <rect x="6" y="-2" width="5" height="9" rx="2.5" fill={cream} />
+        {/* Street tree */}
+        <circle cx="24" cy="4" r="7" fill={green} stroke={dark} strokeWidth="1.4" />
+      </g>
+    );
+  }
+
+  if (id === 'xi') {
+    // 西螺紅色鋼拱大橋 (2.5D)
+    return (
+      <g>
+        <ellipse cx="0" cy="15" rx="38" ry="11" fill="rgba(46,125,138,0.22)" />
+        {/* Bridge deck */}
+        <polygon points="-34,6 28,-8 34,-2 -28,12" fill="#DCE5E3" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Three iconic red steel arches */}
+        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke="#C83E2B" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M-28,6 Q-18,-18 -8,2 M-8,2 Q2,-22 12,-3 M12,-3 Q22,-25 30,-7" fill="none" stroke={done ? gold : '#E75A47'} strokeWidth="1.5" strokeLinecap="round" />
+        {/* Truss verticals */}
+        <path d="M-18,-6 V4 M2,-10 V0 M22,-13 V-4" stroke="#C83E2B" strokeWidth="1.4" />
+      </g>
+    );
+  }
+
+  if (id === 'hai') {
+    // 口湖成龍濕地水上高腳屋 (2.5D)
+    return (
+      <g>
+        <ellipse cx="0" cy="15" rx="34" ry="12" fill="#5FA7B3" opacity="0.45" />
+        <path d="M-22,14 Q0,10 22,14" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.7" />
+        {/* Stilts */}
+        <path d="M-12,6 V15 M0,10 V19 M12,6 V15" stroke={dark} strokeWidth="2" />
+        {/* Stilt house */}
+        <polygon points="-16,4 -16,-10 0,-3 0,11" fill={cream} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="0,-3 16,-10 16,4 0,11" fill="#D5E2DF" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <polygon points="-19,-9 0,-21 19,-9 0,-2" fill={done ? gold : '#1B4F6E'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        {/* Sunset orb */}
+        <circle cx="-22" cy="-18" r="6" fill={gold} />
+      </g>
+    );
+  }
+
+  if (id === 'tian') {
+    // 虎尾圓環素還真鋼雕地標 (2.5D)
+    return (
+      <g>
+        <ellipse cx="0" cy="16" rx="34" ry="12" fill="rgba(231,154,46,0.28)" />
+        {/* Roundabout circular plaza */}
+        <ellipse cx="0" cy="12" rx="28" ry="10" fill="#FFFDF8" stroke={dark} strokeWidth="1.6" />
+        <ellipse cx="0" cy="10" rx="18" ry="6.5" fill={done ? gold : '#085A53'} stroke={dark} strokeWidth="1.4" />
+        {/* Pedestal */}
+        <path d="M-8,10 L-6,-2 L6,-2 L8,10 Z" fill="#DCE5E3" stroke={dark} strokeWidth="1.5" />
+        {/* Stylized Su Huan-Jen steel sculpture (flowing robe + lotus crown) */}
+        <path d="M-12,-2 Q-6,-18 0,-22 Q8,-18 14,-2 Q4,2 -12,-2 Z" fill="#FFFFFF" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M-5,-21 L0,-34 L5,-21 Z" fill={gold} stroke={dark} strokeWidth="1.4" strokeLinejoin="round" />
+        <circle cx="0" cy="-24" r="4.5" fill={cream} stroke={dark} strokeWidth="1.4" />
+        {/* Steel halo ring */}
+        <ellipse cx="0" cy="-22" rx="15" ry="15" fill="none" stroke={gold} strokeWidth="1.8" strokeDasharray="4 3" />
+      </g>
+    );
+  }
+
+  // miao: 北港朝天宮重簷大殿 (2.5D)
+  return (
+    <g>
+      <ellipse cx="0" cy="16" rx="34" ry="12" fill="rgba(179,58,43,0.22)" />
+      {/* Temple base */}
+      <polygon points="-20,10 -20,-4 0,4 0,18" fill="#B33A2B" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+      <polygon points="0,4 20,-4 20,10 0,18" fill="#8E2B1E" stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Lower eaves */}
+      <path d="M-26,-4 Q0,-16 26,-4 L18,2 Q0,-6 -18,2 Z" fill={gold} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Upper eaves */}
+      <path d="M-18,-15 Q0,-28 18,-15 L12,-9 Q0,-17 -12,-9 Z" fill={done ? '#FFD23F' : '#E79A2E'} stroke={dark} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Red lanterns */}
+      <circle cx="-10" cy="5" r="2.5" fill="#FFD23F" />
+      <circle cx="10" cy="5" r="2.5" fill="#FFD23F" />
+    </g>
+  );
+}
+
+export default function Yunlin2DMap({ realmsDone, townsDone = {}, onSelectRealm }) {
   const routes = [
     ['hai', 'miao'],
     ['hai', 'tian'],
@@ -13,30 +139,60 @@ export default function Yunlin2DMap({ realmsDone, onSelectRealm }) {
 
   return (
     <svg
-      className="w-full h-full block"
+      className="w-full h-full block select-none"
       viewBox="0 0 900 460"
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="六境雲林互動地圖"
+      aria-label="六境雲林探索地圖"
     >
       <defs>
         <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#E7F1EF" />
-          <stop offset="100%" stopColor="#D7E8E4" />
+          <stop offset="100%" stopColor="#D3E6E1" />
         </linearGradient>
         <linearGradient id="seaGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#D6EAEF" />
-          <stop offset="100%" stopColor="#E8F3F5" />
+          <stop offset="0%" stopColor="#CBE4EC" />
+          <stop offset="100%" stopColor="#E6F2F5" />
         </linearGradient>
+        <style>{`
+          @keyframes dashFlow {
+            to { stroke-dashoffset: -28; }
+          }
+          .route-flow {
+            animation: dashFlow 2.4s linear infinite;
+          }
+          .landmark-pin {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .landmark-pin:hover {
+            transform: translateY(-5px);
+          }
+        `}</style>
       </defs>
 
-      <path d="M0 0 L220 0 Q188 150 212 260 Q228 360 165 460 L0 460 Z" fill="url(#seaGrad)" />
-      <path d="M215 44 L695 62 L855 182 L832 412 L182 432 Q222 308 196 190 Z" fill="url(#landGrad)" stroke="#C2D7D2" strokeWidth="2" />
-      <path d="M675 162 L770 104 L848 186 L828 408 L662 398 Z" fill="#CEE2DC" opacity="0.75" />
-      <path d="M188 94 Q360 56 520 82 T818 94" fill="none" stroke="#5FA7B3" strokeWidth="12" strokeLinecap="round" opacity="0.55" />
-      <text x="355" y="64" fontSize="12" fontWeight="800" fill="#2E7D8A">濁水溪</text>
-      <text x="86" y="230" fontSize="12" fontWeight="800" fill="#1B4F6E" opacity="0.75">台灣海峽</text>
+      {/* Ocean & Tidal Ripples */}
+      <path d="M0 0 L225 0 Q190 150 214 260 Q230 360 165 460 L0 460 Z" fill="url(#seaGrad)" />
+      <path d="M40 90 Q90 80 140 92 M25 200 Q80 188 135 202 M50 340 Q100 328 150 340" fill="none" stroke="#FFFFFF" strokeWidth="2" opacity="0.45" strokeLinecap="round" />
 
+      {/* Yunlin Landmass with subtle 3D slab depth */}
+      <path d="M215 52 L695 70 L855 190 L832 420 L182 440 Q222 316 196 198 Z" fill="#B5CEC8" />
+      <path d="M215 42 L695 60 L855 180 L832 410 L182 430 Q222 306 196 188 Z" fill="url(#landGrad)" stroke="#A7C4BD" strokeWidth="2" />
+
+      {/* Topographic Foothill Contours */}
+      <path d="M675 162 L770 104 L848 186 L828 408 L662 398 Z" fill="#C7DFD8" opacity="0.7" />
+      <path d="M705 185 L772 130 L832 195 L816 375 L692 368 Z" fill="#B9D6CE" opacity="0.55" />
+
+      {/* Rice field grid accents */}
+      <polygon points="335,205 395,185 420,212 360,232" fill="#DCECE7" stroke="#C0D8D1" strokeWidth="1.2" />
+      <polygon points="510,295 575,275 600,305 535,325" fill="#DCECE7" stroke="#C0D8D1" strokeWidth="1.2" />
+
+      {/* Zhuoshui River */}
+      <path d="M188 94 Q360 56 520 82 T818 94" fill="none" stroke="#5FA7B3" strokeWidth="14" strokeLinecap="round" opacity="0.65" />
+      <path d="M188 94 Q360 56 520 82 T818 94" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="12 10" opacity="0.55" strokeLinecap="round" />
+      <text x="345" y="64" fontSize="12" fontWeight="800" fill="#2E7D8A">濁水溪</text>
+      <text x="78" y="238" fontSize="12" fontWeight="800" fill="#1B4F6E" opacity="0.7">台灣海峽</text>
+
+      {/* Animated Connecting Routes */}
       {routes.map(([a, b]) => {
         const p1 = byId[a].iso;
         const p2 = byId[b].iso;
@@ -48,22 +204,29 @@ export default function Yunlin2DMap({ realmsDone, onSelectRealm }) {
             x2={p2.x}
             y2={p2.y}
             stroke="#085A53"
-            strokeWidth="2.5"
-            strokeDasharray="6 6"
-            opacity="0.35"
+            strokeWidth="2.4"
+            strokeDasharray="7 7"
+            opacity="0.45"
+            className="route-flow"
           />
         );
       })}
 
+      {/* 6 Iconic 2.5D Landmarks + Route-style Editorial Stamp Badges */}
       {REALMS.map((r) => {
-        const done = Boolean(realmsDone[r.id]);
+        const realmTowns = TOWNS_20.filter((t) => t.realm === r.id);
+        const doneCount = realmTowns.filter((t) => Boolean(townsDone[t.id])).length;
+        const allDone = doneCount === realmTowns.length;
+        const anyDone = doneCount > 0;
         const { x, y } = r.iso;
+        const landmarkLabel = LANDMARK_NAMES[r.id] || r.name;
+
         return (
           <g
             key={r.id}
+            transform={`translate(${x}, ${y})`}
             onClick={() => onSelectRealm(r.id)}
-            className="cursor-pointer transition-transform hover:scale-105"
-            style={{ transformOrigin: `${x}px ${y}px` }}
+            className="cursor-pointer"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -73,22 +236,39 @@ export default function Yunlin2DMap({ realmsDone, onSelectRealm }) {
               }
             }}
           >
-            {!done && (
-              <circle cx={x} cy={y} r="28" fill="none" stroke={r.color} strokeWidth="2" opacity="0.4">
-                <animate attributeName="r" values="22;38" dur="2.2s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.7;0" dur="2.2s" repeatCount="indefinite" />
-              </circle>
-            )}
-            <circle cx={x} cy={y + 4} r="24" fill="rgba(8, 90, 83, 0.14)" />
-            <circle cx={x} cy={y} r="24" fill={done ? '#E79A2E' : '#FFFFFF'} stroke={r.color} strokeWidth="3.5" />
-            <text x={x} y={y + 7} textAnchor="middle" fontSize="20" fontWeight="900" fill={done ? '#FFFFFF' : r.color}>
-              {r.char}
-            </text>
-            <g transform={`translate(${x}, ${y + 38})`}>
-              <rect x="-46" y="-12" width="92" height="24" rx="12" fill={done ? '#085A53' : '#FFFFFF'} stroke="#DCE5E3" strokeWidth="1.5" />
-              <text x="0" y="4" textAnchor="middle" fontSize="12" fontWeight="800" fill={done ? '#FFFFFF' : '#16201F'}>
-                {r.char}境{done ? ' ★' : ''}
-              </text>
+            <g className="landmark-pin">
+              {!anyDone && (
+                <circle cx="0" cy="4" r="28" fill="none" stroke={r.color} strokeWidth="2" opacity="0.35">
+                  <animate attributeName="r" values="26;46" dur="2.5s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.6;0" dur="2.5s" repeatCount="indefinite" />
+                </circle>
+              )}
+
+              <LandmarkArt id={r.id} done={anyDone} />
+
+              {/* Editorial Stamp Label (inspired by current.puma.taipei/route/) */}
+              <g transform="translate(0, 36)">
+                <rect
+                  x="-58"
+                  y="-12"
+                  width="116"
+                  height="26"
+                  rx="4"
+                  fill={allDone ? '#E79A2E' : '#074B45'}
+                  stroke={anyDone ? '#FFD23F' : '#E79A2E'}
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="0"
+                  y="5"
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="800"
+                  fill="#FFFFFF"
+                >
+                  {r.char}境・{landmarkLabel.slice(0, 4)} {doneCount}/{realmTowns.length}
+                </text>
+              </g>
             </g>
           </g>
         );

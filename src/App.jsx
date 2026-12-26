@@ -353,7 +353,11 @@ export default function App() {
                 </div>
 
                 <div className="w-full aspect-16/9 min-h-[280px] max-h-[460px] bg-[#EDF4F3]">
-                  <Yunlin2DMap realmsDone={state.realmsDone} onSelectRealm={setActiveRealmId} />
+                  <Yunlin2DMap
+                    realmsDone={state.realmsDone}
+                    townsDone={state.townsDone || {}}
+                    onSelectRealm={setActiveRealmId}
+                  />
                 </div>
               </div>
             </section>
