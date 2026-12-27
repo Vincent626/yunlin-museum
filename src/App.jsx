@@ -35,6 +35,7 @@ import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
 import AboutModal from './components/AboutModal';
 import BlessingEmaModal from './components/BlessingEmaModal';
+import BetaNoticeModal from './components/BetaNoticeModal';
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -68,6 +69,13 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [betaNoticeOpen, setBetaNoticeOpen] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('yunlin_beta_notice_ack') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showTransitLayer, setShowTransitLayer] = useState(false);
   const [selectedStation, setSelectedStation] = useState(null);
@@ -856,6 +864,29 @@ export default function App() {
 
       {/* About / Tribute / Disclaimer / Privacy Modal */}
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+
+      {/* Entry Beta Notice Modal */}
+      {betaNoticeOpen && (
+        <BetaNoticeModal
+          onConfirm={() => {
+            try {
+              window.sessionStorage.setItem('yunlin_beta_notice_ack', '1');
+            } catch {
+              // ignore storage restriction
+            }
+            setBetaNoticeOpen(false);
+          }}
+          onOpenAbout={() => {
+            try {
+              window.sessionStorage.setItem('yunlin_beta_notice_ack', '1');
+            } catch {
+              // ignore storage restriction
+            }
+            setBetaNoticeOpen(false);
+            setAboutOpen(true);
+          }}
+        />
+      )}
 
       {/* Scroll to Top Button */}
       {showScrollTop && (
