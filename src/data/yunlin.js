@@ -461,9 +461,9 @@ export const TRANSIT_BY_TOWN = {
 
 export const TRAIL_STOPS_BY_TOWN = {
   douliu: [
-    { no: '1', icon: 'landmark', title: '太平老街', desc: '百年巴洛克山牆街屋，感受斗六最熱鬧的步行記憶。' },
-    { no: '2', icon: 'trees', title: '行啟記念館', desc: '老樹蔭下的文化客廳，假日不定期有在地市集與展覽。' },
-    { no: '3', icon: 'coffee', title: '雲中街生活聚落', desc: '日式木造宿舍群與青年咖啡香，在地人才慢活基地。' }
+    { no: '1', icon: 'landmark', title: '太平老街與行啟紀念館', desc: '百年巴洛克山牆街屋與紅磚洋樓，感受斗六最經典的步行記憶。' },
+    { no: '2', icon: 'coffee', title: '雲中街生活聚落', desc: '80 年日式木造警察宿舍群與青年咖啡香，慢活文創基地。' },
+    { no: '3', icon: 'trees', title: '斗六糖廠竹創基地', desc: '百年糖廠轉型竹構築藝術園區與大片綠地，免門票親子散步新亮點。' }
   ],
   dounan: [
     { no: '1', icon: 'train', title: '他里霧文化園區', desc: '斗南火車站旁舊鐵道倉庫改建，繪本館與微電影空間超好拍。' },
@@ -471,9 +471,9 @@ export const TRAIL_STOPS_BY_TOWN = {
     { no: '3', icon: 'trees', title: '石龜溪聚落', desc: '沿鐵道南下欣賞田園風光，感受慢步調的農村日常。' }
   ],
   huwei: [
-    { no: '1', icon: 'landmark', title: '虎尾糖廠與鐵橋', desc: '冬季限定製糖甜香與五分車鐵道，見證百年糖都風華。' },
-    { no: '2', icon: 'sparkles', title: '雲林布袋戲館', desc: '日治虎尾郡役所變身掌中戲殿堂，認識素還真的故鄉。' },
-    { no: '3', icon: 'coffee', title: '合同廳舍與故事館', desc: '歷史建築裡的書店與咖啡香，最適合午後歇腳散步。' }
+    { no: '1', icon: 'landmark', title: '虎尾糖廠鐵橋與故事館', desc: '五分車鐵道甜香與虎尾郡守官邸木造故事館，見證百年糖都風華。' },
+    { no: '2', icon: 'sparkles', title: '雲林布袋戲館與合同廳舍', desc: '日治郡役所變身掌中戲殿堂，串聯百年建築裡的書店與咖啡香。' },
+    { no: '3', icon: 'trees', title: '虎尾建國眷村', desc: '入選全國觀光亮點！全台唯一農村型眷村，結合防空洞遺址與青創市集。' }
   ],
   xiluo: [
     { no: '1', icon: 'landmark', title: '西螺大橋', desc: '橫跨濁水溪的紅色鋼桁架經典地標，夕陽時分最壯麗。' },
@@ -486,14 +486,14 @@ export const TRAIL_STOPS_BY_TOWN = {
     { no: '3', icon: 'trees', title: '馬光厝羊蹄甲大道', desc: '春季粉紅花海綿延數公里，適合騎車慢遊拍照。' }
   ],
   beigang: [
-    { no: '1', icon: 'sparkles', title: '北港朝天宮', desc: '全台媽祖信仰重鎮，台灣好行 Y02 直達，細賞國定古蹟剪黏工藝與老街美食。' },
-    { no: '2', icon: 'landmark', title: '北港武德宮（Y02 延伸點）', desc: '全台最大五路財神廟，結合文創咖啡與黑虎將軍信仰，好行公車直達超人氣站點。' },
-    { no: '3', icon: 'utensils', title: '中山路老街與女兒橋', desc: '冷壓麻油香、傳統大餅一次逛足，黃昏散步北港溪女兒橋看糖鐵舊橋墩。' }
+    { no: '1', icon: 'sparkles', title: '北港朝天宮與武德宮', desc: '台灣好行 Y02 直達！一次走訪國定古蹟媽祖廟與五路財神文創美學。' },
+    { no: '2', icon: 'utensils', title: '中山路百年老街', desc: '冷壓麻油香、傳統大餅、鴨肉飯與圓仔湯，感受百年藝閣小鎮滋味。' },
+    { no: '3', icon: 'landmark', title: '水道頭文化園區與女兒橋', desc: '日治十角水塔、紅磚唧筒室古蹟群，串聯北港溪夕陽漫步。' }
   ],
   gukeng: [
-    { no: '1', icon: 'trees', title: '古坑綠色隧道（Y01 延伸點）', desc: '台灣好行 Y01 斗六古坑線直達，兩排老芒果樹蔭與假日農夫市集最適合散步。' },
-    { no: '2', icon: 'landmark', title: '永光故事屋與福祿壽酒廠', desc: '日式歷史建築與酒香文化館，皆有好行公車停靠，輕鬆串聯山腳小旅行。' },
-    { no: '3', icon: 'coffee', title: '華山咖啡大街', desc: '台灣咖啡原鄉，在山景咖啡館手沖一杯古坑豆（無車族搭 Y01 即可上山）。' }
+    { no: '1', icon: 'trees', title: '古坑綠色隧道與永光故事屋', desc: '台灣好行 Y01 直達，50 年芒果樹蔭與假日市集最適合無車族散步。' },
+    { no: '2', icon: 'coffee', title: '華山咖啡大街', desc: '台灣咖啡原鄉，在山景咖啡館手沖一杯古坑豆（Y01 即可上山）。' },
+    { no: '3', icon: 'trees', title: '石壁竹創森園區・雲嶺之丘', desc: '全台首座竹構築森林療癒基地（五元兩角）與 360° 雲海觀景台秘境。' }
   ],
   dapi: [
     { no: '1', icon: 'utensils', title: '大埤酸菜文化館', desc: '認識大芥菜醃漬智慧，冬季可見壯觀的黃金酸菜桶。' },
@@ -552,8 +552,8 @@ export const TRAIL_STOPS_BY_TOWN = {
   ],
   kouhu: [
     { no: '1', icon: 'waves', title: '成龍濕地', desc: '地層下陷農田轉化為國際級環境藝術濕地，夕陽與水鳥絕美。' },
-    { no: '2', icon: 'coffee', title: '口湖遊客中心', desc: '海線旅遊最佳補給站，認識濕地生態與在地烏魚子文化。' },
-    { no: '3', icon: 'utensils', title: '萡子寮漁港', desc: '看漁船進港與曬烏魚子風景，品嚐最新鮮的海口海味。' }
+    { no: '2', icon: 'trees', title: '宜梧滯洪池（雲林小日月潭）', desc: '湖光水色與環湖單車步道，候鳥季與黃昏倒影最療癒。' },
+    { no: '3', icon: 'utensils', title: '口湖遊客中心與萡子寮漁港', desc: '好行 Y02 直達補給站，看漁船進港與曬烏魚子風景、品嚐海口海味。' }
   ],
   shuilin: [
     { no: '1', icon: 'landmark', title: '顏思齊故事館', desc: '探索 17 世紀大航海時代開台文化與水林聚落起源。' },

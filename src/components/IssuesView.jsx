@@ -17,6 +17,14 @@ import {
 } from 'lucide-react';
 import { ISSUES } from '../data/yunlin';
 
+const HEART_ICONS = {
+  H: Home,
+  E: Zap,
+  A: HeartHandshake,
+  R: ShieldCheck,
+  T: Clock
+};
+
 const HEART_FILTERS = [
   { key: 'all', label: '全部 HEART', icon: Compass },
   { key: 'H', label: 'H 居住空間', icon: Home },
@@ -96,14 +104,19 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {list.map((item) => {
           const voted = Boolean(votes[item.id]);
+          const HeartIcon = HEART_ICONS[item.heart] || Lightbulb;
           return (
             <article
               key={item.id}
-              className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${
+              className={`relative overflow-hidden rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${
                 voted ? 'bg-[#FEF5E6] border-[#F2D29B]' : 'bg-white border-[#E0E8E6] shadow-xs'
               }`}
             >
-              <div>
+              <HeartIcon
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-4 -right-4 h-28 w-28 text-[#085A53] opacity-[0.06]"
+              />
+              <div className="relative z-10">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#E9F3F1] px-3 py-1 text-xs font-extrabold text-[#085A53]">
                     <Tag className="h-3 w-3" /> {item.tag}

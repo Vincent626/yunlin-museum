@@ -1,7 +1,50 @@
 import { useState } from 'react';
-import { Gift, RotateCcw, CheckCircle2, MapPin, PackageCheck, ArrowRight, Compass } from 'lucide-react';
+import {
+  Gift,
+  RotateCcw,
+  CheckCircle2,
+  MapPin,
+  PackageCheck,
+  ArrowRight,
+  Compass,
+  Citrus,
+  Sprout,
+  Droplets,
+  Cookie,
+  Coffee,
+  Utensils,
+  Milk,
+  Fish,
+  Carrot,
+  Drum,
+  Shell,
+  Sparkles
+} from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
+
+const GIFT_ICONS = {
+  douliu: Citrus,
+  dounan: Sprout,
+  huwei: Cookie,
+  xiluo: Droplets,
+  tuku: Cookie,
+  beigang: Droplets,
+  gukeng: Coffee,
+  dapi: Utensils,
+  citong: Sprout,
+  linnei: Coffee,
+  erlun: Citrus,
+  lunbei: Milk,
+  mailiao: Sprout,
+  dongshi: Carrot,
+  baozhong: Drum,
+  taixi: Shell,
+  yuanchang: Cookie,
+  sihu: Sprout,
+  kouhu: Fish,
+  shuilin: Sparkles
+};
 
 export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTown, onGoHome, onReset }) {
   const [filter, setFilter] = useState('all');
@@ -58,29 +101,41 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {list.map((t) => {
+        {list.map((t, idx) => {
           const realm = REALMS.find((r) => r.id === t.realm);
           const RIcon = REALM_ICONS[realm.id] || Compass;
+          const GiftIcon = GIFT_ICONS[t.id] || Gift;
+          const catalogNo = String(TOWNS_20.findIndex((x) => x.id === t.id) + 1 || idx + 1).padStart(2, '0');
           const unlocked = Boolean(townsDone[t.id]);
           const redeemed = vouchers[t.id]?.status === 'redeemed';
           return (
             <div
               key={t.id}
-              className={`min-w-0 relative rounded-2xl border p-5 bg-white shadow-xs flex flex-col justify-between overflow-hidden ${
+              className={`min-w-0 group relative rounded-2xl border p-5 bg-white shadow-xs flex flex-col justify-between overflow-hidden ${
                 redeemed ? 'border-[#F2D29B] bg-[#FFFDF8]' : 'border-[#E0E8E6]'
               }`}
             >
-              <div className="absolute top-0 left-0 right-0 h-1" style={{ backgroundColor: realm.color }} />
-              <div>
+              <div className="absolute top-0 left-0 right-0 h-1.5" style={{ backgroundColor: realm.color }} />
+              <GiftIcon
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-3 -right-3 h-24 w-24 opacity-[0.07] transition-transform group-hover:scale-105"
+                style={{ color: realm.color }}
+              />
+              <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
                     <span
-                      className="grid h-9 w-9 place-items-center rounded-xl text-white"
+                      className="grid h-10 w-10 place-items-center rounded-xl text-white shadow-xs"
                       style={{ backgroundColor: realm.color }}
                     >
-                      <RIcon className="h-4 w-4" />
+                      <GiftIcon className="h-5 w-5" />
                     </span>
-                    <span className="text-xs font-extrabold text-[#5A6B69]">{realm.char}境</span>
+                    <div>
+                      <div className="text-[10px] font-black tracking-wider text-[#E79A2E]">NO.{catalogNo}</div>
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#5A6B69]">
+                        <RIcon className="h-3 w-3" /> {realm.char}境・{t.name}
+                      </span>
+                    </div>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
@@ -94,9 +149,10 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
                     {redeemed ? '已兌換' : unlocked ? '可核銷' : '未解鎖'}
                   </span>
                 </div>
-                <h3 className="text-base font-black text-[#16201F] mb-1.5">
-                  {t.name}｜{t.gift}
+                <h3 className="text-base font-black text-[#16201F] mb-1">
+                  {t.gift}
                 </h3>
+                <p className="text-xs text-[#5A6B69] italic mb-2">{t.guide}</p>
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#5A6B69]">
                   <PackageCheck className="h-3.5 w-3.5 text-[#085A53] shrink-0" />
                   文化徑：{t.trail}（庫存：{t.stock}）
