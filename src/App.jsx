@@ -520,7 +520,7 @@ export default function App() {
                       }`}
                     >
                       <TrainFront className="h-3.5 w-3.5" />
-                      {showTransitLayer ? '隱藏高鐵 / 台鐵站點' : '高鐵 / 台鐵站點'}
+                      {showTransitLayer ? '隱藏交通圖層' : '鐵道・好行圖層'}
                     </button>
                     <button
                       type="button"
@@ -585,12 +585,18 @@ export default function App() {
                     ) : (
                       <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#5A6B69]">
                         <span className="inline-flex items-center gap-1.5 font-extrabold text-[#D97706]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> 高鐵雲林站（虎尾）
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> 高鐵雲林站
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" /> 台鐵縱貫線（林內・石榴・斗六・斗南・石龜）
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" /> 台鐵縱貫線（5 站）
                         </span>
-                        <span>點選地圖任一車站，可查看轉乘建議與鄰近境任務</span>
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0D9488]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" /> 好行 Y01 斗六古坑
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DB2777]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#DB2777]" /> 好行 Y02 北港虎尾
+                        </span>
+                        <span>點選車站可查看轉乘建議</span>
                       </div>
                     )}
                   </div>
