@@ -2,71 +2,91 @@ import { X, Heart, MapPin, Sparkles, Stamp } from 'lucide-react';
 import { BLESSINGS, TOWNS_20 } from '../data/yunlin';
 
 function EmaPlaque({ text, author, town, likes, liked, isPreset, onClick }) {
+  const fillColor = liked ? '#FFF2D0' : isPreset ? '#FCF7EB' : '#FFF9EC';
+  const strokeColor = liked ? '#B33A2B' : '#C9974F';
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group relative pt-4 text-left transition-transform duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none"
+      className="group relative pt-5 text-left transition-transform duration-200 hover:-translate-y-1 cursor-pointer focus:outline-none w-full"
     >
       {/* Hanging Red Cord */}
-      <div
+      <svg
         aria-hidden="true"
-        className="mx-auto h-4 w-0.5 bg-[#B33A2B] relative"
+        viewBox="0 0 40 28"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-7 pointer-events-none z-20"
       >
-        <span className="absolute -top-1 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-[#E79A2E] ring-2 ring-[#B33A2B]" />
-      </div>
+        <circle cx="20" cy="4" r="3.5" fill="#E79A2E" stroke="#B33A2B" strokeWidth="1.5" />
+        <path d="M18.5 7 L14 25 M21.5 7 L26 25" stroke="#B33A2B" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
 
-      {/* Pentagonal Wooden Plaque Body */}
-      <div
-        className={`relative rounded-b-2xl border-2 px-4 pt-6 pb-3.5 shadow-sm transition ${
-          liked
-            ? 'bg-gradient-to-b from-[#FFF3D6] to-[#FBE4B4] border-[#C97D16] shadow-md'
-            : isPreset
-            ? 'bg-gradient-to-b from-[#FDF9F0] to-[#F5EBD6] border-[#D7B98E] hover:border-[#B33A2B]'
-            : 'bg-gradient-to-b from-[#FFFBF2] to-[#F7E8CA] border-[#D4A359] hover:border-[#B33A2B]'
-        }`}
-        style={{
-          clipPath: 'polygon(50% 0%, 100% 14%, 100% 100%, 0% 100%, 0% 14%)'
-        }}
-      >
+      {/* Pentagonal Wooden Plaque with full 5-sided SVG border */}
+      <div className="relative px-4 pt-10 pb-3.5 drop-shadow-xs">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 300 180"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <polygon
+            points="150,2 298,32 298,176 2,176 2,32"
+            fill={fillColor}
+            stroke={strokeColor}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polygon
+            points="150,8 292,36 292,170 8,170 8,36"
+            fill="none"
+            stroke="#E7C996"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
         {/* Top Hanging Hole */}
         <span
           aria-hidden="true"
-          className="absolute top-2.5 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full bg-[#7A4B1E] ring-2 ring-[#E7C284]"
+          className="absolute top-5 left-1/2 -translate-x-1/2 z-10 h-3 w-3 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
         />
 
-        {/* Town Vermilion Stamp */}
-        <div className="flex items-center justify-between gap-2 mb-2 mt-1">
-          <span className="inline-flex items-center gap-1 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[10px] font-black text-[#9B2C1F]">
-            <Stamp className="h-2.5 w-2.5" />
-            {town || '六境雲林'}
-          </span>
-          {!isPreset && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black ${
-                liked ? 'bg-[#B33A2B] text-white' : 'bg-white/80 text-[#9B2C1F] border border-[#D4A359]'
-              }`}
-            >
-              <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
-              {likes || 1}
+        <div className="relative z-10">
+          {/* Town Vermilion Stamp */}
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="inline-flex items-center gap-1 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[10px] font-black text-[#9B2C1F]">
+              <Stamp className="h-2.5 w-2.5" />
+              {town || '六境雲林'}
             </span>
-          )}
-        </div>
+            {!isPreset && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black ${
+                  liked ? 'bg-[#B33A2B] text-white' : 'bg-white/90 text-[#9B2C1F] border border-[#D4A359]'
+                }`}
+              >
+                <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
+                {likes || 1}
+              </span>
+            )}
+          </div>
 
-        {/* Wish Text */}
-        <p className="text-sm font-black text-[#332414] leading-snug min-h-[2.5rem] mb-2.5">
-          {text}
-        </p>
+          {/* Wish Text */}
+          <p className="text-sm font-black text-[#332414] leading-snug min-h-[2.5rem] mb-2.5">
+            {text}
+          </p>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-[#D4A359]/45 pt-2 text-[11px] font-bold text-[#6E5233]">
-          <span className="truncate inline-flex items-center gap-1">
-            <MapPin className="h-3 w-3 text-[#B33A2B] shrink-0" />
-            {author || '雲林旅人'}
-          </span>
-          <span className="text-[10px] font-extrabold text-[#9B2C1F]">
-            {liked ? '已應援祈願' : isPreset ? '點選祈願' : '點讚應援'}
-          </span>
+          {/* Footer */}
+          <div className="flex items-center justify-between gap-2 border-t border-[#D4A359]/45 pt-2 text-[11px] font-bold text-[#6E5233]">
+            <span className="truncate inline-flex items-center gap-1">
+              <MapPin className="h-3 w-3 text-[#B33A2B] shrink-0" />
+              {author || '雲林旅人'}
+            </span>
+            <span className="text-[10px] font-extrabold text-[#9B2C1F]">
+              {liked ? '已應援祈願' : isPreset ? '點選祈願' : '點讚應援'}
+            </span>
+          </div>
         </div>
       </div>
     </button>
