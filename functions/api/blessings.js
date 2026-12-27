@@ -1,0 +1,48 @@
+import { json } from './_lib/auth.js';
+
+export async function onRequestGet({ env }) {
+  try {
+    const { results } = await env.DB.prepare(
+      'SELECT id, text, author, town, likes, created_at FROM blessings ORDER BY created_at DESC, id DESC LIMIT 30'
+    ).all();
+    return json({ blessings: results || [] });
+  } catch {
+    return json({ blessings: [] });
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  const body = await request.json().catch(() => ({}));
+  const action = body.action || 'add';
+
+  if (action === 'like') {
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return json({ error: 'invalid_id' }, 400);
+    }
+    await env.DB.prepare('UPDATE blessings SET likes = likes + 1 WHERE id = ?').bind(id).run();
+    const updated = await env.DB.prepare('SELECT id, likes FROM blessings WHERE id = ?').bind(id).first();
+    if (!updated) return json({ error: 'not_found' }, 404);
+    return json({ ok: true, id: updated.id, likes: updated.likes });
+  }
+
+  const text = String(body.text || '').trim().slice(0, 48);
+  if (!text) {
+    return json({ error: 'empty_text' }, 400);
+  }
+  const author = String(body.author || '雲林旅人').trim().slice(0, 16) || '雲林旅人';
+  const town = String(body.town || '').trim().slice(0, 12);
+  const now = Date.now();
+
+  const res = await env.DB.prepare(
+    'INSERT INTO blessings (text, author, town, likes, created_at) VALUES (?, ?, ?, 1, ?)'
+  )
+    .bind(text, author, town, now)
+    .run();
+
+  const id = res?.meta?.last_row_id || now;
+  return json({
+    ok: true,
+    item: { id, text, author, town, likes: 1, created_at: now }
+  });
+}
