@@ -59,8 +59,7 @@ export default function App() {
     return found ? found.realm : null;
   });
   const [initialTownId, setInitialTownId] = useState(() => new URLSearchParams(window.location.search).get('town'));
-  const [blessInput, setBlessInput] = useState('');
-  const [blessTown, setBlessTown] = useState('');
+  const [writeEmaOpen, setWriteEmaOpen] = useState(false);
   const [sharedBlessings, setSharedBlessings] = useState([]);
   const [likedBlessIds, setLikedBlessIds] = useState({});
   const [issueCounts, setIssueCounts] = useState({});
@@ -314,36 +313,34 @@ export default function App() {
     if (adding) showToast('已加入你的有感議題清單，並計入全站統計！');
   }
 
-  async function handleAddBlessing(e) {
-    e.preventDefault();
-    const val = blessInput.trim();
+  async function handleSavePlacedBlessing({ text, town, posX, posY, tilt }) {
+    const val = String(text || '').trim();
     if (!val) return;
     const author = lineUser?.displayName || state.card?.name || '雲林旅人';
-    const town = blessTown.trim();
-    const next = [{ text: val, author, town, likes: 1, at: Date.now() }, ...state.blessings].slice(0, 20);
+    const cleanTown = String(town || '').trim();
+    const next = [{ text: val, author, town: cleanTown, likes: 1, pos_x: posX, pos_y: posY, tilt, at: Date.now() }, ...state.blessings].slice(0, 20);
     saveBlessings(next);
     setState((s) => ({ ...s, blessings: next }));
-    setBlessInput('');
     setPickedBless(val);
 
     try {
       const res = await fetch('/api/blessings', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'add', text: val, author, town })
+        body: JSON.stringify({ action: 'add', text: val, author, town: cleanTown, posX, posY, tilt })
       });
       if (res.ok) {
         const data = await res.json();
         if (data?.item) {
-          setSharedBlessings((prev) => [data.item, ...prev].slice(0, 30));
-          showToast('已將你的祝福分享到全站祝福牆！');
+          setSharedBlessings((prev) => [data.item, ...prev].slice(0, 40));
+          showToast('已把你的繪馬掛上雲林祈願牆！');
           return;
         }
       }
     } catch {
       // fallback to local toast
     }
-    showToast('已把你的祝福釘上牆！');
+    showToast('已將你的祈願繪馬掛上牆！');
   }
 
   async function handleLikeBlessing(item) {
@@ -719,18 +716,16 @@ export default function App() {
             </main>
 
             <BlessingEmaSection
-              blessInput={blessInput}
-              setBlessInput={setBlessInput}
-              blessTown={blessTown}
-              setBlessTown={setBlessTown}
               sharedBlessings={sharedBlessings}
               likedBlessIds={likedBlessIds}
               pickedBless={pickedBless}
-              onAddBlessing={handleAddBlessing}
+              writeOpen={writeEmaOpen}
+              setWriteOpen={setWriteEmaOpen}
+              onSavePlacedBlessing={handleSavePlacedBlessing}
               onLikeBlessing={handleLikeBlessing}
               onPickPreset={(text) => {
                 setPickedBless(text);
-                showToast('已掛上雲林祈願繪馬！');
+                showToast('已為這面祈願繪馬點讚應援！');
               }}
             />
           </>
