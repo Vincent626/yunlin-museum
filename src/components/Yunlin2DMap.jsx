@@ -101,26 +101,26 @@ export default function Yunlin2DMap({
         </text>
       </g>
 
-      {/* Organic Yunlin Landmass Silhouette with 2.5D Slab Depth */}
+      {/* Calibrated Real Yunlin County Silhouette with 2.5D Slab Depth */}
       <path
-        d="M235 88 Q385 52 540 68 Q660 76 742 102 Q816 140 854 202 Q866 286 824 374 Q766 420 676 416 Q565 408 450 422 Q335 436 244 404 Q168 370 156 294 Q146 218 188 144 Q208 102 235 88 Z"
+        d="M188 142 Q265 104 395 86 Q530 72 665 92 Q745 108 776 132 Q806 186 838 282 Q824 358 765 392 Q695 408 610 382 Q525 360 432 356 Q340 364 236 382 Q196 340 182 268 Q174 198 188 142 Z"
         fill="#B2CBC4"
       />
       <path
-        d="M235 78 Q385 42 540 58 Q660 66 742 92 Q816 130 854 192 Q866 276 824 364 Q766 410 676 406 Q565 398 450 412 Q335 426 244 394 Q168 360 156 284 Q146 208 188 134 Q208 92 235 78 Z"
+        d="M188 132 Q265 94 395 76 Q530 62 665 82 Q745 98 776 122 Q806 176 838 272 Q824 348 765 382 Q695 398 610 372 Q525 350 432 346 Q340 354 236 372 Q196 330 182 258 Q174 188 188 132 Z"
         fill="url(#landGrad)"
         stroke="#9CBDB4"
         strokeWidth="2.2"
       />
 
-      {/* Eastern Foothill Contours (Gukeng & Linnei) */}
+      {/* Eastern Foothill Contours (Linnei & Gukeng / Caoling) */}
       <path
-        d="M676 154 Q734 106 792 126 Q846 174 842 276 Q828 368 754 396 Q684 398 658 346 Q646 248 676 154 Z"
+        d="M686 144 Q734 110 772 130 Q806 182 832 272 Q816 346 756 374 Q702 382 676 332 Q666 236 686 144 Z"
         fill="#C3DDD5"
         opacity="0.72"
       />
       <path
-        d="M708 182 Q756 140 798 160 Q832 204 824 292 Q810 356 754 372 Q702 366 694 312 Q690 236 708 182 Z"
+        d="M716 174 Q756 144 786 168 Q812 214 816 286 Q798 342 752 354 Q708 350 702 296 Q700 226 716 174 Z"
         fill="#B3D3CA"
         opacity="0.58"
       />
@@ -131,15 +131,15 @@ export default function Yunlin2DMap({
 
       {/* Zhuoshui River (Northern Border) */}
       <path
-        d="M174 108 Q350 56 530 78 T826 98"
+        d="M174 126 Q335 76 520 68 T786 112"
         fill="none"
         stroke="#5FA7B3"
-        strokeWidth="14"
+        strokeWidth="13"
         strokeLinecap="round"
         opacity="0.68"
       />
       <path
-        d="M174 108 Q350 56 530 78 T826 98"
+        d="M174 126 Q335 76 520 68 T786 112"
         fill="none"
         stroke="#FFFFFF"
         strokeWidth="2"
@@ -153,7 +153,7 @@ export default function Yunlin2DMap({
       <text x="68" y="232" fontSize="12.5" fontWeight="800" fill="#1B4F6E" opacity="0.72">
         台灣海峽
       </text>
-      <text x="206" y="424" fontSize="11" fontWeight="800" fill="#256B77" opacity="0.75">
+      <text x="306" y="384" fontSize="11" fontWeight="800" fill="#256B77" opacity="0.75">
         北港溪
       </text>
 
@@ -182,7 +182,7 @@ export default function Yunlin2DMap({
         <g aria-hidden="true">
           {/* Y02 North-Port Huwei Coastal Shuttle Loop (Rose) */}
           <path
-            d="M615,174 Q510,165 368,204 Q405,245 430,270 Q370,320 310,350 Q230,335 185,280 Q215,180 300,158 Q340,155 368,204"
+            d="M650,168 Q560,160 486,178 Q475,208 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q415,142 486,178"
             fill="none"
             stroke="#DB2777"
             strokeWidth="2.8"
@@ -191,7 +191,7 @@ export default function Yunlin2DMap({
           />
           {/* Y01 Douliu-Gukeng Shuttle Route (Teal) */}
           <path
-            d="M615,174 Q665,220 745,270"
+            d="M650,168 Q695,222 726,276"
             fill="none"
             stroke="#0D9488"
             strokeWidth="3"
@@ -200,7 +200,7 @@ export default function Yunlin2DMap({
           />
           {/* HSR Corridor (Orange) */}
           <path
-            d="M402 65 Q380 135 368 204 Q376 310 392 415"
+            d="M506 66 Q494 122 486 178 Q490 280 502 368"
             fill="none"
             stroke="#D97706"
             strokeWidth="3"
@@ -209,7 +209,7 @@ export default function Yunlin2DMap({
           />
           {/* TRA Corridor (Blue) */}
           <polyline
-            points={`775,112 ${traPoints} 534,408`}
+            points={`764,104 ${traPoints} 546,374`}
             fill="none"
             stroke="#1D4ED8"
             strokeWidth="3"
@@ -218,7 +218,7 @@ export default function Yunlin2DMap({
             opacity="0.78"
           />
           <polyline
-            points={`775,112 ${traPoints} 534,408`}
+            points={`764,104 ${traPoints} 546,374`}
             fill="none"
             stroke="#FFFFFF"
             strokeWidth="1.2"
