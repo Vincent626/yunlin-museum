@@ -13,12 +13,9 @@ import {
   ChevronLeft,
   ChevronRight,
   TrainFront,
-  Navigation,
-  Heart,
-  MapPin,
-  X
+  Navigation
 } from 'lucide-react';
-import { REALMS, TOWNS_20, BLESSINGS } from './data/yunlin';
+import { REALMS, TOWNS_20 } from './data/yunlin';
 import { REALM_ICONS } from './utils/realmIcons';
 import {
   loadAppState,
@@ -37,6 +34,7 @@ import GiftsView from './components/GiftsView';
 import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
 import AboutModal from './components/AboutModal';
+import BlessingEmaModal from './components/BlessingEmaModal';
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -836,116 +834,24 @@ export default function App() {
         />
       )}
 
-      {/* Blessing Modal */}
+      {/* Blessing Ema Wall Modal */}
       {blessOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs"
-          onClick={(e) => e.target === e.currentTarget && setBlessOpen(false)}
-        >
-          <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-[#DCE5E3]">
-            <button
-              type="button"
-              onClick={() => setBlessOpen(false)}
-              className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <h2 className="flex items-center gap-2 text-xl font-black text-[#16201F] mb-1">
-              <HeartHandshake className="h-5 w-5 text-[#E79A2E]" /> 給雲林的祝福與願景（全站共享牆）
-            </h2>
-            <p className="text-xs font-semibold text-[#5A6B69] mb-4">
-              留下一句給雲林的話，線上與現場旅人都看得到，也能互相按讚應援！
-            </p>
-            <form onSubmit={handleAddBlessing} className="space-y-2 mb-4">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  maxLength={48}
-                  value={blessInput}
-                  onChange={(e) => setBlessInput(e.target.value)}
-                  placeholder="寫下給雲林的一句話（最多 48 字）"
-                  className="flex-1 min-w-0 rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold"
-                />
-                <button
-                  type="submit"
-                  className="rounded-xl bg-[#085A53] px-4 py-2 text-sm font-extrabold text-white shrink-0 cursor-pointer"
-                >
-                  送出
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-[#5A6B69] shrink-0">打卡鄉鎮（選填）</span>
-                <select
-                  value={blessTown}
-                  onChange={(e) => setBlessTown(e.target.value)}
-                  className="rounded-xl border border-[#DCE5E3] bg-white px-2.5 py-1 text-xs font-bold text-[#16201F]"
-                >
-                  <option value="">全縣雲林</option>
-                  {TOWNS_20.map((t) => (
-                    <option key={t.id} value={t.name}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </form>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {sharedBlessings.map((item) => {
-                const liked = Boolean(likedBlessIds[item.id]);
-                return (
-                  <button
-                    key={`shared-${item.id}`}
-                    type="button"
-                    onClick={() => handleLikeBlessing(item)}
-                    className={`w-full text-left rounded-xl border px-3.5 py-2.5 transition cursor-pointer ${
-                      liked
-                        ? 'bg-[#FEF5E6] border-[#E79A2E]'
-                        : 'bg-[#F8FBFA] border-[#DCE5E3] hover:border-[#085A53]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-bold text-[#16201F]">{item.text}</span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold shrink-0 ${
-                          liked ? 'bg-[#E79A2E] text-white' : 'bg-white text-[#085A53] border border-[#DCE5E3]'
-                        }`}
-                      >
-                        <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
-                        {item.likes || 1}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#5A6B69]">
-                      <span>{item.author || '雲林旅人'}</span>
-                      {item.town && (
-                        <span className="inline-flex items-center gap-0.5 text-[#085A53]">
-                          <MapPin className="h-3 w-3 text-[#E79A2E]" /> {item.town}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-
-              {BLESSINGS.map((text, idx) => (
-                <button
-                  key={`preset-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setPickedBless(text);
-                    showToast('雲林收到你的祝福了！');
-                  }}
-                  className={`w-full text-left rounded-xl border px-3.5 py-2.5 text-sm font-bold transition cursor-pointer ${
-                    pickedBless === text
-                      ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
-                      : 'bg-white border-[#E0E8E6] hover:border-[#085A53]'
-                  }`}
-                >
-                  {text}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <BlessingEmaModal
+          blessInput={blessInput}
+          setBlessInput={setBlessInput}
+          blessTown={blessTown}
+          setBlessTown={setBlessTown}
+          sharedBlessings={sharedBlessings}
+          likedBlessIds={likedBlessIds}
+          pickedBless={pickedBless}
+          onAddBlessing={handleAddBlessing}
+          onLikeBlessing={handleLikeBlessing}
+          onPickPreset={(text) => {
+            setPickedBless(text);
+            showToast('已掛上雲林祈願繪馬！');
+          }}
+          onClose={() => setBlessOpen(false)}
+        />
       )}
 
       {/* About / Tribute / Disclaimer / Privacy Modal */}
