@@ -3,18 +3,20 @@ import { X, Info, Lightbulb, HeartHandshake, ShieldAlert, Lock, Copyright, Messa
 export default function AboutModal({ onClose }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/60 p-4 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-white p-4 sm:p-6 shadow-2xl border border-[#DCE5E3] space-y-5">
+      <div className="relative w-full max-w-2xl max-h-[90dvh] overflow-hidden flex flex-col rounded-3xl bg-white shadow-2xl border border-[#DCE5E3]">
         <button
           type="button"
           onClick={onClose}
           aria-label="關閉"
-          className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] hover:bg-[#085A53] hover:text-white transition cursor-pointer"
+          className="absolute top-4 right-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-[#F5F7F6] text-[#5A6B69] hover:bg-[#085A53] hover:text-white transition cursor-pointer"
         >
           <X className="h-5 w-5" />
         </button>
+
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
 
         <div>
           <span className="block text-xs font-extrabold tracking-wider text-[#085A53]">ABOUT THIS PROJECT</span>
@@ -112,6 +114,7 @@ export default function AboutModal({ onClose }) {
             前往 Threads 回饋串文 <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </section>
+        </div>
       </div>
     </div>
   );

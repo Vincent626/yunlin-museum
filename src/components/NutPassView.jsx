@@ -992,7 +992,8 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/75 p-4 backdrop-blur-xs"
           onClick={(e) => e.target === e.currentTarget && setSaveSheet(null)}
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE5E3] text-center space-y-3">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-hidden flex flex-col rounded-3xl bg-white shadow-2xl border border-[#DCE5E3] text-center">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3">
             <h2 className="inline-flex items-center justify-center gap-2 text-lg font-black text-[#16201F]">
               <Download className="h-5 w-5 text-[#085A53] shrink-0" />
               <span>儲存堅果證到手機相簿</span>
@@ -1027,6 +1028,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
               >
                 關閉
               </button>
+            </div>
             </div>
           </div>
         </div>

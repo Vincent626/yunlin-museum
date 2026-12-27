@@ -8,10 +8,10 @@ export default function BetaNoticeModal({ onConfirm, onOpenAbout }) {
       aria-modal="true"
       aria-labelledby="beta-notice-title"
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl border border-[#DCE5E3]">
-        <div className="h-1.5 bg-gradient-to-r from-[#085A53] via-[#E79A2E] to-[#B33A2B]" />
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-hidden flex flex-col rounded-3xl bg-white shadow-2xl border border-[#DCE5E3]">
+        <div className="h-1.5 shrink-0 bg-gradient-to-r from-[#085A53] via-[#E79A2E] to-[#B33A2B]" />
 
-        <div className="p-5 sm:p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-3">
             <img
               src="/new-yunlin.png"

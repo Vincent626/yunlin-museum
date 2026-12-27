@@ -422,15 +422,16 @@ export default function BlessingEmaSection({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/65 p-4 backdrop-blur-xs"
           onClick={(e) => e.target === e.currentTarget && setWriteOpen(false)}
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FBF7EE] p-5 sm:p-6 shadow-2xl border-2 border-[#D4A359]">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-hidden flex flex-col rounded-3xl bg-[#FBF7EE] shadow-2xl border-2 border-[#D4A359]">
             <button
               type="button"
               onClick={() => setWriteOpen(false)}
               aria-label="關閉"
-              className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[#5A4632] border border-[#D4A359]/50 hover:bg-[#B33A2B] hover:text-white transition cursor-pointer"
+              className="absolute top-4 right-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[#5A4632] border border-[#D4A359]/50 hover:bg-[#B33A2B] hover:text-white transition cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6">
 
             <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B]/10 px-2.5 py-0.5 text-[11px] font-black text-[#9B2C1F] mb-1.5">
               <PenLine className="h-3 w-3" /> 寫下祝福・選位掛上
@@ -481,6 +482,7 @@ export default function BlessingEmaSection({
                 <Move className="h-4 w-4" /> 下一步：在牆上拖曳選位掛上
               </button>
             </form>
+            </div>
           </div>
         </div>
       )}
