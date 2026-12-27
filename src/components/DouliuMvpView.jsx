@@ -14,7 +14,7 @@ import {
   Gift,
   CheckCircle2
 } from 'lucide-react';
-import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN } from '../data/yunlin';
+import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN, PUBLIC_TRANSIT_ROUTES } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 
 const STOP_ICONS = {
@@ -35,10 +35,15 @@ export default function DouliuMvpView({
   onGoPass
 }) {
   const [selectedRealm, setSelectedRealm] = useState('all');
+  const [selectedTransitRouteId, setSelectedTransitRouteId] = useState(null);
   const [selectedTownId, setSelectedTownId] = useState('douliu');
 
-  const visibleTowns =
-    selectedRealm === 'all' ? TOWNS_20 : TOWNS_20.filter((t) => t.realm === selectedRealm);
+  const activeTransitRoute = PUBLIC_TRANSIT_ROUTES.find((r) => r.id === selectedTransitRouteId);
+  const visibleTowns = activeTransitRoute
+    ? activeTransitRoute.townIds.map((id) => TOWNS_20.find((t) => t.id === id)).filter(Boolean)
+    : selectedRealm === 'all'
+    ? TOWNS_20
+    : TOWNS_20.filter((t) => t.realm === selectedRealm);
 
   const town =
     TOWNS_20.find((t) => t.id === selectedTownId) || visibleTowns[0] || TOWNS_20[0];
@@ -54,10 +59,23 @@ export default function DouliuMvpView({
     : '#';
 
   function handleSelectRealm(realmId) {
+    setSelectedTransitRouteId(null);
     setSelectedRealm(realmId);
     if (realmId !== 'all') {
       const firstInRealm = TOWNS_20.find((t) => t.realm === realmId);
       if (firstInRealm) setSelectedTownId(firstInRealm.id);
+    }
+  }
+
+  function handleSelectTransitRoute(route) {
+    if (selectedTransitRouteId === route.id) {
+      setSelectedTransitRouteId(null);
+      return;
+    }
+    setSelectedTransitRouteId(route.id);
+    setSelectedRealm('all');
+    if (route.townIds[0]) {
+      setSelectedTownId(route.townIds[0]);
     }
   }
 
@@ -89,7 +107,7 @@ export default function DouliuMvpView({
           </button>
           {REALMS.map((r) => {
             const RIcon = REALM_ICONS[r.id] || Compass;
-            const active = selectedRealm === r.id;
+            const active = !selectedTransitRouteId && selectedRealm === r.id;
             return (
               <button
                 key={r.id}
@@ -106,6 +124,47 @@ export default function DouliuMvpView({
               </button>
             );
           })}
+        </div>
+
+        {/* Public Transit Priority Filter (No-car travelers) */}
+        <div className="rounded-2xl bg-[#F4F8FF] border border-[#BFDBFE] p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#1D4ED8]">
+              <TrainFront className="h-3.5 w-3.5" /> 無車族大眾運輸優先線（點選篩選沿線可達鄉鎮）
+            </span>
+            {activeTransitRoute && (
+              <button
+                type="button"
+                onClick={() => setSelectedTransitRouteId(null)}
+                className="text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+              >
+                顯示全部鄉鎮
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {PUBLIC_TRANSIT_ROUTES.map((route) => {
+              const active = selectedTransitRouteId === route.id;
+              return (
+                <button
+                  key={route.id}
+                  type="button"
+                  onClick={() => handleSelectTransitRoute(route)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold border transition cursor-pointer ${
+                    active
+                      ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
+                      : 'bg-white text-[#1E3A8A] border-[#BFDBFE] hover:border-[#1D4ED8]'
+                  }`}
+                >
+                  <TrainFront className="h-3 w-3" />
+                  <span>{route.badge}｜{route.title}</span>
+                </button>
+              );
+            })}
+          </div>
+          {activeTransitRoute && (
+            <p className="text-[11px] font-semibold text-[#1E40AF]">{activeTransitRoute.summary}</p>
+          )}
         </div>
 
         {/* Township Pills */}
