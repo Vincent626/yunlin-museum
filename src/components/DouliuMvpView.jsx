@@ -80,7 +80,7 @@ export default function DouliuMvpView({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-5 py-7 space-y-5">
+    <div className="mx-auto max-w-6xl px-5 py-7 space-y-5">
       {/* Realm & 20-Township Switcher */}
       <section className="rounded-3xl bg-white border border-[#E0E8E6] p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
