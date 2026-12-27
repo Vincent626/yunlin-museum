@@ -34,7 +34,7 @@ import GiftsView from './components/GiftsView';
 import IssuesView from './components/IssuesView';
 import DouliuMvpView from './components/DouliuMvpView';
 import AboutModal from './components/AboutModal';
-import BlessingEmaModal from './components/BlessingEmaModal';
+import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 
 function initialTabFromPath() {
@@ -59,7 +59,6 @@ export default function App() {
     return found ? found.realm : null;
   });
   const [initialTownId, setInitialTownId] = useState(() => new URLSearchParams(window.location.search).get('town'));
-  const [blessOpen, setBlessOpen] = useState(false);
   const [blessInput, setBlessInput] = useState('');
   const [blessTown, setBlessTown] = useState('');
   const [sharedBlessings, setSharedBlessings] = useState([]);
@@ -480,10 +479,12 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setBlessOpen(true)}
+                      onClick={() => {
+                        document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
                     >
-                      <HeartHandshake className="h-4 w-4" /> 給雲林的祝福
+                      <HeartHandshake className="h-4 w-4" /> 給雲林的祈願繪馬
                     </button>
                     <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3.5 py-1.5 text-xs font-extrabold text-[#E79A2E]">
                       <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars}/6・鄉鎮 {townsDoneCount}/20
@@ -716,6 +717,22 @@ export default function App() {
                 ))}
               </div>
             </main>
+
+            <BlessingEmaSection
+              blessInput={blessInput}
+              setBlessInput={setBlessInput}
+              blessTown={blessTown}
+              setBlessTown={setBlessTown}
+              sharedBlessings={sharedBlessings}
+              likedBlessIds={likedBlessIds}
+              pickedBless={pickedBless}
+              onAddBlessing={handleAddBlessing}
+              onLikeBlessing={handleLikeBlessing}
+              onPickPreset={(text) => {
+                setPickedBless(text);
+                showToast('已掛上雲林祈願繪馬！');
+              }}
+            />
           </>
         )}
 
@@ -839,26 +856,6 @@ export default function App() {
           onCompleteTown={handleCompleteTown}
           onRedeemTown={handleRedeemTown}
           onToast={showToast}
-        />
-      )}
-
-      {/* Blessing Ema Wall Modal */}
-      {blessOpen && (
-        <BlessingEmaModal
-          blessInput={blessInput}
-          setBlessInput={setBlessInput}
-          blessTown={blessTown}
-          setBlessTown={setBlessTown}
-          sharedBlessings={sharedBlessings}
-          likedBlessIds={likedBlessIds}
-          pickedBless={pickedBless}
-          onAddBlessing={handleAddBlessing}
-          onLikeBlessing={handleLikeBlessing}
-          onPickPreset={(text) => {
-            setPickedBless(text);
-            showToast('已掛上雲林祈願繪馬！');
-          }}
-          onClose={() => setBlessOpen(false)}
         />
       )}
 
