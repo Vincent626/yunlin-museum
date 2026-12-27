@@ -213,6 +213,8 @@ export default function App() {
   const stars = Object.keys(state.realmsDone).length;
   const townsDoneCount = Object.keys(state.townsDone || {}).length;
   const redeemedCount = Object.values(state.vouchers).filter((v) => v.status === 'redeemed').length;
+  const totalEmaCount = sharedBlessings.length + 5;
+  const totalIssueVotes = Object.values(issueCounts).reduce((sum, n) => sum + (Number(n) || 0), 0);
 
   function handleCompleteTown(realmId, townId) {
     const freshRealm = !state.realmsDone[realmId];
@@ -485,6 +487,9 @@ export default function App() {
                     </button>
                     <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3.5 py-1.5 text-xs font-extrabold text-[#E79A2E]">
                       <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars}/6・鄉鎮 {townsDoneCount}/20
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-bold text-[#D5E2DF]">
+                      <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" /> 匯流共鳴：{totalEmaCount} 面繪馬・{totalIssueVotes} 票願景
                     </span>
                   </div>
                 </div>

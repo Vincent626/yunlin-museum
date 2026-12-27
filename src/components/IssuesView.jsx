@@ -37,7 +37,7 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF5E6] px-3 py-1 text-xs font-black text-[#9A5B06] mb-2">
-            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> HEART 政策落地雲林・島與島之間的串聯線
+            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> HEART 政策落地雲林・廊道縫合與跨鄉鎮串聯
           </span>
           <h1 className="flex items-center gap-2 text-2xl font-black text-[#16201F]">
             <MessageSquareHeart className="h-6 w-6 text-[#085A53] shrink-0" />
@@ -52,6 +52,22 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53]">
           <Users className="h-3.5 w-3.5 text-[#E79A2E]" /> 全站累計有感回應：{totalVotes} 票
         </span>
+      </div>
+
+      {/* Three Stitching Corridors Banner */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
+        <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
+          <div className="text-xs font-black text-[#085A53]">01｜空間縫合廊道</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">山林綠帶、濁水溪水岸與老街聚落串聯</p>
+        </div>
+        <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
+          <div className="text-xs font-black text-[#085A53]">02｜交通縫合廊道</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">高鐵雲林站、台鐵與台灣好行接駁斷點縫合</p>
+        </div>
+        <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
+          <div className="text-xs font-black text-[#085A53]">03｜產業世代廊道</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">數位青農、在地工藝與樂齡社群共好</p>
+        </div>
       </div>
 
       {/* HEART 5-Pillar Filter */}
@@ -104,7 +120,7 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
                 {item.linkLine && (
                   <div className="inline-flex items-start gap-1.5 rounded-xl bg-[#F5F7F6] border border-[#E0E8E6] px-3 py-1.5 text-xs font-bold text-[#085A53]">
                     <GitBranch className="h-3.5 w-3.5 text-[#E79A2E] shrink-0 mt-0.5" />
-                    <span>串聯線：{item.linkLine}</span>
+                    <span>縫合廊道：{item.linkLine}</span>
                   </div>
                 )}
               </div>
