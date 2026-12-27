@@ -67,157 +67,133 @@ function EmaCard({
         <path d="M18.5 6 L14 22 M21.5 6 L26 22" stroke="#B33A2B" strokeWidth="2" strokeLinecap="round" />
       </svg>
 
-      {/* 3D Flip Container (no CSS filter/drop-shadow here so preserve-3d never flattens) */}
+      {/* Plaque Body (clean conditional Front / Back swap so faces never mirror or overlap) */}
       <div
         onClick={(e) => {
           e.stopPropagation();
           if (!isDraft) onFlip();
         }}
-        style={{
-          transformStyle: 'preserve-3d',
-          transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
-        }}
-        className={`relative h-[132px] sm:h-[144px] w-full transition-transform duration-500 ${
-          isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : ''
+        key={flipped ? 'back' : 'front'}
+        className={`animate-ema-flip relative h-[138px] sm:h-[150px] w-full px-3 pt-6 pb-2.5 flex flex-col justify-between ${
+          isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : 'drop-shadow-sm hover:drop-shadow-md'
         }`}
       >
-        {/* FRONT FACE (Shrine Stamp & Author) */}
-        <div
-          style={{
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(0deg)'
-          }}
-          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-sm"
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 170"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 170"
-            preserveAspectRatio="none"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-          >
-            <polygon
-              points="100,2 198,28 198,168 2,168 2,28"
-              fill={fillFront}
-              stroke={strokeColor}
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <polygon
-              points="100,8 192,32 192,162 8,162 8,32"
-              fill="none"
-              stroke="#E7C996"
-              strokeWidth="1.1"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          <span
-            aria-hidden="true"
-            className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
+          <polygon
+            points="100,2 198,28 198,168 2,168 2,28"
+            fill={flipped ? fillBack : fillFront}
+            stroke={strokeColor}
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
           />
+          <polygon
+            points="100,8 192,32 192,162 8,162 8,32"
+            fill="none"
+            stroke="#E7C996"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
 
-          <div className="relative z-10 flex items-center justify-between gap-1 mt-1">
-            <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F]">
-              <Stamp className="h-2.5 w-2.5" />
-              {item.town || '六境雲林'}
-            </span>
-            {!item.isPreset && !isDraft && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9B2C1F]">
-                <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
-                {item.likes || 1}
+        <span
+          aria-hidden="true"
+          className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
+        />
+
+        {!flipped ? (
+          /* FRONT FACE: New Yunlin Wood-Burned Logo Brand + Stamp */
+          <>
+            <div className="relative z-10 flex items-center justify-between gap-1 mt-1">
+              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F]">
+                <Stamp className="h-2.5 w-2.5" />
+                {item.town || '六境雲林'}
               </span>
-            )}
-          </div>
+              {!item.isPreset && !isDraft && (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9B2C1F]">
+                  <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
+                  {item.likes || 1}
+                </span>
+              )}
+            </div>
 
-          <div className="relative z-10 text-center my-auto px-1">
-            {isDraft ? (
-              <p className="text-xs font-black text-[#9B2C1F] leading-snug line-clamp-3">
+            <div className="relative z-10 text-center my-auto px-1">
+              {isDraft ? (
+                <p className="text-xs font-black text-[#9B2C1F] leading-snug line-clamp-3">
+                  {item.text}
+                </p>
+              ) : (
+                <div className="flex flex-col items-center">
+                  <img
+                    src="/new-yunlin.png"
+                    alt="新雲林烙印"
+                    className="h-11 sm:h-12 w-auto object-contain opacity-75 mix-blend-multiply sepia-[.55] contrast-125 pointer-events-none"
+                  />
+                  <div className="text-[10px] font-bold text-[#6E5233] truncate max-w-full mt-0.5">
+                    {item.author || '雲林旅人'}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="relative z-10 flex items-center justify-center gap-1 text-[10px] font-extrabold text-[#9B2C1F] border-t border-[#D4A359]/40 pt-1">
+              {isDraft ? (
+                <>
+                  <Move className="h-3 w-3" /> 拖曳選位置
+                </>
+              ) : (
+                <>
+                  <RotateCw className="h-3 w-3" /> 點擊翻面看願望
+                </>
+              )}
+            </div>
+          </>
+        ) : (
+          /* BACK FACE: Full Wish Text + Like */
+          <>
+            <div className="relative z-10 flex items-center justify-between gap-1 mt-1">
+              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F]">
+                <Stamp className="h-2.5 w-2.5" />
+                {item.town || '六境雲林'}
+              </span>
+              <span className="text-[9px] font-extrabold text-[#9B2C1F]">點擊翻回正面</span>
+            </div>
+
+            <div className="relative z-10 my-1.5 flex-1 overflow-y-auto">
+              <p className="text-[11px] sm:text-xs font-black text-[#332414] leading-snug">
                 {item.text}
               </p>
-            ) : (
-              <>
-                <div className="text-xs font-black text-[#332414]">祈願繪馬</div>
-                <div className="text-[10px] font-bold text-[#6E5233] truncate mt-0.5">
-                  {item.author || '雲林旅人'}
-                </div>
-              </>
-            )}
-          </div>
+            </div>
 
-          <div className="relative z-10 flex items-center justify-center gap-1 text-[10px] font-extrabold text-[#9B2C1F] border-t border-[#D4A359]/40 pt-1">
-            {isDraft ? (
-              <>
-                <Move className="h-3 w-3" /> 拖曳選位置
-              </>
-            ) : (
-              <>
-                <RotateCw className="h-3 w-3" /> 點擊翻面看願望
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* BACK FACE (Full Wish Text + Like) */}
-        <div
-          style={{
-            backfaceVisibility: 'hidden',
-            WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)'
-          }}
-          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-md"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 170"
-            preserveAspectRatio="none"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-          >
-            <polygon
-              points="100,2 198,28 198,168 2,168 2,28"
-              fill={fillBack}
-              stroke="#9B2C1F"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          <span
-            aria-hidden="true"
-            className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
-          />
-
-          <div className="relative z-10 mt-1 flex-1 overflow-y-auto">
-            <p className="text-[11px] sm:text-xs font-black text-[#332414] leading-snug">
-              {item.text}
-            </p>
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1.5">
-            <span className="text-[9px] font-bold text-[#6E5233] truncate inline-flex items-center gap-0.5">
-              <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
-              {item.author || '雲林旅人'}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onLike();
-              }}
-              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black cursor-pointer transition ${
-                liked
-                  ? 'bg-[#B33A2B] text-white'
-                  : 'bg-[#FEF5E6] text-[#9B2C1F] border border-[#D4A359] hover:bg-[#B33A2B] hover:text-white'
-              }`}
-            >
-              <Heart className={`h-2.5 w-2.5 ${liked ? 'fill-current' : ''}`} />
-              {item.isPreset ? (liked ? '已祈願' : '祈願') : item.likes || 1}
-            </button>
-          </div>
-        </div>
+            <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1.5">
+              <span className="text-[9px] font-bold text-[#6E5233] truncate inline-flex items-center gap-0.5">
+                <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
+                {item.author || '雲林旅人'}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLike();
+                }}
+                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black cursor-pointer transition ${
+                  liked
+                    ? 'bg-[#B33A2B] text-white'
+                    : 'bg-[#FEF5E6] text-[#9B2C1F] border border-[#D4A359] hover:bg-[#B33A2B] hover:text-white'
+                }`}
+              >
+                <Heart className={`h-2.5 w-2.5 ${liked ? 'fill-current' : ''}`} />
+                {item.isPreset ? (liked ? '已祈願' : '祈願') : item.likes || 1}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

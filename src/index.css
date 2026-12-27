@@ -28,3 +28,18 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes emaFlipIn {
+  0% {
+    transform: scaleX(0.18);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-ema-flip {
+  animation: emaFlipIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
