@@ -261,15 +261,38 @@ export const ISSUES = [
   }
 ];
 
+export const TOWN_MAP_POS = {
+  mailiao: { x: 325, y: 144 },
+  lunbei: { x: 432, y: 132 },
+  erlun: { x: 496, y: 126 },
+  xiluo: { x: 552, y: 112 },
+  citong: { x: 604, y: 134 },
+  linnei: { x: 726, y: 134 },
+  douliu: { x: 648, y: 204 },
+  dounan: { x: 584, y: 274 },
+  huwei: { x: 472, y: 224 },
+  tuku: { x: 438, y: 266 },
+  dapi: { x: 518, y: 310 },
+  gukeng: { x: 716, y: 274 },
+  taixi: { x: 268, y: 184 },
+  dongshi: { x: 338, y: 212 },
+  baozhong: { x: 396, y: 194 },
+  yuanchang: { x: 396, y: 256 },
+  sihu: { x: 294, y: 244 },
+  kouhu: { x: 256, y: 294 },
+  shuilin: { x: 328, y: 312 },
+  beigang: { x: 392, y: 314 }
+};
+
 export const RAIL_STATIONS = [
   {
     id: 'hsr-yunlin',
     type: 'hsr',
     name: '高鐵雲林站',
-    iso: { x: 486, y: 178 },
+    iso: { x: 446, y: 178 },
     realmId: 'tian',
     townId: 'huwei',
-    tip: '高鐵出站轉乘公車或計程車約 10 分鐘可達虎尾市區，也可搭台灣好行前往北港、西螺。',
+    tip: '位於虎尾西北側！出站轉乘公車或計程車約 10 分鐘可達虎尾市區，也可搭台灣好行前往北港、西螺。',
     query: '高鐵雲林站'
   },
   {

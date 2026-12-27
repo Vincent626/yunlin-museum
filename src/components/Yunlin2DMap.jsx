@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { REALMS, TOWNS_20, RAIL_STATIONS } from '../data/yunlin';
+import { REALMS, TOWNS_20, RAIL_STATIONS, TOWN_MAP_POS } from '../data/yunlin';
 import { LANDMARK_NAMES, LandmarkArt } from './map/RealmLandmarks';
 
 export default function Yunlin2DMap({
   realmsDone,
   townsDone = {},
   onSelectRealm,
+  onSelectTown,
   showTransit = false,
+  showTowns = false,
   selectedStationId = null,
   onSelectStation
 }) {
@@ -182,7 +184,7 @@ export default function Yunlin2DMap({
         <g aria-hidden="true">
           {/* Y02 North-Port Huwei Coastal Shuttle Loop (Rose) */}
           <path
-            d="M650,168 Q560,160 486,178 Q475,208 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q415,142 486,178"
+            d="M650,168 Q548,158 446,178 Q458,210 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q400,145 446,178"
             fill="none"
             stroke="#DB2777"
             strokeWidth="2.8"
@@ -200,7 +202,7 @@ export default function Yunlin2DMap({
           />
           {/* HSR Corridor (Orange) */}
           <path
-            d="M506 66 Q494 122 486 178 Q490 280 502 368"
+            d="M468 68 Q454 122 446 178 Q450 280 462 368"
             fill="none"
             stroke="#D97706"
             strokeWidth="3"
@@ -288,6 +290,67 @@ export default function Yunlin2DMap({
           </g>
         );
       })}
+
+      {/* Optional 20-Township Relative Position Layer */}
+      {showTowns && (
+        <g aria-label="雲林 20 鄉鎮相對位置圖層">
+          {TOWNS_20.map((t) => {
+            const pos = TOWN_MAP_POS[t.id];
+            if (!pos) return null;
+            const realm = byId[t.realm];
+            const done = Boolean(townsDone[t.id]);
+            const shortName = t.name.replace(/[市鎮鄉]$/, '');
+            return (
+              <g
+                key={t.id}
+                transform={`translate(${pos.x}, ${pos.y})`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectTown?.(t.realm, t.id);
+                }}
+                className="cursor-pointer outline-none focus:outline-none"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectTown?.(t.realm, t.id);
+                  }
+                }}
+              >
+                <circle
+                  cx="0"
+                  cy="0"
+                  r={done ? 5.5 : 4.5}
+                  fill={done ? '#E79A2E' : '#FFFFFF'}
+                  stroke={realm?.color || '#085A53'}
+                  strokeWidth="2.2"
+                />
+                <rect
+                  x="-17"
+                  y="-22"
+                  width="34"
+                  height="15"
+                  rx="7.5"
+                  fill={done ? '#074B45' : 'rgba(255,255,255,0.92)'}
+                  stroke={realm?.color || '#085A53'}
+                  strokeWidth="1"
+                />
+                <text
+                  x="0"
+                  y="-11.5"
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="800"
+                  fill={done ? '#FFFFFF' : '#16201F'}
+                >
+                  {shortName}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
 
       {/* Optional HSR & TRA Station Pins */}
       {showTransit && (

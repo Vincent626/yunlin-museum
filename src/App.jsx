@@ -13,7 +13,8 @@ import {
   ChevronLeft,
   ChevronRight,
   TrainFront,
-  Navigation
+  Navigation,
+  MapPin
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from './data/yunlin';
 import { REALM_ICONS } from './utils/realmIcons';
@@ -76,6 +77,7 @@ export default function App() {
   });
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showTransitLayer, setShowTransitLayer] = useState(false);
+  const [showTownsLayer, setShowTownsLayer] = useState(false);
   const [selectedStation, setSelectedStation] = useState(null);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -511,6 +513,19 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      onClick={() => setShowTownsLayer((v) => !v)}
+                      aria-pressed={showTownsLayer}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                        showTownsLayer
+                          ? 'border-[#085A53] bg-[#E9F3F1] text-[#085A53]'
+                          : 'border-[#DCE5E3] bg-white text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
+                      }`}
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      {showTownsLayer ? '隱藏 20 鄉鎮' : '20 鄉鎮位置'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         setShowTransitLayer((v) => {
                           if (v) setSelectedStation(null);
@@ -542,7 +557,12 @@ export default function App() {
                     realmsDone={state.realmsDone}
                     townsDone={state.townsDone || {}}
                     onSelectRealm={setActiveRealmId}
+                    onSelectTown={(realmId, townId) => {
+                      setInitialTownId(townId);
+                      setActiveRealmId(realmId);
+                    }}
                     showTransit={showTransitLayer}
+                    showTowns={showTownsLayer}
                     selectedStationId={selectedStation?.id || null}
                     onSelectStation={(st) => setSelectedStation(st)}
                   />
