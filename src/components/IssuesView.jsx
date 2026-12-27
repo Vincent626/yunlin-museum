@@ -37,7 +37,7 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF5E6] px-3 py-1 text-xs font-black text-[#9A5B06] mb-2">
-            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> HEART 政策落地雲林・廊道縫合與跨鄉鎮串聯
+            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> 公民自主參與・雲林 HEART 願景與廊道縫合
           </span>
           <h1 className="flex items-center gap-2 text-2xl font-black text-[#16201F]">
             <MessageSquareHeart className="h-6 w-6 text-[#085A53] shrink-0" />
@@ -45,8 +45,8 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
           </h1>
           <p className="text-sm font-semibold text-[#5A6B69] mt-1">
             {count > 0
-              ? `你已支持 ${count} 項雲林 HEART 行動，並計入全站即時統計`
-              : '點選「我對這題有感」選出你最想在雲林優先實現的 HEART 政策方向'}
+              ? `你已自主標記 ${count} 項最有感的雲林行動，集體共鳴持續累積中`
+              : '從旅人與在地公民視角出發，點選「我對這題有感」匯聚你最關心的雲林方向'}
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53]">
