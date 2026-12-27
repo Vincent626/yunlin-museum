@@ -67,7 +67,7 @@ function EmaCard({
         <path d="M18.5 6 L14 22 M21.5 6 L26 22" stroke="#B33A2B" strokeWidth="2" strokeLinecap="round" />
       </svg>
 
-      {/* 3D Flip Container */}
+      {/* 3D Flip Container (no CSS filter/drop-shadow here so preserve-3d never flattens) */}
       <div
         onClick={(e) => {
           e.stopPropagation();
@@ -78,13 +78,17 @@ function EmaCard({
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
         }}
         className={`relative h-[132px] sm:h-[144px] w-full transition-transform duration-500 ${
-          isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : 'drop-shadow-sm hover:drop-shadow-md'
+          isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : ''
         }`}
       >
         {/* FRONT FACE (Shrine Stamp & Author) */}
         <div
-          style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between"
+          style={{
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            transform: 'rotateY(0deg)'
+          }}
+          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-sm"
         >
           <svg
             aria-hidden="true"
@@ -163,7 +167,7 @@ function EmaCard({
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)'
           }}
-          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between"
+          className="absolute inset-0 px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-md"
         >
           <svg
             aria-hidden="true"
