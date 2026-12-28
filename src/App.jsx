@@ -79,6 +79,7 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [showTransitLayer, setShowTransitLayer] = useState(false);
   const [showTownsLayer, setShowTownsLayer] = useState(false);
+  const [mapPerspective, setMapPerspective] = useState('2.5d');
   const [selectedStation, setSelectedStation] = useState(null);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -512,6 +513,26 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex rounded-xl bg-[#E9F3F1] p-0.5 border border-[#DCE5E3]" role="group" aria-label="主地圖視角切換">
+                      <button
+                        type="button"
+                        onClick={() => setMapPerspective('2.5d')}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-black transition cursor-pointer ${
+                          mapPerspective === '2.5d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69] hover:text-[#085A53]'
+                        }`}
+                      >
+                        <Compass className="h-3.5 w-3.5" /> 2.5D 探索
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMapPerspective('2d')}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-black transition cursor-pointer ${
+                          mapPerspective === '2d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69] hover:text-[#085A53]'
+                        }`}
+                      >
+                        <Map className="h-3.5 w-3.5" /> 2D 平面
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setShowTownsLayer((v) => !v)}
@@ -553,20 +574,32 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="w-full aspect-[16/10] sm:aspect-16/9 min-h-[220px] max-h-[460px] bg-[#EDF4F3]">
-                  <Yunlin2DMap
-                    realmsDone={state.realmsDone}
-                    townsDone={state.townsDone || {}}
-                    onSelectRealm={setActiveRealmId}
-                    onSelectTown={(realmId, townId) => {
-                      setInitialTownId(townId);
-                      setActiveRealmId(realmId);
-                    }}
-                    showTransit={showTransitLayer}
-                    showTowns={showTownsLayer}
-                    selectedStationId={selectedStation?.id || null}
-                    onSelectStation={(st) => setSelectedStation(st)}
-                  />
+                <div
+                  className="relative w-full aspect-[16/10] sm:aspect-16/9 min-h-[220px] max-h-[460px] overflow-hidden bg-gradient-to-b from-[#D7EAE6] to-[#EDF4F3]"
+                  style={{ perspective: '960px' }}
+                >
+                  <div
+                    className="w-full h-full transition-transform duration-500 ease-out origin-center"
+                    style={
+                      mapPerspective === '2.5d'
+                        ? { transform: 'rotateX(22deg) scale(1.06)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
+                        : { transform: 'rotateX(0deg) scale(1)' }
+                    }
+                  >
+                    <Yunlin2DMap
+                      realmsDone={state.realmsDone}
+                      townsDone={state.townsDone || {}}
+                      onSelectRealm={setActiveRealmId}
+                      onSelectTown={(realmId, townId) => {
+                        setInitialTownId(townId);
+                        setActiveRealmId(realmId);
+                      }}
+                      showTransit={showTransitLayer}
+                      showTowns={showTownsLayer}
+                      selectedStationId={selectedStation?.id || null}
+                      onSelectStation={(st) => setSelectedStation(st)}
+                    />
+                  </div>
                 </div>
 
                 {showTransitLayer && (
