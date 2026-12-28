@@ -44,23 +44,43 @@ import AdminSpotsModal from './components/AdminSpotsModal';
 class TabErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, errorMsg: '' };
   }
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMsg: error?.message ? String(error.message) : '' };
+  }
+  async handleHardReload() {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch {
+      // ignore
+    }
+    window.location.reload();
   }
   render() {
     if (this.state.hasError) {
       return (
         <div className="mx-auto max-w-md my-12 rounded-3xl bg-white border border-[#E0E8E6] p-6 text-center shadow-sm space-y-3">
           <div className="text-base font-black text-[#085A53]">頁面載入遇到暫時性狀況</div>
-          <p className="text-xs text-[#5A6B69]">請點擊下方按鈕重新整理，以載入最新版本。</p>
+          <p className="text-xs text-[#5A6B69]">請點擊下方按鈕清除舊快取並重新整理。</p>
+          {this.state.errorMsg && (
+            <p className="text-[11px] font-mono text-[#B33A2B] bg-[#FEF5E6] rounded-lg px-2.5 py-1.5 break-all">
+              {this.state.errorMsg}
+            </p>
+          )}
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => this.handleHardReload()}
             className="rounded-xl bg-[#085A53] px-5 py-2 text-xs font-black text-white cursor-pointer"
           >
-            重新載入
+            清除快取並重新載入
           </button>
         </div>
       );
