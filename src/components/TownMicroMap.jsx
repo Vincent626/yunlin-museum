@@ -230,20 +230,6 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
   // Radar center origin: real GPS if active, otherwise first spot of the town
   const radarOrigin = userPos ? { lat: userPos.lat, lng: userPos.lng } : { lat: spots[0].lat, lng: spots[0].lng };
 
-  const station25d = DOULIU_SPOTS[0].pos25d;
-  const taiping25d = DOULIU_SPOTS[1].pos25d;
-  const xinxing25d = DOULIU_SPOTS[2].pos25d;
-  const xingqi25d = DOULIU_SPOTS[3].pos25d;
-  const yunzhong25d = DOULIU_SPOTS[4].pos25d;
-  const farmers25d = DOULIU_SPOTS[5].pos25d;
-
-  const station2d = DOULIU_SPOTS[0].pos2d;
-  const taiping2d = DOULIU_SPOTS[1].pos2d;
-  const xinxing2d = DOULIU_SPOTS[2].pos2d;
-  const xingqi2d = DOULIU_SPOTS[3].pos2d;
-  const yunzhong2d = DOULIU_SPOTS[4].pos2d;
-  const farmers2d = DOULIU_SPOTS[5].pos2d;
-
   return (
     <div className="mb-4 rounded-2xl border border-[#DCE5E3] bg-[#F8FBFA] p-3.5 sm:p-4">
       {/* Header & Mode Switch */}
