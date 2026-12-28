@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { REALMS, TOWNS_20 } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
+import ExhibitionHall from './ExhibitionHall';
 
 const MOTTOS = [
   '中央高度 × 國際視野 × 在地人才 × 新世代戰力',
@@ -180,7 +181,17 @@ function drawRealmGlyph(ctx, id, cx, cy, color) {
   ctx.restore();
 }
 
-export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, onSaveCard, onToast }) {
+export default function NutPassView({
+  card,
+  realmsDone,
+  townsDone = {},
+  blessingsCount = 0,
+  onExploreTown,
+  lineUser,
+  onLineLogout,
+  onSaveCard,
+  onToast
+}) {
   const cvRef = useRef(null);
   const cardWrapRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -1094,6 +1105,14 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
             : '體驗版為隨機 4 碼體驗號（僅存於本機）；登入 LINE 可領取全縣唯一官方流水號 YL-XXXXX 與雲端存檔。'}
         </p>
       </section>
+
+      {/* Online Exhibition Hall (2026-2027 Annual Showcase + 4x6 24 Badges) */}
+      <ExhibitionHall
+        realmsDone={realmsDone}
+        townsDone={townsDone}
+        blessingsCount={blessingsCount}
+        onExploreTown={onExploreTown}
+      />
 
       {/* Mobile / LINE Long-Press Save Modal */}
       {saveSheet && (

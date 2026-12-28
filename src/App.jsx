@@ -831,6 +831,13 @@ export default function App() {
           <NutPassView
             card={state.card}
             realmsDone={state.realmsDone}
+            townsDone={state.townsDone || {}}
+            blessingsCount={(state.blessings || []).length}
+            onExploreTown={(realmId, townId) => {
+              setTab('home');
+              setInitialTownId(townId || null);
+              setActiveRealmId(realmId);
+            }}
             lineUser={lineUser}
             onLineLogout={handleLineLogout}
             onSaveCard={handleSaveCard}
