@@ -220,13 +220,6 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
     }
   }, [distanceInfo?.arrived, selected.id]);
 
-  const userProjected = useMemo(() => {
-    if (!userPos) return null;
-    const p2d = projectTo2D(userPos.lat, userPos.lng);
-    const p25d = projectTo25D(userPos.lat, userPos.lng);
-    return { p2d, p25d, inBounds: p2d.inBounds };
-  }, [userPos]);
-
   // Radar center origin: real GPS if active, otherwise first spot of the town
   const radarOrigin = userPos ? { lat: userPos.lat, lng: userPos.lng } : { lat: spots[0].lat, lng: spots[0].lng };
 
