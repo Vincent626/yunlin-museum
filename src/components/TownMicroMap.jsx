@@ -182,7 +182,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
   const [heading, setHeading] = useState(null); // 0..360 deg from North
-  const [followHeading, setFollowHeading] = useState(false);
+  const [followHeading, setFollowHeading] = useState(true);
   const [guidingId, setGuidingId] = useState(null);
   const watchIdRef = useRef(null);
   const vibratedSpotsRef = useRef({});
@@ -201,8 +201,25 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
     }
   }
 
+  async function requestCompassPermissionIfNeeded() {
+    try {
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        const res = await DeviceOrientationEvent.requestPermission();
+        return res === 'granted';
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function handleGuideMe() {
     setGuidingId(selected.id);
+    setFollowHeading(true);
+    requestCompassPermissionIfNeeded();
     if (mode === '2d') {
       setMode('radar');
     }
@@ -234,16 +251,8 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   }, []);
 
   async function enableCompass() {
-    try {
-      if (
-        typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function'
-      ) {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res !== 'granted') return;
-      }
-      setFollowHeading((v) => !v);
-    } catch {
+    const ok = await requestCompassPermissionIfNeeded();
+    if (ok) {
       setFollowHeading((v) => !v);
     }
   }
