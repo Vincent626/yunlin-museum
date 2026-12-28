@@ -1078,19 +1078,11 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           onClick={(e) => e.target === e.currentTarget && closeSaveSheet()}
         >
           <div className="w-full max-w-md max-h-[90dvh] overflow-hidden flex flex-col rounded-3xl bg-white shadow-2xl border border-[#DCE5E3] text-center">
-            <div className="flex-1 overflow-y-auto p-5 space-y-3">
-            <h2 className="inline-flex items-center justify-center gap-2 text-lg font-black text-[#16201F]">
-              <Download className="h-5 w-5 text-[#085A53] shrink-0" />
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5">
+            <h2 className="flex items-center justify-center gap-1.5 text-base sm:text-lg font-black text-[#16201F]">
+              <Download className="h-4 w-4 sm:h-5 sm:w-5 text-[#085A53] shrink-0" />
               <span>儲存堅果證到手機相簿</span>
             </h2>
-            <p className="text-xs font-semibold text-[#5A6B69]">
-              請 <strong>長按下方圖片</strong> 選擇「加入照片／儲存圖片」，或點「儲存影像／分享」即可存進相簿
-            </p>
-            {saveSheet.isInApp && (
-              <div className="rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-3 py-2 text-[11px] font-bold text-[#9A5B06] leading-relaxed">
-                偵測到您正在使用 App 內建瀏覽器（LINE / IG / Threads）：若無法直接點擊「另存檔案」，請<strong>直接長按圖片</strong>儲存，或用系統瀏覽器開啟本頁即可一鍵下載。
-              </div>
-            )}
             <img
               src={saveSheet.serverUrl || saveSheet.url}
               alt={saveSheet.filename}
@@ -1102,13 +1094,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 正在產生相簿專用圖檔連結…
               </p>
             )}
-            <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-3 text-left text-[11px] font-semibold text-[#5A6B69] space-y-1">
-              <div className="font-extrabold text-[#085A53]">各裝置存相簿操作說明</div>
-              <p>1. <strong>iPhone</strong>：點「儲存影像 / 分享」→「儲存影像」，或長按圖片選「加入『照片』」。</p>
-              <p>2. <strong>Android</strong>：點「另存檔案」即自動存入相簿與下載資料夾。</p>
-              <p>3. <strong>LINE / IG / Threads</strong>：長按上方圖片儲存，或點「純圖片頁長按存相簿」。</p>
-            </div>
-            <div className="flex flex-wrap gap-2 justify-center pt-1">
+            <div className="flex flex-wrap gap-2 justify-center pt-0.5">
               {saveSheet.canShareFile && (
                 <button
                   type="button"
@@ -1152,6 +1138,10 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
               >
                 關閉
               </button>
+            </div>
+            <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-2.5 text-left text-[11px] font-semibold text-[#5A6B69] space-y-1">
+              <p><strong>iPhone</strong>：點「儲存影像 / 分享」→「儲存影像」，或長按圖片「加入照片」。</p>
+              <p><strong>Android</strong>：點「另存檔案」；若用 LINE 建議點「用瀏覽器開啟存圖」或直接長按圖片儲存。</p>
             </div>
             </div>
           </div>
