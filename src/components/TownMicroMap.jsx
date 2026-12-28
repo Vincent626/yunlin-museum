@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   Radar
 } from 'lucide-react';
+import PokemonStyleMap from './PokemonStyleMap';
 
 // Real WGS84 coordinates in central Douliu
 const DOULIU_BOUNDS = {
@@ -36,7 +37,9 @@ const DOULIU_SPOTS = [
     hours: '全天開放',
     query: '斗六火車站',
     lat: 23.7117,
-    lng: 120.5411
+    lng: 120.5411,
+    pos25d: { x: 162, y: 126 },
+    pos2d: { x: 100, y: 102 }
   },
   {
     id: 'taiping',
@@ -49,7 +52,9 @@ const DOULIU_SPOTS = [
     hours: '建議 09:00–21:00（夜間花燈亮起）',
     query: '雲林縣斗六市太平老街',
     lat: 23.7089,
-    lng: 120.5435
+    lng: 120.5435,
+    pos25d: { x: 266, y: 104 },
+    pos2d: { x: 245, y: 92 }
   },
   {
     id: 'xinxing',
@@ -62,7 +67,9 @@ const DOULIU_SPOTS = [
     hours: '建議 06:00–20:30',
     query: '斗六新興宮',
     lat: 23.7076,
-    lng: 120.5438
+    lng: 120.5438,
+    pos25d: { x: 274, y: 192 },
+    pos2d: { x: 275, y: 204 }
   },
   {
     id: 'xingqi',
@@ -75,7 +82,9 @@ const DOULIU_SPOTS = [
     hours: '建議 09:00–17:00',
     query: '斗六行啟紀念館',
     lat: 23.7066,
-    lng: 120.5476
+    lng: 120.5476,
+    pos25d: { x: 382, y: 126 },
+    pos2d: { x: 400, y: 96 }
   },
   {
     id: 'yunzhong',
@@ -90,7 +99,9 @@ const DOULIU_SPOTS = [
     hours: '建議 10:00–18:00',
     query: '斗六雲中街生活聚落',
     lat: 23.7058,
-    lng: 120.5469
+    lng: 120.5469,
+    pos25d: { x: 388, y: 196 },
+    pos2d: { x: 425, y: 200 }
   },
   {
     id: 'farmers',
@@ -105,7 +116,9 @@ const DOULIU_SPOTS = [
     hours: '建議 08:30–17:00（平日／活動日）',
     query: '雲林縣斗六市農會',
     lat: 23.7071,
-    lng: 120.5408
+    lng: 120.5408,
+    pos25d: { x: 148, y: 194 },
+    pos2d: { x: 138, y: 204 }
   }
 ];
 
@@ -293,19 +306,19 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   // Radar center origin: real GPS if active, otherwise Douliu Station
   const radarOrigin = userPos ? { lat: userPos.lat, lng: userPos.lng } : { lat: DOULIU_SPOTS[0].lat, lng: DOULIU_SPOTS[0].lng };
 
-  const station25d = projectTo25D(DOULIU_SPOTS[0].lat, DOULIU_SPOTS[0].lng);
-  const taiping25d = projectTo25D(DOULIU_SPOTS[1].lat, DOULIU_SPOTS[1].lng);
-  const xinxing25d = projectTo25D(DOULIU_SPOTS[2].lat, DOULIU_SPOTS[2].lng);
-  const xingqi25d = projectTo25D(DOULIU_SPOTS[3].lat, DOULIU_SPOTS[3].lng);
-  const yunzhong25d = projectTo25D(DOULIU_SPOTS[4].lat, DOULIU_SPOTS[4].lng);
-  const farmers25d = projectTo25D(DOULIU_SPOTS[5].lat, DOULIU_SPOTS[5].lng);
+  const station25d = DOULIU_SPOTS[0].pos25d;
+  const taiping25d = DOULIU_SPOTS[1].pos25d;
+  const xinxing25d = DOULIU_SPOTS[2].pos25d;
+  const xingqi25d = DOULIU_SPOTS[3].pos25d;
+  const yunzhong25d = DOULIU_SPOTS[4].pos25d;
+  const farmers25d = DOULIU_SPOTS[5].pos25d;
 
-  const station2d = projectTo2D(DOULIU_SPOTS[0].lat, DOULIU_SPOTS[0].lng);
-  const taiping2d = projectTo2D(DOULIU_SPOTS[1].lat, DOULIU_SPOTS[1].lng);
-  const xinxing2d = projectTo2D(DOULIU_SPOTS[2].lat, DOULIU_SPOTS[2].lng);
-  const xingqi2d = projectTo2D(DOULIU_SPOTS[3].lat, DOULIU_SPOTS[3].lng);
-  const yunzhong2d = projectTo2D(DOULIU_SPOTS[4].lat, DOULIU_SPOTS[4].lng);
-  const farmers2d = projectTo2D(DOULIU_SPOTS[5].lat, DOULIU_SPOTS[5].lng);
+  const station2d = DOULIU_SPOTS[0].pos2d;
+  const taiping2d = DOULIU_SPOTS[1].pos2d;
+  const xinxing2d = DOULIU_SPOTS[2].pos2d;
+  const xingqi2d = DOULIU_SPOTS[3].pos2d;
+  const yunzhong2d = DOULIU_SPOTS[4].pos2d;
+  const farmers2d = DOULIU_SPOTS[5].pos2d;
 
   return (
     <div className="mb-4 rounded-2xl border border-[#DCE5E3] bg-[#F8FBFA] p-3.5 sm:p-4">
@@ -586,194 +599,15 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
             </g>
           </svg>
         ) : (
-          /* 2.5D / 2D Map SVG View */
-          <svg viewBox="0 0 540 280" className="w-full h-auto block select-none" aria-label={`${townName}雙視角探索地圖`}>
-            <defs>
-              <filter id="townShadow" x="-15%" y="-15%" width="130%" height="140%">
-                <feDropShadow dx="0" dy="6" stdDeviation="4" floodColor="#085A53" floodOpacity="0.16" />
-              </filter>
-            </defs>
-
-            {is25d ? (
-              <g>
-                <polygon
-                  points="275,54 472,148 275,248 78,148"
-                  fill="#12703C"
-                  opacity="0.14"
-                  transform="translate(0, 14)"
-                />
-                <polygon
-                  points="275,54 472,148 275,248 78,148"
-                  fill="#E3F2EC"
-                  stroke="#8BB7AA"
-                  strokeWidth="2.5"
-                  filter="url(#townShadow)"
-                />
-                <path
-                  d={`M${station25d.x},${station25d.y} L${taiping25d.x},${taiping25d.y} L${xingqi25d.x},${xingqi25d.y} L${yunzhong25d.x},${yunzhong25d.y} M${taiping25d.x},${taiping25d.y} L${xinxing25d.x},${xinxing25d.y} L${farmers25d.x},${farmers25d.y}`}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d={`M${station25d.x},${station25d.y} L${taiping25d.x},${taiping25d.y} L${xingqi25d.x},${xingqi25d.y} L${yunzhong25d.x},${yunzhong25d.y} M${taiping25d.x},${taiping25d.y} L${xinxing25d.x},${xinxing25d.y} L${farmers25d.x},${farmers25d.y}`}
-                  fill="none"
-                  stroke="#E79A2E"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 6"
-                  strokeLinecap="round"
-                />
-              </g>
-            ) : (
-              <g>
-                <rect x="0" y="0" width="540" height="280" fill="#F4F8F7" />
-                <g stroke="#E1ECE9" strokeWidth="1">
-                  <line x1="0" y1="70" x2="540" y2="70" />
-                  <line x1="0" y1="140" x2="540" y2="140" />
-                  <line x1="0" y1="210" x2="540" y2="210" />
-                  <line x1="135" y1="0" x2="135" y2="280" />
-                  <line x1="270" y1="0" x2="270" y2="280" />
-                  <line x1="405" y1="0" x2="405" y2="280" />
-                </g>
-                <path
-                  d={`M${station2d.x},${station2d.y} L${taiping2d.x},${taiping2d.y} L${xingqi2d.x},${xingqi2d.y} L${yunzhong2d.x},${yunzhong2d.y} M${taiping2d.x},${taiping2d.y} L${xinxing2d.x},${xinxing2d.y} L${farmers2d.x},${farmers2d.y}`}
-                  fill="none"
-                  stroke="#085A53"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity="0.72"
-                />
-              </g>
-            )}
-
-            {userProjected?.inBounds && (
-              <line
-                x1={is25d ? userProjected.p25d.x : userProjected.p2d.x}
-                y1={is25d ? userProjected.p25d.y : userProjected.p2d.y}
-                x2={is25d ? projectTo25D(selected.lat, selected.lng).x : projectTo2D(selected.lat, selected.lng).x}
-                y2={is25d ? projectTo25D(selected.lat, selected.lng).y : projectTo2D(selected.lat, selected.lng).y}
-                stroke="#E79A2E"
-                strokeWidth="2.5"
-                strokeDasharray="4 4"
-              />
-            )}
-
-            {DOULIU_SPOTS.map((spot) => {
-              const pt = is25d ? projectTo25D(spot.lat, spot.lng) : projectTo2D(spot.lat, spot.lng);
-              const active = spot.id === selected.id;
-              const matchesFilter = scanFilter === 'all' || spot.kind === scanFilter;
-              const isQuest = spot.kind === 'quest';
-              const isShop = spot.kind === 'shop';
-              const badgeFill = isQuest ? '#D94E28' : isShop ? '#12703C' : '#085A53';
-
-              return (
-                <g
-                  key={spot.id}
-                  transform={`translate(${pt.x}, ${pt.y})`}
-                  onClick={() => setSelectedId(spot.id)}
-                  opacity={matchesFilter ? 1 : 0.24}
-                  className="cursor-pointer transition-opacity"
-                >
-                  <ellipse
-                    cx="0"
-                    cy="6"
-                    rx={active ? 18 : 13}
-                    ry={active ? 9 : 6}
-                    fill={active ? '#E79A2E' : badgeFill}
-                    opacity={active ? 0.38 : 0.2}
-                  />
-
-                  {is25d ? (
-                    <g transform={active ? 'translate(0, -6)' : 'translate(0, -2)'}>
-                      <rect
-                        x="-14"
-                        y="-30"
-                        width="28"
-                        height="26"
-                        rx="10"
-                        fill={badgeFill}
-                        stroke="#FFFFFF"
-                        strokeWidth={active ? 3 : 2}
-                      />
-                      <polygon points="-5,-5 5,-5 0,2" fill={badgeFill} />
-                      <text x="0" y="-12" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">
-                        {spot.symbol}
-                      </text>
-                    </g>
-                  ) : (
-                    <g>
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r={active ? 15 : 12}
-                        fill={badgeFill}
-                        stroke="#FFFFFF"
-                        strokeWidth={active ? 3 : 2}
-                      />
-                      <text x="0" y="5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
-                        {spot.symbol}
-                      </text>
-                    </g>
-                  )}
-
-                  <g transform={`translate(0, ${is25d ? 20 : 25})`}>
-                    <rect
-                      x="-44"
-                      y="-10"
-                      width="88"
-                      height="18"
-                      rx="9"
-                      fill={active ? '#085A53' : '#FFFFFF'}
-                      stroke={active ? '#E79A2E' : '#DCE5E3'}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x="0"
-                      y="2.5"
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontWeight="800"
-                      fill={active ? '#FFFFFF' : '#16201F'}
-                    >
-                      {spot.name.replace(/（.*?）/g, '')}
-                    </text>
-                  </g>
-                </g>
-              );
-            })}
-
-            {(() => {
-              const p = userProjected?.inBounds
-                ? is25d
-                  ? userProjected.p25d
-                  : userProjected.p2d
-                : is25d
-                ? { x: station25d.x - 28, y: station25d.y - 8 }
-                : { x: station2d.x - 26, y: station2d.y - 12 };
-              return (
-                <g transform={`translate(${p.x}, ${p.y})`}>
-                  {userProjected?.inBounds && (
-                    <circle cx="0" cy="0" r="22" fill="#E79A2E" opacity="0.25">
-                      <animate attributeName="r" values="14;26;14" dur="1.8s" repeatCount="indefinite" />
-                      <animate attributeName="opacity" values="0.35;0.05;0.35" dur="1.8s" repeatCount="indefinite" />
-                    </circle>
-                  )}
-                  <circle cx="0" cy="0" r="14" fill="#FEF5E6" stroke="#E79A2E" strokeWidth="2.5" />
-                  <image
-                    href="/yunlin-peanut-head.png"
-                    x="-12"
-                    y="-12"
-                    width="24"
-                    height="24"
-                    clipPath="circle(12px at 12px 12px)"
-                  />
-                </g>
-              );
-            })()}
-          </svg>
+          /* Real-street Pokémon-GO-style 2.5D / 2D Map */
+          <PokemonStyleMap
+            spots={DOULIU_SPOTS}
+            selectedSpot={selected}
+            scanFilter={scanFilter}
+            mode={mode}
+            userPos={userPos}
+            onSelectSpot={setSelectedId}
+          />
         )}
       </div>
 
