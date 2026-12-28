@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   X,
-  Send,
+  Search,
   Sparkles,
   Compass,
   Map,
   TrainFront,
   BadgeCheck,
   ExternalLink,
-  Navigation,
   Stamp
 } from 'lucide-react';
 import { TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN } from '../data/yunlin';
@@ -135,7 +134,7 @@ function buildAgentReply(rawText) {
 
   // Default helpful response
   return {
-    text: '嗨！我是「雲林小堅果」，雲林在地・小小堅果・大大力量！\n你可以直接問我任何鄉鎮名稱（例如：斗六、虎尾、北港、西螺、古坑），或問我高鐵公車怎麼搭、親子推薦、怎麼存堅果證喔！',
+    text: '找不到對應的關鍵字～你可以直接輸入雲林 20 鄉鎮名稱（例如：斗六、虎尾、北港、西螺、古坑），或直接點選下方快速主題按鈕！',
     actions: [
       { label: '開啟地圖好行圖層', type: 'enableTransit' },
       { label: '從斗六首發開始', type: 'openTown', realmId: 'lin', townId: 'douliu' },
@@ -156,7 +155,7 @@ export default function PeanutAgentWidget({
   const [messages, setMessages] = useState([
     {
       role: 'agent',
-      text: '嗨！我是「雲林小堅果」帶路小隊長～想知道哪個鄉鎮怎麼去、無車族怎麼搭好行、或帶長輩去哪玩，直接問我或點下方捷徑！',
+      text: '嗨！我是「雲林小堅果」帶路小隊長～請點選下方主題，或輸入鄉鎮名／關鍵字快查行程與禮物！',
       actions: [
         { label: '無車族怎麼玩？', type: 'prompt', query: '搭高鐵怎麼玩？' },
         { label: '斗六首發任務', type: 'openTown', realmId: 'lin', townId: 'douliu' }
@@ -245,18 +244,18 @@ export default function PeanutAgentWidget({
           />
           <div className="text-left leading-tight">
             <div className="text-[11px] font-black text-[#12703C] flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-[#F59A23]" /> 問小堅果
+              <Sparkles className="h-3 w-3 text-[#F59A23]" /> 小堅果導覽
             </div>
-            <div className="text-[10px] font-bold text-[#5A6B69] hidden sm:block">導覽・交通小助手</div>
+            <div className="text-[10px] font-bold text-[#5A6B69] hidden sm:block">行程・交通快查</div>
           </div>
         </button>
       )}
 
-      {/* Agent Chat Drawer / Panel */}
+      {/* Quick Guide Drawer / Panel */}
       {open && (
         <div
           role="dialog"
-          aria-label="雲林小堅果 Web Agent"
+          aria-label="雲林小堅果行程導覽小幫手"
           className="fixed bottom-20 md:bottom-6 right-3 sm:right-5 z-50 w-[calc(100vw-24px)] max-w-[370px] max-h-[74dvh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl border-2 border-[#12703C]"
         >
           {/* Header */}
@@ -268,7 +267,7 @@ export default function PeanutAgentWidget({
                 className="h-11 w-11 rounded-full bg-[#FFF8EB] object-cover shrink-0 border-2 border-[#FEC98A]"
               />
               <div className="min-w-0">
-                <div className="text-sm font-black truncate">雲林小堅果 Web Agent</div>
+                <div className="text-sm font-black truncate">雲林小堅果｜導覽小幫手</div>
                 <div className="text-[10px] font-bold text-[#FEC98A] truncate">
                   雲林在地・小小堅果・大大力量
                 </div>
@@ -337,7 +336,7 @@ export default function PeanutAgentWidget({
             ))}
           </div>
 
-          {/* Input */}
+          {/* Keyword Quick Search Input */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -349,15 +348,15 @@ export default function PeanutAgentWidget({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="輸入鄉鎮名或問怎麼搭車、去哪玩…"
+              placeholder="搜鄉鎮或關鍵字（如：北港、高鐵、咖啡）"
               className="flex-1 min-w-0 rounded-xl border border-[#DCE5E3] bg-[#F8FBFA] px-3 py-2 text-xs font-semibold text-[#16201F] focus:border-[#12703C] focus:outline-none"
             />
             <button
               type="submit"
-              aria-label="送出問題"
+              aria-label="搜尋導覽資訊"
               className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F59A23] text-white hover:bg-[#C97D16] transition cursor-pointer"
             >
-              <Send className="h-4 w-4" />
+              <Search className="h-4 w-4" />
             </button>
           </form>
         </div>

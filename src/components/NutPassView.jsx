@@ -380,9 +380,20 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, W, 10);
 
+    const isLineBound = Boolean(lineUser);
     ctx.fillStyle = accent;
     ctx.font = '800 20px "Noto Sans TC", sans-serif';
-    ctx.fillText(isSSR ? 'SSR EDITION・SIX REALMS OF YUNLIN' : 'SIX REALMS OF YUNLIN・2026', 54, 66);
+    ctx.fillText(
+      isSSR
+        ? isLineBound
+          ? 'SSR EDITION・LINE VERIFIED・SIX REALMS'
+          : 'SSR PREVIEW・SIX REALMS OF YUNLIN'
+        : isLineBound
+        ? 'LINE VERIFIED・SIX REALMS OF YUNLIN'
+        : 'PREVIEW・SIX REALMS OF YUNLIN',
+      54,
+      66
+    );
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 58px "Noto Sans TC", sans-serif';
@@ -394,9 +405,9 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fillStyle = ink;
     ctx.font = '900 38px "Noto Sans TC", sans-serif';
     ctx.fillText('雲林堅果證', 80, 212);
-    ctx.fillStyle = '#085A53';
+    ctx.fillStyle = isLineBound ? '#085A53' : '#7E6E5C';
     ctx.font = '900 18px "Noto Sans TC", sans-serif';
-    ctx.fillText(`證號 NO.${displaySerial}`, 80, 240);
+    ctx.fillText(isLineBound ? `官方流水號 ${displaySerial}` : `體驗號 NO.${displaySerial}`, 80, 240);
 
     // Prominent Serial Pill next to badge (or before SSR badge)
     if (isSSR) {
@@ -412,18 +423,18 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
       ctx.textAlign = 'center';
       ctx.fillText('SSR', 523, 214);
       ctx.font = '800 12px "Noto Sans TC", sans-serif';
-      ctx.fillText('六境全制霸', 523, 234);
+      ctx.fillText(isLineBound ? 'LINE 認證制霸' : '六境全制霸', 523, 234);
       ctx.textAlign = 'left';
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillStyle = isLineBound ? 'rgba(6, 199, 85, 0.24)' : 'rgba(255,255,255,0.14)';
       roundRectPath(ctx, 454, 174, 248, 70, 14);
       ctx.fill();
-      ctx.fillStyle = '#FFD23F';
-      ctx.font = '800 14px "Noto Sans TC", sans-serif';
-      ctx.fillText('SERIAL NUMBER', 474, 200);
+      ctx.fillStyle = isLineBound ? '#86EFAC' : '#FFD23F';
+      ctx.font = '800 13px "Noto Sans TC", sans-serif';
+      ctx.fillText(isLineBound ? 'LINE VERIFIED・官方唯一號' : 'GUEST PREVIEW・體驗證號', 472, 200);
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 24px "Noto Sans TC", sans-serif';
-      ctx.fillText(`NO.${displaySerial}`, 474, 230);
+      ctx.fillText(isLineBound ? displaySerial : `NO.${displaySerial}`, 472, 230);
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
@@ -567,7 +578,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
     ctx.fillStyle = ctx.createPattern(grainCanvas, 'repeat');
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-  }, [name, town, role, theme, motto, serial, displaySerial, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, isSSR, tierName, grainCanvas]);
+  }, [name, town, role, theme, motto, serial, displaySerial, lineUser, photoImg, photoZoom, photoPan, logoImg, realmsDone, stars, isSSR, tierName, grainCanvas]);
 
   function handleFileChange(e) {
     const f = e.target.files?.[0];
@@ -1024,7 +1035,15 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 <Smartphone className="h-3.5 w-3.5" /> 開啟陀螺儀閃卡
               </button>
             )}
-            <span className="text-xs font-extrabold text-[#085A53]">證號 NO.{displaySerial}</span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                lineUser
+                  ? 'bg-[#E9F3F1] text-[#085A53] border border-[#085A53]/30'
+                  : 'bg-[#F5F7F6] text-[#5A6B69] border border-[#DCE5E3]'
+              }`}
+            >
+              {lineUser ? `官方流水號 ${displaySerial}` : `體驗號 NO.${displaySerial}`}
+            </span>
           </div>
         </div>
 
@@ -1068,6 +1087,11 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           {isSSR
             ? 'SSR 六境閃卡已啟動：移動滑鼠或傾斜手機即可觀看雷射折射光影！'
             : `再完成 ${6 - stars} 個境的任一鄉鎮任務，即可解鎖 SSR 動態閃卡邊框！`}
+        </p>
+        <p className="mt-1.5 text-[11px] font-semibold text-[#5A6B69]">
+          {lineUser
+            ? `已登入 LINE 官方認證（${lineUser.serial}）：全縣唯一遞增流水號＋跨裝置雲端存檔。`
+            : '體驗版為隨機 4 碼體驗號（僅存於本機）；登入 LINE 可領取全縣唯一官方流水號 YL-XXXXX 與雲端存檔。'}
         </p>
       </section>
 
