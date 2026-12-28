@@ -90,7 +90,7 @@ export default function AdminSpotsModal({ onClose, onApprovedChange, onToast }) 
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-lg font-black text-[#16201F]">SPOT 任務點審核後台（管理員限定）</h2>
+                <h2 className="text-lg font-black text-[#16201F]">合作據點審核後台（管理員限定）</h2>
                 <p className="text-xs font-semibold text-[#5A6B69]">
                   已驗證 LINE 管理員身分，僅您本人可見此介面
                 </p>
@@ -109,7 +109,7 @@ export default function AdminSpotsModal({ onClose, onApprovedChange, onToast }) 
             <div className="py-10 text-center text-sm font-bold text-[#5A6B69]">載入申請清單中…</div>
           ) : apps.length === 0 ? (
             <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-8 text-center text-sm font-bold text-[#5A6B69]">
-              目前尚無店家申請 SPOT 紀錄。
+              目前尚無合作店家進駐申請紀錄。
             </div>
           ) : (
             <div className="space-y-3">

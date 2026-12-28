@@ -953,7 +953,7 @@ export default function App() {
             onClick={() => setSpotApplyOpen(true)}
             className="hover:underline text-[#12703C] cursor-pointer"
           >
-            店家申請 SPOT
+            合作店家進駐申請
           </button>
           {lineUser?.isAdmin && (
             <>
@@ -963,7 +963,7 @@ export default function App() {
                 onClick={() => setAdminSpotsOpen(true)}
                 className="hover:underline text-[#B33A2B] font-black cursor-pointer"
               >
-                SPOT 審核後台
+                據點審核後台
               </button>
             </>
           )}

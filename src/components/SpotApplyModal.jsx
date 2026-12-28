@@ -39,7 +39,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
       });
       if (!r.ok) throw new Error('submit_failed');
       setDone(true);
-      onToast?.('已送出 SPOT 任務點申請，待團隊審核後上線！');
+      onToast?.('已送出合作據點申請，待團隊審核後上線！');
     } catch {
       onToast?.('送出失敗，請稍後再試');
     } finally {
@@ -68,9 +68,9 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
               <Store className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-lg font-black text-[#16201F]">店家申請加入 SPOT 任務點</h2>
+              <h2 className="text-lg font-black text-[#16201F]">申請成為雲林小堅果合作據點</h2>
               <p className="text-xs font-semibold text-[#5A6B69]">
-                免費加入全縣 20 鄉鎮 2.5D 探索地圖，審核通過即上架
+                免費登上全縣 20 鄉鎮探索地圖，讓小堅果帶旅人走進店裡！
               </p>
             </div>
           </div>
@@ -78,7 +78,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
           {done ? (
             <div className="rounded-2xl bg-[#E9F3F1] border border-[#085A53]/25 p-5 text-center space-y-3">
               <CheckCircle2 className="h-10 w-10 text-[#12703C] mx-auto" />
-              <div className="text-base font-black text-[#085A53]">已收到您的 SPOT 申請！</div>
+              <div className="text-base font-black text-[#085A53]">已收到您的合作據點申請！</div>
               <p className="text-xs text-[#5A6B69] leading-relaxed">
                 審核小組將確認門市地址與營業資訊，通過後就會自動顯示在該鄉鎮的 2.5D 街道地圖與堅果雷達中。
               </p>
@@ -199,7 +199,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#12703C] px-4 py-2.5 text-sm font-black text-white hover:bg-[#0E572E] disabled:opacity-60 transition cursor-pointer"
               >
                 <Send className="h-4 w-4" />
-                {submitting ? '送出中…' : '送出 SPOT 申請'}
+                {submitting ? '送出中…' : '送出進駐申請'}
               </button>
             </form>
           )}
