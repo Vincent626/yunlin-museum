@@ -253,26 +253,6 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
     setUserPos(null);
   }
 
-  function toggleDemoWalk() {
-    if (userPos?.simulated) {
-      setUserPos(null);
-      setGpsStatus('idle');
-      return;
-    }
-    if (watchIdRef.current != null && navigator.geolocation) {
-      navigator.geolocation.clearWatch(watchIdRef.current);
-      watchIdRef.current = null;
-    }
-    setGpsStatus('watching');
-    setUserPos({
-      lat: selected.lat + 0.0005,
-      lng: selected.lng - 0.0004,
-      accuracy: 8,
-      speed: 1.1,
-      simulated: true
-    });
-  }
-
   const distanceInfo = useMemo(() => {
     if (!userPos) return null;
     const meters = haversineMeters(userPos.lat, userPos.lng, selected.lat, selected.lng);
@@ -423,7 +403,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                   {gpsStatus === 'watching'
                     ? '正在搜尋手機 GPS 訊號…'
                     : gpsStatus === 'denied'
-                    ? '無法取得定位權限（請在瀏覽器開啟定位，或點右側模擬測試）'
+                    ? '未取得定位權限（請於瀏覽器允許位置權限後點右側重新開啟）'
                     : gpsStatus === 'unsupported'
                     ? '此瀏覽器不支援 GPS 定位'
                     : '開啟 GPS 後即時顯示「距離與方位」，到點自動震動提醒'}
@@ -437,7 +417,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                   }`}
                 >
                   <Flag className="h-3 w-3" />
-                  {distanceInfo?.arrived ? '已抵達定點！' : userPos.simulated ? '模擬現場雷達' : 'GPS 即時追蹤'}
+                  {distanceInfo?.arrived ? '已抵達定點！' : 'GPS 即時追蹤'}
                 </span>
                 <span className="text-sm font-black text-white">
                   往{distanceInfo.dir} 剩{' '}
@@ -452,7 +432,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {gpsStatus === 'watching' && !userPos?.simulated ? (
+            {gpsStatus === 'watching' ? (
               <button
                 type="button"
                 onClick={stopGps}
@@ -469,14 +449,6 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                 <LocateFixed className="h-3.5 w-3.5" /> 開啟 GPS 定位
               </button>
             )}
-            <button
-              type="button"
-              onClick={toggleDemoWalk}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/25 bg-white/10 px-2 py-1 text-[11px] font-bold text-[#D5E2DF] hover:bg-white/20 transition cursor-pointer"
-              title="不在斗六現場時可模擬靠近目標的大地遊戲效果"
-            >
-              {userPos?.simulated ? '結束模擬' : '模擬靠近'}
-            </button>
           </div>
         </div>
 
@@ -662,7 +634,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                   ? '耶！我們抵達定點囉～快點「現場解鎖任務」帶走好禮與勳章！'
                   : distanceInfo
                   ? `跟著我往「${distanceInfo.dir}」方向走，只剩 ${formatDistance(distanceInfo.meters)}（約 ${distanceInfo.walkMins} 分鐘）！`
-                  : '我正在幫你鎖定 GPS 方向，也可以先點上方「模擬靠近」體驗陪走效果～'}
+                  : '我正在幫你鎖定 GPS 方向，請確認瀏覽器已允許定位權限～'}
               </div>
             </div>
           )}
@@ -705,7 +677,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
           </div>
           <a
             href={`https://www.google.com/maps/dir/?api=1${
-              userPos && !userPos.simulated ? `&origin=${userPos.lat},${userPos.lng}` : ''
+              userPos ? `&origin=${userPos.lat},${userPos.lng}` : ''
             }&destination=${selected.lat},${selected.lng}&travelmode=walking`}
             target="_blank"
             rel="noopener noreferrer"
