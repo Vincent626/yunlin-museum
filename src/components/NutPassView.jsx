@@ -659,8 +659,10 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
   function handleSaveAndDownload() {
     const cleanName = name.trim() || '雲林旅人';
-    const ext = photoImg ? 'jpg' : 'png';
-    const mime = photoImg ? 'image/jpeg' : 'image/png';
+    const isInApp = /Line|FBAN|FBAV|Instagram|Threads/i.test(navigator.userAgent);
+    const isTouchOrLine = window.matchMedia('(pointer:coarse)').matches || isInApp;
+    const ext = photoImg || isTouchOrLine ? 'jpg' : 'png';
+    const mime = photoImg || isTouchOrLine ? 'image/jpeg' : 'image/png';
     const filename = `雲林堅果證-${cleanName}.${ext}`;
 
     // Save settings in background so we never lose transient user-gesture activation on mobile
@@ -670,9 +672,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
       const cv = cvRef.current;
       if (!cv) throw new Error('no_canvas');
 
-      const dataUrl = cv.toDataURL(mime, 0.92);
-      const isInApp = /Line|FBAN|FBAV|Instagram|Threads/i.test(navigator.userAgent);
-      const isTouchOrLine = window.matchMedia('(pointer:coarse)').matches || isInApp;
+      const dataUrl = cv.toDataURL(mime, 0.88);
 
       cv.toBlob(
         (blob) => {
@@ -681,8 +681,35 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
           if (isTouchOrLine) {
             if (saveSheet?.blobUrl) URL.revokeObjectURL(saveSheet.blobUrl);
-            setSaveSheet({ url: dataUrl, blobUrl, blob: finalBlob, filename, isInApp });
+            setSaveSheet({
+              url: dataUrl,
+              blobUrl,
+              blob: finalBlob,
+              serverUrl: '',
+              uploading: true,
+              filename,
+              isInApp
+            });
             onToast('堅果證已生成！請長按圖片或點「儲存影像」存進相簿');
+
+            fetch('/api/pass-image', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ dataUrl })
+            })
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                setSaveSheet((prev) =>
+                  prev && prev.url === dataUrl
+                    ? { ...prev, serverUrl: data?.url || '', uploading: false }
+                    : prev
+                );
+              })
+              .catch(() => {
+                setSaveSheet((prev) =>
+                  prev && prev.url === dataUrl ? { ...prev, uploading: false } : prev
+                );
+              });
             return;
           }
 
@@ -696,7 +723,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
           onToast('雲林堅果證已儲存並開始下載！');
         },
         mime,
-        0.92
+        0.88
       );
     } catch {
       onToast('圖片生成失敗，請確認照片格式後再試一次');
@@ -1030,11 +1057,16 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
               </div>
             )}
             <img
-              src={saveSheet.url}
+              src={saveSheet.serverUrl || saveSheet.url}
               alt={saveSheet.filename}
               style={{ WebkitTouchCallout: 'default', WebkitUserSelect: 'auto' }}
               className="w-full h-auto rounded-2xl border border-[#E0E8E6] shadow-sm select-auto"
             />
+            {saveSheet.uploading && (
+              <p className="text-[11px] font-bold text-[#085A53]">
+                正在產生相簿專用圖檔連結…
+              </p>
+            )}
             <div className="flex flex-wrap gap-2 justify-center pt-1">
               <button
                 type="button"
@@ -1044,12 +1076,22 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 <Share2 className="h-4 w-4" /> 儲存影像 / 分享
               </button>
               <a
-                href={saveSheet.blobUrl || saveSheet.url}
+                href={saveSheet.serverUrl ? `${saveSheet.serverUrl}&dl=1` : saveSheet.blobUrl || saveSheet.url}
                 download={saveSheet.filename}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3.5 py-2 text-xs font-bold text-[#5A6B69]"
               >
-                <Download className="h-3.5 w-3.5" /> 另存檔案
+                <Download className="h-3.5 w-3.5" /> 下載圖檔
               </a>
+              {saveSheet.serverUrl && (
+                <a
+                  href={saveSheet.serverUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#085A53]/40 bg-[#E9F3F1] px-3.5 py-2 text-xs font-extrabold text-[#085A53]"
+                >
+                  純圖片頁長按存相簿
+                </a>
+              )}
               <button
                 type="button"
                 onClick={closeSaveSheet}

@@ -37,3 +37,10 @@ CREATE TABLE IF NOT EXISTS issue_votes (
   count INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS pass_images (
+  id TEXT PRIMARY KEY,
+  mime TEXT NOT NULL DEFAULT 'image/jpeg',
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
