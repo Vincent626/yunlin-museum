@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN, PUBLIC_TRANSIT_ROUTES } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
+import TownMicroMap from './TownMicroMap';
 
 const STOP_ICONS = {
   landmark: Landmark,
@@ -264,6 +265,13 @@ export default function DouliuMvpView({
           </div>
         </div>
       </section>
+
+      {town.id === 'douliu' && (
+        <TownMicroMap
+          townName={town.name}
+          onJumpToMission={() => onOpenTown(town.realm, town.id)}
+        />
+      )}
 
       {/* 3 Curated Stops */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
