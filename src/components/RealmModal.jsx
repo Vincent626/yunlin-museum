@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { TOWNS_20, ORIGIN_PRESETS, TRANSIT_BY_TOWN } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
+import TownMicroMap from './TownMicroMap';
 
 export default function RealmModal({
   realm,
@@ -51,6 +52,7 @@ export default function RealmModal({
   const [originId, setOriginId] = useState('current');
   const [travelMode, setTravelMode] = useState('transit');
   const voucherRef = useRef(null);
+  const missionRef = useRef(null);
 
   const selectedTown = towns.find((t) => t.id === selectedTownId) || towns[0];
   const transitInfo = selectedTown ? TRANSIT_BY_TOWN[selectedTown.id] : null;
@@ -165,6 +167,13 @@ export default function RealmModal({
         {/* Town Info & Mission Summary */}
         {selectedTown && mission && (
           <>
+            {selectedTown.id === 'douliu' && (
+              <TownMicroMap
+                townName={selectedTown.name}
+                onJumpToMission={() => missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+              />
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
                 <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53] mb-1">
@@ -189,7 +198,7 @@ export default function RealmModal({
             </div>
 
             {/* Step 2: Interactive Mini-Game */}
-            <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 mb-4">
+            <div ref={missionRef} className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 mb-4">
               <MiniGame
                 key={selectedTown.id}
                 mission={mission}
