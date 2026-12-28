@@ -167,12 +167,12 @@ export default function RealmModal({
         {/* Town Info & Mission Summary */}
         {selectedTown && mission && (
           <>
-            {selectedTown.id === 'douliu' && (
-              <TownMicroMap
-                townName={selectedTown.name}
-                onJumpToMission={() => missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-              />
-            )}
+            <TownMicroMap
+              key={selectedTown.id}
+              townId={selectedTown.id}
+              townName={selectedTown.name}
+              onJumpToMission={() => missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">

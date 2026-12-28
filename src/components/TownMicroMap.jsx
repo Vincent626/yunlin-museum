@@ -15,132 +15,8 @@ import {
   ShieldAlert,
   Radar
 } from 'lucide-react';
+import { TOWN_SPOTS } from '../data/townSpots';
 import PokemonStyleMap from './PokemonStyleMap';
-
-// Real WGS84 coordinates in central Douliu
-const DOULIU_BOUNDS = {
-  minLat: 23.7035,
-  maxLat: 23.714,
-  minLng: 120.538,
-  maxLng: 120.5505
-};
-
-const DOULIU_SPOTS = [
-  {
-    id: 'station',
-    kind: 'transit',
-    symbol: '站',
-    name: '台鐵斗六車站（起點）',
-    subtitle: '無車族首發集合點',
-    desc: '出站即達太平老街生活圈，步行 5 分鐘串聯老街、新興宮與行啟紀念館。',
-    walk: '起點 0 分鐘',
-    hours: '全天開放',
-    query: '斗六火車站',
-    lat: 23.7117,
-    lng: 120.5411,
-    pos25d: { x: 162, y: 126 },
-    pos2d: { x: 100, y: 102 }
-  },
-  {
-    id: 'taiping',
-    kind: 'quest',
-    symbol: '！',
-    name: '太平老街',
-    subtitle: '巴洛克立面街區・花燈主線任務',
-    desc: '全長 600 公尺的日治時期洋樓街區，走近老街即可感應並挑戰「點亮 10 盞花燈」。',
-    walk: '步行約 5 分鐘',
-    hours: '建議 09:00–21:00（夜間花燈亮起）',
-    query: '雲林縣斗六市太平老街',
-    lat: 23.7089,
-    lng: 120.5435,
-    pos25d: { x: 266, y: 104 },
-    pos2d: { x: 245, y: 92 }
-  },
-  {
-    id: 'xinxing',
-    kind: 'quest',
-    symbol: '！',
-    name: '斗六新興宮（開基媽祖）',
-    subtitle: '百年信仰中心・祈福故事點',
-    desc: '太平老街核心廟宇，守護斗六三百年的地方信仰，適合帶長輩順遊參拜祈福。',
-    walk: '步行約 6 分鐘',
-    hours: '建議 06:00–20:30',
-    query: '斗六新興宮',
-    lat: 23.7076,
-    lng: 120.5438,
-    pos25d: { x: 274, y: 192 },
-    pos2d: { x: 275, y: 204 }
-  },
-  {
-    id: 'xingqi',
-    kind: 'quest',
-    symbol: '！',
-    name: '行啟紀念館',
-    subtitle: '紅磚歷史建築・文化展演點',
-    desc: '1927 年興建的紅磚洋風建築，假日經常舉辦文創市集與地方展演。',
-    walk: '步行約 9 分鐘',
-    hours: '建議 09:00–17:00',
-    query: '斗六行啟紀念館',
-    lat: 23.7066,
-    lng: 120.5476,
-    pos25d: { x: 382, y: 126 },
-    pos2d: { x: 400, y: 96 }
-  },
-  {
-    id: 'yunzhong',
-    kind: 'shop',
-    civicTag: true,
-    symbol: '？',
-    name: '雲中街文創聚落（咖啡小舖）',
-    civicName: '雲中街文創聚落（台派咖啡 SPOT）',
-    subtitle: '合作店家・日式木造宿舍群',
-    desc: '舊警察宿舍群改建的咖啡與選物聚落，可在樹蔭下喝一杯古坑／斗六手沖咖啡。',
-    walk: '步行約 11 分鐘',
-    hours: '建議 10:00–18:00',
-    query: '斗六雲中街生活聚落',
-    lat: 23.7058,
-    lng: 120.5469,
-    pos25d: { x: 388, y: 196 },
-    pos2d: { x: 425, y: 200 }
-  },
-  {
-    id: 'farmers',
-    kind: 'shop',
-    civicTag: true,
-    symbol: '？',
-    name: '斗六市農會（兌換站）',
-    civicName: '斗六市農會（合作兌換 SPOT）',
-    subtitle: '合作店家・斗六文旦體驗禮',
-    desc: '完成「點亮太平老街 10 盞花燈」後，憑 QR 券於合作農會櫃檯互動兌換文旦體驗禮。',
-    walk: '步行約 8 分鐘',
-    hours: '建議 08:30–17:00（平日／活動日）',
-    query: '雲林縣斗六市農會',
-    lat: 23.7071,
-    lng: 120.5408,
-    pos25d: { x: 148, y: 194 },
-    pos2d: { x: 138, y: 204 }
-  }
-];
-
-function projectTo2D(lat, lng) {
-  const nx = (lng - DOULIU_BOUNDS.minLng) / (DOULIU_BOUNDS.maxLng - DOULIU_BOUNDS.minLng);
-  const ny = (DOULIU_BOUNDS.maxLat - lat) / (DOULIU_BOUNDS.maxLat - DOULIU_BOUNDS.minLat);
-  const cx = Math.max(0, Math.min(1, nx));
-  const cy = Math.max(0, Math.min(1, ny));
-  return {
-    x: Math.round(75 + cx * 390),
-    y: Math.round(55 + cy * 185),
-    inBounds: nx >= -0.15 && nx <= 1.15 && ny >= -0.15 && ny <= 1.15
-  };
-}
-
-function projectTo25D(lat, lng) {
-  const nx = Math.max(0, Math.min(1, (lng - DOULIU_BOUNDS.minLng) / (DOULIU_BOUNDS.maxLng - DOULIU_BOUNDS.minLng)));
-  const ny = Math.max(0, Math.min(1, (DOULIU_BOUNDS.maxLat - lat) / (DOULIU_BOUNDS.maxLat - DOULIU_BOUNDS.minLat)));
-  const isoX = 275 + (nx - ny) * 185;
-  const isoY = 62 + (nx + ny) * 92;
-  return { x: Math.round(isoX), y: Math.round(isoY) };
-}
 
 function haversineMeters(lat1, lng1, lat2, lng2) {
   const R = 6371000;
@@ -174,11 +50,12 @@ function formatDistance(meters) {
   return `${(meters / 1000).toFixed(1)} 公里`;
 }
 
-export default function TownMicroMap({ townName, onJumpToMission }) {
+export default function TownMicroMap({ townId = 'douliu', townName, onJumpToMission }) {
+  const spots = TOWN_SPOTS[townId] || TOWN_SPOTS.douliu;
   const [mode, setMode] = useState('2.5d'); // '2.5d' | '2d' | 'radar'
   const [scanFilter, setScanFilter] = useState('all'); // 'all' | 'quest' | 'shop'
   const [showCivicTags, setShowCivicTags] = useState(false);
-  const [selectedId, setSelectedId] = useState('taiping');
+  const [selectedId, setSelectedId] = useState(() => spots.find((s) => s.kind === 'quest')?.id || spots[0].id);
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
   const [heading, setHeading] = useState(null); // 0..360 deg from North
@@ -187,14 +64,14 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   const watchIdRef = useRef(null);
   const vibratedSpotsRef = useRef({});
 
-  const selected = DOULIU_SPOTS.find((s) => s.id === selectedId) || DOULIU_SPOTS[1];
+  const selected = spots.find((s) => s.id === selectedId) || spots[0];
   const is25d = mode === '2.5d';
   const isRadar = mode === 'radar';
 
   function handleChangeScanFilter(nextFilter) {
     setScanFilter(nextFilter);
     if (nextFilter !== 'all') {
-      const firstMatch = DOULIU_SPOTS.find((s) => s.kind === nextFilter);
+      const firstMatch = spots.find((s) => s.kind === nextFilter);
       if (firstMatch && selected.kind !== nextFilter) {
         setSelectedId(firstMatch.id);
       }
@@ -332,8 +209,8 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
     return { p2d, p25d, inBounds: p2d.inBounds };
   }, [userPos]);
 
-  // Radar center origin: real GPS if active, otherwise Douliu Station
-  const radarOrigin = userPos ? { lat: userPos.lat, lng: userPos.lng } : { lat: DOULIU_SPOTS[0].lat, lng: DOULIU_SPOTS[0].lng };
+  // Radar center origin: real GPS if active, otherwise first spot of the town
+  const radarOrigin = userPos ? { lat: userPos.lat, lng: userPos.lng } : { lat: spots[0].lat, lng: spots[0].lng };
 
   const station25d = DOULIU_SPOTS[0].pos25d;
   const taiping25d = DOULIU_SPOTS[1].pos25d;
@@ -578,7 +455,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
             <text x="58" y="144" textAnchor="end" fontSize="10" fontWeight="800" fill="#7AD3AE">W 西</text>
 
             {/* Plot spots relative to radarOrigin */}
-            {DOULIU_SPOTS.filter((s) => scanFilter === 'all' || s.kind === scanFilter).map((spot) => {
+            {spots.filter((s) => scanFilter === 'all' || s.kind === scanFilter).map((spot) => {
               const meters = haversineMeters(radarOrigin.lat, radarOrigin.lng, spot.lat, spot.lng);
               const deg = bearingDeg(radarOrigin.lat, radarOrigin.lng, spot.lat, spot.lng);
               // Map 0..1000m onto radius 0..115px (clamped to radar edge if far away)
@@ -636,7 +513,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
         ) : (
           /* Real-street 2.5D / 2D Map */
           <PokemonStyleMap
-            spots={DOULIU_SPOTS}
+            spots={spots}
             selectedSpot={selected}
             scanFilter={scanFilter}
             mode={mode}

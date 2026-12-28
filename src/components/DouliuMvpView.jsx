@@ -213,11 +213,14 @@ export default function DouliuMvpView({
           style={{ background: `linear-gradient(90deg, ${realm.color}, #E79A2E)` }}
         />
         <div className="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-5 items-center">
-          <img
-            src="/new-yunlin.png"
-            alt="新雲林 NEW YUNLIN 拚拚拚"
-            className="w-36 sm:w-full mx-auto rounded-2xl border border-[#E0E8E6]"
-          />
+          <div className="w-36 sm:w-full mx-auto rounded-2xl border border-[#F2D29B] bg-[#FEF5E6] p-3 flex flex-col items-center justify-center">
+            <img
+              src="/yunlin-peanut.png"
+              alt="雲林小堅果公仔"
+              className="w-24 sm:w-28 h-auto object-contain"
+            />
+            <span className="mt-1 text-[10px] font-black text-[#085A53]">雲林小堅果帶路</span>
+          </div>
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span
@@ -266,12 +269,12 @@ export default function DouliuMvpView({
         </div>
       </section>
 
-      {town.id === 'douliu' && (
-        <TownMicroMap
-          townName={town.name}
-          onJumpToMission={() => onOpenTown(town.realm, town.id)}
-        />
-      )}
+      <TownMicroMap
+        key={town.id}
+        townId={town.id}
+        townName={town.name}
+        onJumpToMission={() => onOpenTown(town.realm, town.id)}
+      />
 
       {/* 3 Curated Stops */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -406,7 +406,7 @@ export default function App() {
             onClick={() => setTab('home')}
             className="flex items-center gap-2.5 sm:gap-3 text-left min-w-0 cursor-pointer"
           >
-            <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="h-9 sm:h-10 w-auto shrink-0 rounded-lg" />
+            <img src="/icon-512.png" alt="雲林小堅果" className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl shadow-xs" />
             <div className="leading-tight min-w-0">
               <div className="text-sm sm:text-base font-black text-[#085A53] truncate">六境雲林・雲林堅果證</div>
               <div className="text-[11px] font-bold text-[#5A6B69] truncate">雲林 20 鄉鎮・掃碼輕旅行</div>
@@ -448,8 +448,11 @@ export default function App() {
             {/* Dark Editorial Hero (jieshenkongju contrast style) */}
             <section className="mx-auto max-w-6xl px-3.5 sm:px-5 pt-3 sm:pt-5">
               <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-4 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 sm:gap-6 items-center border-b-4 border-[#E79A2E]">
-                <div className="rounded-2xl bg-white p-2 sm:p-2.5 shadow-md flex justify-center max-w-[180px] sm:max-w-[220px] md:max-w-none mx-auto w-full">
-                  <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-32 sm:w-44 md:w-full h-auto rounded-xl" />
+                <div className="rounded-2xl bg-[#FEF5E6] border-2 border-[#E79A2E]/60 p-3 sm:p-4 shadow-md flex flex-col items-center justify-center max-w-[180px] sm:max-w-[220px] md:max-w-none mx-auto w-full">
+                  <img src="/yunlin-peanut.png" alt="雲林小堅果公仔" className="w-28 sm:w-36 md:w-44 h-auto object-contain drop-shadow-sm" />
+                  <span className="mt-1.5 text-[11px] font-black tracking-wide text-[#085A53]">
+                    雲林在地・小小堅果・大大力量
+                  </span>
                 </div>
                 <div className="text-center md:text-left">
                   <div className="mb-2 sm:mb-2.5">
