@@ -33,6 +33,7 @@ export default function DouliuMvpView({
   townsDone = {},
   vouchers = {},
   approvedSpots = [],
+  mapSpots = [],
   onOpenTown,
   onGoPass
 }) {
@@ -275,6 +276,7 @@ export default function DouliuMvpView({
         townId={town.id}
         townName={town.name}
         approvedSpots={approvedSpots}
+        mapSpots={mapSpots}
         onJumpToMission={() => onOpenTown(town.realm, town.id)}
       />
 

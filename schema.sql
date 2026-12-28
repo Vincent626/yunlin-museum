@@ -63,3 +63,22 @@ CREATE TABLE IF NOT EXISTS spot_applications (
 );
 
 CREATE INDEX IF NOT EXISTS idx_spot_status ON spot_applications (status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS map_spots (
+  id TEXT PRIMARY KEY,
+  town_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'shop',
+  symbol TEXT NOT NULL DEFAULT '？',
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  walk TEXT NOT NULL DEFAULT '',
+  hours TEXT NOT NULL DEFAULT '',
+  perk TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL DEFAULT '',
+  lat REAL NOT NULL,
+  lng REAL NOT NULL,
+  is_hidden INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_map_spots_town ON map_spots (town_id, is_hidden);

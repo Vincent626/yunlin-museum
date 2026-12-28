@@ -9,12 +9,20 @@ function cleanStr(str, maxLen) {
 
 export async function onRequestGet({ env }) {
   try {
-    const { results } = await env.DB.prepare(
-      "SELECT id, town_id, name, address, hours, perk, description, civic_tag, lat, lng FROM spot_applications WHERE status = 'approved' AND lat IS NOT NULL AND lng IS NOT NULL ORDER BY updated_at DESC"
-    ).all();
-    return json({ spots: results || [] });
+    const [appsRes, mapRes] = await Promise.all([
+      env.DB.prepare(
+        "SELECT id, town_id, name, address, hours, perk, description, civic_tag, lat, lng FROM spot_applications WHERE status = 'approved' AND lat IS NOT NULL AND lng IS NOT NULL ORDER BY updated_at DESC"
+      ).all(),
+      env.DB.prepare(
+        'SELECT id, town_id, kind, symbol, name, description, walk, hours, perk, address, lat, lng, is_hidden, updated_at FROM map_spots ORDER BY updated_at DESC'
+      ).all()
+    ]);
+    return json({
+      spots: appsRes?.results || [],
+      mapSpots: mapRes?.results || []
+    });
   } catch {
-    return json({ spots: [] });
+    return json({ spots: [], mapSpots: [] });
   }
 }
 

@@ -50,9 +50,48 @@ function formatDistance(meters) {
   return `${(meters / 1000).toFixed(1)} 公里`;
 }
 
-export default function TownMicroMap({ townId = 'douliu', townName, approvedSpots = [], onJumpToMission }) {
+export default function TownMicroMap({ townId = 'douliu', townName, approvedSpots = [], mapSpots = [], onJumpToMission }) {
   const spots = useMemo(() => {
     const base = TOWN_SPOTS[townId] || TOWN_SPOTS.douliu;
+    const townOverrides = (mapSpots || []).filter((m) => m.town_id === townId);
+    const overrideById = Object.fromEntries(townOverrides.map((m) => [m.id, m]));
+    const staticIds = new Set();
+
+    const mergedBase = base
+      .map((s) => {
+        const overrideId = `${townId}:${s.id}`;
+        staticIds.add(overrideId);
+        const ov = overrideById[overrideId];
+        if (!ov) return s;
+        if (ov.is_hidden) return null;
+        return {
+          ...s,
+          kind: ov.kind || s.kind,
+          symbol: ov.symbol || s.symbol,
+          name: ov.name || s.name,
+          desc: ov.description || s.desc,
+          walk: ov.walk || ov.address || s.walk,
+          hours: ov.hours || s.hours,
+          lat: Number(ov.lat),
+          lng: Number(ov.lng)
+        };
+      })
+      .filter(Boolean);
+
+    const customFromDb = townOverrides
+      .filter((m) => !staticIds.has(m.id) && !m.is_hidden && m.lat != null && m.lng != null)
+      .map((m) => ({
+        id: m.id,
+        kind: m.kind || 'shop',
+        symbol: m.symbol || '？',
+        name: m.name,
+        desc: [m.description, m.perk ? `旅人互動：${m.perk}` : ''].filter(Boolean).join('｜') || '官方新增據點',
+        walk: m.walk || m.address || '合作據點',
+        hours: m.hours || '依現場公告',
+        lat: Number(m.lat),
+        lng: Number(m.lng)
+      }));
+
     const extra = (approvedSpots || [])
       .filter((s) => s.town_id === townId && s.lat != null && s.lng != null)
       .map((s) => ({
@@ -68,12 +107,13 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
         lat: Number(s.lat),
         lng: Number(s.lng)
       }));
-    return [...base, ...extra];
-  }, [townId, approvedSpots]);
+
+    return [...mergedBase, ...customFromDb, ...extra];
+  }, [townId, approvedSpots, mapSpots]);
   const [mode, setMode] = useState('2.5d'); // '2.5d' | '2d' | 'radar'
   const [scanFilter, setScanFilter] = useState('all'); // 'all' | 'quest' | 'shop'
   const [showCivicTags, setShowCivicTags] = useState(false);
-  const [selectedId, setSelectedId] = useState(() => spots.find((s) => s.kind === 'quest')?.id || spots[0].id);
+  const [selectedId, setSelectedId] = useState(() => spots.find((s) => s.kind === 'quest')?.id || spots[0]?.id || '');
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
   const [heading, setHeading] = useState(null); // 0..360 deg from North

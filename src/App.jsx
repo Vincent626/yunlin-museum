@@ -124,6 +124,7 @@ export default function App() {
   const [spotApplyOpen, setSpotApplyOpen] = useState(false);
   const [adminSpotsOpen, setAdminSpotsOpen] = useState(false);
   const [approvedSpots, setApprovedSpots] = useState([]);
+  const [mapSpots, setMapSpots] = useState([]);
   const [betaNoticeOpen, setBetaNoticeOpen] = useState(() => {
     try {
       return window.sessionStorage.getItem('yunlin_beta_notice_ack') !== '1';
@@ -210,6 +211,9 @@ export default function App() {
       .then((data) => {
         if (Array.isArray(data?.spots)) {
           setApprovedSpots(data.spots);
+        }
+        if (Array.isArray(data?.mapSpots)) {
+          setMapSpots(data.mapSpots);
         }
       })
       .catch(() => {});
@@ -863,6 +867,7 @@ export default function App() {
             townsDone={state.townsDone || {}}
             vouchers={state.vouchers}
             approvedSpots={approvedSpots}
+            mapSpots={mapSpots}
             onOpenTown={(realmId, townId) => {
               setInitialTownId(townId);
               setActiveRealmId(realmId);
@@ -1000,6 +1005,7 @@ export default function App() {
           townsDone={state.townsDone || {}}
           vouchers={state.vouchers}
           approvedSpots={approvedSpots}
+          mapSpots={mapSpots}
           cardSerial={state.card?.serial}
           onClose={() => {
             setActiveRealmId(null);
@@ -1028,10 +1034,11 @@ export default function App() {
         <AdminSpotsModal
           onClose={() => setAdminSpotsOpen(false)}
           onApprovedChange={() => {
-            fetch('/api/spots')
+            fetch('/api/spots', { cache: 'no-store' })
               .then((r) => (r.ok ? r.json() : null))
               .then((data) => {
                 if (Array.isArray(data?.spots)) setApprovedSpots(data.spots);
+                if (Array.isArray(data?.mapSpots)) setMapSpots(data.mapSpots);
               })
               .catch(() => {});
           }}
