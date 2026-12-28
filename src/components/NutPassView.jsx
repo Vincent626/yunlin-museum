@@ -795,10 +795,10 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
         ) : (
           <a
             href="/api/line/login?tab=pass"
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#06C755] px-4 py-3 text-sm font-black text-white shadow-sm hover:bg-[#05B34C] transition"
+            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#06C755] px-4 py-2.5 text-sm font-black text-white shadow-xs hover:bg-[#05B34C] transition"
           >
             <BadgeCheck className="h-4 w-4" />
-            綁定 LINE 領取唯一流水號
+            LINE 登入（選填：雲端存檔與唯一編號）
           </a>
         )}
 
