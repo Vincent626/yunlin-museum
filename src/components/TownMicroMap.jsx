@@ -210,6 +210,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   }
 
   useEffect(() => {
+    startGps();
     return () => {
       if (watchIdRef.current != null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchIdRef.current);

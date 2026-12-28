@@ -2,7 +2,32 @@ import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-const LIBERTY_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+const VOYAGER_RASTER_STYLE = {
+  version: 8,
+  sources: {
+    'carto-voyager': {
+      type: 'raster',
+      tiles: [
+        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+      ],
+      tileSize: 256,
+      maxzoom: 19
+    }
+  },
+  layers: [
+    {
+      id: 'carto-voyager-layer',
+      type: 'raster',
+      source: 'carto-voyager',
+      paint: {
+        'raster-saturation': 0.25,
+        'raster-contrast': 0.08
+      }
+    }
+  ]
+};
 
 export default function PokemonStyleMap({
   spots,
@@ -22,12 +47,16 @@ export default function PokemonStyleMap({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const initialCenter = userPos
+      ? [userPos.lng, userPos.lat]
+      : [selectedSpot.lng, selectedSpot.lat];
+
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: LIBERTY_STYLE,
-      center: [selectedSpot.lng, selectedSpot.lat],
-      zoom: is25d ? 16.3 : 15.6,
-      pitch: is25d ? 58 : 0,
+      style: VOYAGER_RASTER_STYLE,
+      center: initialCenter,
+      zoom: is25d ? 17.1 : 15.8,
+      pitch: is25d ? 60 : 0,
       bearing: is25d ? -12 : 0,
       attributionControl: false
     });
@@ -35,7 +64,6 @@ export default function PokemonStyleMap({
     map.addControl(new NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
 
     map.on('load', () => {
-      // Add dashed guidance line source/layer
       map.addSource('guide-line', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] }
@@ -72,9 +100,9 @@ export default function PokemonStyleMap({
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({
-      pitch: is25d ? 58 : 0,
+      pitch: is25d ? 60 : 0,
       bearing: is25d ? -12 : 0,
-      zoom: is25d ? 16.3 : 15.6,
+      zoom: is25d ? 17.1 : 15.8,
       duration: 650
     });
   }, [is25d]);
@@ -96,7 +124,7 @@ export default function PokemonStyleMap({
     }
   }, [userPos, selectedSpot]);
 
-  // Render spot markers (upright Pokémon-GO-style pins)
+  // Render spot markers (upright pins anchored to real street coordinates)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -119,17 +147,17 @@ export default function PokemonStyleMap({
       `;
       el.innerHTML = `
         <span style="
-          display:grid;place-items:center;width:32px;height:32px;border-radius:12px;
-          background:${bg};color:#fff;font-weight:900;font-size:15px;
+          display:grid;place-items:center;width:28px;height:28px;border-radius:10px;
+          background:${bg};color:#fff;font-weight:900;font-size:13px;
           border:${active ? '3px solid #FFD23F' : '2px solid #fff'};
-          box-shadow:0 6px 14px rgba(0,0,0,0.28);
+          box-shadow:0 5px 12px rgba(0,0,0,0.28);
         ">${spot.symbol}</span>
         <span style="
-          padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;
+          padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;
           background:${active ? '#085A53' : 'rgba(255,255,255,0.95)'};
           color:${active ? '#fff' : '#16201F'};
           border:1px solid ${active ? '#E79A2E' : '#DCE5E3'};
-          box-shadow:0 2px 6px rgba(0,0,0,0.12);
+          box-shadow:0 2px 6px rgba(0,0,0,0.14);
         ">${spot.name.replace(/（.*?）/g, '')}</span>
       `;
       el.addEventListener('click', (e) => {
@@ -153,15 +181,15 @@ export default function PokemonStyleMap({
 
     if (!playerMarkerRef.current) {
       const el = document.createElement('div');
-      el.style.cssText = 'position:relative;width:48px;height:48px;display:grid;place-items:center;pointer-events:none;';
+      el.style.cssText = 'position:relative;width:54px;height:54px;display:grid;place-items:center;pointer-events:none;';
       el.innerHTML = `
         <span style="
           position:absolute;inset:0;border-radius:999px;
           background:rgba(231,154,46,0.24);border:2px solid #E79A2E;
-          box-shadow:0 0 0 6px rgba(231,154,46,0.12);
+          box-shadow:0 0 0 8px rgba(231,154,46,0.12);
         "></span>
         <img src="/yunlin-peanut-head.png" alt="雲林小堅果" style="
-          position:relative;width:30px;height:30px;border-radius:999px;
+          position:relative;width:32px;height:32px;border-radius:999px;
           border:2.5px solid #fff;background:#FEF5E6;object-fit:cover;
           box-shadow:0 4px 10px rgba(0,0,0,0.25);
         "/>
@@ -194,14 +222,14 @@ export default function PokemonStyleMap({
   }, [userPos, selectedSpot, spots]);
 
   return (
-    <div className="relative w-full h-[290px] sm:h-[340px] bg-[#DCEFE8]">
+    <div className="relative w-full h-[350px] sm:h-[420px] bg-[#DCEFE8]">
       <div ref={containerRef} className="w-full h-full" />
-      {/* Pokémon-GO-style atmospheric sky/horizon fade in 2.5D mode */}
+      {/* Atmospheric sky/horizon fade in 2.5D mode */}
       {is25d && (
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-14"
+          className="pointer-events-none absolute inset-x-0 top-0 h-16"
           style={{
-            background: 'linear-gradient(to bottom, rgba(212, 241, 244, 0.85), rgba(212, 241, 244, 0))'
+            background: 'linear-gradient(to bottom, rgba(212, 241, 244, 0.88), rgba(212, 241, 244, 0))'
           }}
         />
       )}
