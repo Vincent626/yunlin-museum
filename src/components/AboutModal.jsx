@@ -76,6 +76,9 @@ export default function AboutModal({ onClose }) {
               </a>{' '}
               設計開發；介面圖示採用 MIT 開源授權之 Lucide Icons。
             </li>
+            <li>
+              <strong>街道圖磚與地圖引擎</strong>：鄉鎮 2.5D／2D 街道地圖採用 MapLibre GL JS（BSD-3 開源授權）與 OpenFreeMap / OpenStreetMap（© OpenStreetMap contributors, ODbL）。
+            </li>
           </ul>
         </section>
 
