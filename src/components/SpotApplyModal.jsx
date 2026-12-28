@@ -13,6 +13,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
   const [civicTag, setCivicTag] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const selectedTownName = TOWNS_20.find((t) => t.id === townId)?.name || '斗六市';
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -69,7 +70,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
             <div>
               <h2 className="text-lg font-black text-[#16201F]">店家申請加入 SPOT 任務點</h2>
               <p className="text-xs font-semibold text-[#5A6B69]">
-                免費加入全縣 2.5D 地圖與堅果雷達，審核通過即上架！
+                免費加入全縣 20 鄉鎮 2.5D 探索地圖，審核通過即上架
               </p>
             </div>
           </div>
@@ -114,7 +115,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                     onChange={(e) => setName(e.target.value)}
                     maxLength={40}
                     required
-                    placeholder="例：水林阿嬤地瓜舖"
+                    placeholder="例：小鎮咖啡館、老街古早味"
                     className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                   />
                 </div>
@@ -128,7 +129,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                   onChange={(e) => setAddress(e.target.value)}
                   maxLength={100}
                   required
-                  placeholder="例：雲林縣水林鄉水北村..."
+                  placeholder={`例：雲林縣${selectedTownName}〇〇路〇〇號`}
                   className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                 />
               </div>
@@ -141,7 +142,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                     value={hours}
                     onChange={(e) => setHours(e.target.value)}
                     maxLength={40}
-                    placeholder="例：09:00–18:00（週一休）"
+                    placeholder="例：09:00–18:00（週一公休）"
                     className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                   />
                 </div>
@@ -152,7 +153,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
                     maxLength={60}
-                    placeholder="電話 / LINE / IG"
+                    placeholder="例：電話、LINE ID 或 IG 帳號"
                     className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                   />
                 </div>
@@ -165,7 +166,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                   value={perk}
                   onChange={(e) => setPerk(e.target.value)}
                   maxLength={80}
-                  placeholder="例：出示堅果證享現烤地瓜折 10 元／免費奉茶"
+                  placeholder="例：出示堅果證享消費小禮、免費奉茶或打卡合影"
                   className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                 />
               </div>
@@ -177,7 +178,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={120}
-                  placeholder="會顯示在地圖氣泡裡，介紹您的店家故事..."
+                  placeholder="例：歡迎進來歇腳喝杯茶，聽聽在地故事（將顯示於地圖氣泡）"
                   className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-bold text-[#16201F]"
                 />
               </div>
@@ -189,7 +190,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                   onChange={(e) => setCivicTag(e.target.checked)}
                   className="accent-[#085A53]"
                 />
-                <span>願意加入「精選合作友善店家」推薦串聯</span>
+                <span>願意納入「精選友善店家」推薦串聯路線</span>
               </label>
 
               <button
