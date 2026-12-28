@@ -1,0 +1,366 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  X,
+  Send,
+  Sparkles,
+  Compass,
+  Map,
+  TrainFront,
+  BadgeCheck,
+  ExternalLink,
+  Navigation,
+  Stamp
+} from 'lucide-react';
+import { TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN } from '../data/yunlin';
+
+const QUICK_PROMPTS = [
+  '搭高鐵怎麼玩？',
+  '帶長輩／親子推薦',
+  '想喝咖啡看風景',
+  '怎麼存堅果證？',
+  '召喚 3D 小堅果 AR'
+];
+
+function buildAgentReply(rawText) {
+  const q = String(rawText || '').trim();
+  const lower = q.toLowerCase();
+
+  // 1. Direct match on any of the 20 townships
+  const matchedTown = TOWNS_20.find((t) => {
+    const short = t.name.replace(/[市鎮鄉]$/, '');
+    return q.includes(t.name) || q.includes(short);
+  });
+  if (matchedTown) {
+    const stops = TRAIL_STOPS_BY_TOWN[matchedTown.id] || [];
+    const transit = TRANSIT_BY_TOWN[matchedTown.id];
+    const stopTitles = stops.map((s) => s.title).join(' → ');
+    const mapsUrl = transit
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(transit.dest)}&travelmode=transit`
+      : null;
+    const actions = [
+      { label: `開啟${matchedTown.name}任務`, type: 'openTown', realmId: matchedTown.realm, townId: matchedTown.id }
+    ];
+    if (mapsUrl) {
+      actions.push({ label: 'Google Maps 路線', type: 'external', url: mapsUrl });
+    }
+    return {
+      text: `【${matchedTown.name}｜${matchedTown.trail}】\n推薦停靠：${stopTitles}\n交通建議（${transit?.tag || '自由行'}）：${transit?.tip || ''}\n完成任務可解鎖「${matchedTown.gift}」！`,
+      actions
+    };
+  }
+
+  // 2. 3D / AR Mascot
+  if (/ar|3d|召喚|小堅果|合照/.test(lower)) {
+    return {
+      text: '雲林在地・小小堅果・大大力量！你可以開啟「雲林小堅果 AR 召喚站」，用手機把我放到桌面上或街角一起合照喔！（若在 LINE 裡點開，建議用瀏覽器開啟相機才順暢）',
+      actions: [
+        {
+          label: '召喚 3D 小堅果 AR',
+          type: 'external',
+          url: 'https://yunlin-peanut-webar.pages.dev/?openExternalBrowser=1'
+        },
+        { label: '去做雲林堅果證', type: 'goTab', tab: 'pass' }
+      ]
+    };
+  }
+
+  // 3. Public Transit / HSR / TRA / Bus
+  if (/高鐵|台鐵|火車|公車|好行|無車|交通|怎麼去|搭車/.test(q)) {
+    return {
+      text: '沒開車也能玩雲林！推薦三條無車族首選：\n1. 台鐵步行線：林內、斗六、斗南出站就到。\n2. 台灣好行 Y01：斗六站直達古坑綠色隧道與華山。\n3. 台灣好行 Y02：斗六／高鐵雲林站直達虎尾、北港朝天宮＆武德宮、海境四鄉鎮與崙背千巧谷！',
+      actions: [
+        { label: '開啟地圖鐵道・好行圖層', type: 'enableTransit' },
+        { label: '看無車族導覽路線', type: 'goTab', tab: 'douliu' }
+      ]
+    };
+  }
+
+  // 4. Family / Elderly / Kids
+  if (/長輩|親子|小孩|家庭|牧場|阿公|阿嬤|帶爸媽/.test(q)) {
+    return {
+      text: '帶長輩或小朋友出遊，推薦這幾個平緩好走的亮點：\n• 斗六糖廠竹創基地（免門票大草皮）\n• 斗南他里霧文化園區（出站 2 分鐘繪本館）\n• 崙背千巧谷牛樂園（台灣好行 Y02 直達餵牛吃鮮奶點心）\n• 北港朝天宮（陪長輩拜媽祖逛老街）',
+      actions: [
+        { label: '斗六文化徑', type: 'openTown', realmId: 'lin', townId: 'douliu' },
+        { label: '崙背牧場任務', type: 'openTown', realmId: 'xi', townId: 'lunbei' },
+        { label: '北港香路任務', type: 'openTown', realmId: 'miao', townId: 'beigang' }
+      ]
+    };
+  }
+
+  // 5. Coffee / Mountain / Sunset / Sea
+  if (/咖啡|山|森林|竹|夕陽|海|濕地|拍照|風景/.test(q)) {
+    return {
+      text: '想看山海風景或喝咖啡，推薦這兩條路線：\n• 雲境山林：古坑華山咖啡大街 ＋ 石壁竹創森（五元兩角）／雲嶺之丘。\n• 海境夕照：口湖成龍濕地、宜梧滯洪池（小日月潭）與四湖三條崙黑森林！',
+      actions: [
+        { label: '古坑咖啡任務', type: 'openTown', realmId: 'yun', townId: 'gukeng' },
+        { label: '口湖濕地任務', type: 'openTown', realmId: 'hai', townId: 'kouhu' },
+        { label: '顯示 20 鄉鎮位置圖層', type: 'enableTowns' }
+      ]
+    };
+  }
+
+  // 6. Nut Pass / Download / LINE / SSR
+  if (/堅果證|下載|相簿|存圖|ssr|閃卡|line|流水號/.test(lower)) {
+    return {
+      text: '製作專屬「雲林堅果證」免註冊就能體驗！完成 6 個境任一鄉鎮即可解鎖 SSR 六星雷射閃卡邊框。\n存到手機相簿小撇步：iPhone 請點「儲存影像 / 分享」→「儲存影像」；Android 點「另存檔案」或跳出 LINE 用瀏覽器開啟存圖！',
+      actions: [
+        { label: '前往製作雲林堅果證', type: 'goTab', tab: 'pass' },
+        { label: '查看 20 件禮物進度', type: 'goTab', tab: 'gifts' }
+      ]
+    };
+  }
+
+  // 7. Ema / Blessings / HEART / Issues
+  if (/繪馬|祝福|許願|願景|heart|議題|廊道|投票/.test(lower)) {
+    return {
+      text: '你可以把對雲林的祝福寫在木質「祈願繪馬」上，並自由拖曳選位置掛滿牆；也可以在「雲林 HEART 願景」替你關心的空間、交通與產業縫合廊道投下有感一票！',
+      actions: [
+        { label: '前往祈願繪馬牆', type: 'scrollEma' },
+        { label: '雲林 HEART 願景投票', type: 'goTab', tab: 'issues' }
+      ]
+    };
+  }
+
+  // 8. Gifts / Redeem / 8888
+  if (/禮物|兌換|核銷|怎麼玩|8888|任務/.test(q)) {
+    return {
+      text: '玩法超簡單：點地圖任一境或去「首發導覽」→ 挑一個鄉鎮完成小遊戲 → 領取電子兌換券（目前為封測體驗版，示範核銷碼為 8888）！',
+      actions: [
+        { label: '從斗六首發開始', type: 'openTown', realmId: 'lin', townId: 'douliu' },
+        { label: '瀏覽 20 風土禮物圖鑑', type: 'goTab', tab: 'gifts' }
+      ]
+    };
+  }
+
+  // Default helpful response
+  return {
+    text: '嗨！我是「雲林小堅果」，雲林在地・小小堅果・大大力量！\n你可以直接問我任何鄉鎮名稱（例如：斗六、虎尾、北港、西螺、古坑），或問我高鐵公車怎麼搭、親子推薦、怎麼存堅果證喔！',
+    actions: [
+      { label: '開啟地圖好行圖層', type: 'enableTransit' },
+      { label: '從斗六首發開始', type: 'openTown', realmId: 'lin', townId: 'douliu' },
+      { label: '前往製作堅果證', type: 'goTab', tab: 'pass' }
+    ]
+  };
+}
+
+export default function PeanutAgentWidget({
+  onOpenTown,
+  onGoTab,
+  onEnableTransit,
+  onEnableTowns,
+  onScrollToEma
+}) {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [messages, setMessages] = useState([
+    {
+      role: 'agent',
+      text: '嗨！我是「雲林小堅果」帶路小隊長～想知道哪個鄉鎮怎麼去、無車族怎麼搭好行、或帶長輩去哪玩，直接問我或點下方捷徑！',
+      actions: [
+        { label: '無車族怎麼玩？', type: 'prompt', query: '搭高鐵怎麼玩？' },
+        { label: '斗六首發任務', type: 'openTown', realmId: 'lin', townId: 'douliu' }
+      ]
+    }
+  ]);
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    if (open && listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [messages, open]);
+
+  function sendQuery(queryText) {
+    const clean = String(queryText || '').trim();
+    if (!clean) return;
+    const reply = buildAgentReply(clean);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', text: clean },
+      { role: 'agent', text: reply.text, actions: reply.actions }
+    ]);
+    setInput('');
+  }
+
+  function handleAction(act) {
+    if (act.type === 'prompt') {
+      sendQuery(act.query);
+      return;
+    }
+    if (act.type === 'openTown') {
+      onOpenTown(act.realmId, act.townId);
+      setOpen(false);
+      return;
+    }
+    if (act.type === 'goTab') {
+      onGoTab(act.tab);
+      setOpen(false);
+      return;
+    }
+    if (act.type === 'enableTransit') {
+      onEnableTransit();
+      setOpen(false);
+      return;
+    }
+    if (act.type === 'enableTowns') {
+      onEnableTowns();
+      setOpen(false);
+      return;
+    }
+    if (act.type === 'scrollEma') {
+      onScrollToEma();
+      setOpen(false);
+      return;
+    }
+    if (act.type === 'external' && act.url) {
+      window.open(act.url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function actionIcon(type) {
+    if (type === 'enableTransit') return TrainFront;
+    if (type === 'enableTowns') return Map;
+    if (type === 'goTab') return BadgeCheck;
+    if (type === 'scrollEma') return Stamp;
+    if (type === 'external') return ExternalLink;
+    if (type === 'prompt') return Sparkles;
+    return Compass;
+  }
+
+  return (
+    <>
+      {/* Floating Mascot Trigger */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="開啟雲林小堅果導覽助手"
+          className="fixed bottom-20 md:bottom-6 right-4 sm:right-5 z-40 group flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md pl-1.5 pr-3.5 py-1.5 shadow-lg border-2 border-[#12703C] hover:border-[#F59A23] transition cursor-pointer"
+        >
+          <img
+            src="/yunlin-peanut.png"
+            alt="雲林小堅果"
+            className="h-10 w-10 rounded-full bg-[#FEF5E6] object-contain p-0.5 transition-transform group-hover:scale-105"
+          />
+          <div className="text-left leading-tight">
+            <div className="text-[11px] font-black text-[#12703C] flex items-center gap-1">
+              <Sparkles className="h-3 w-3 text-[#F59A23]" /> 問小堅果
+            </div>
+            <div className="text-[10px] font-bold text-[#5A6B69] hidden sm:block">導覽・交通小助手</div>
+          </div>
+        </button>
+      )}
+
+      {/* Agent Chat Drawer / Panel */}
+      {open && (
+        <div
+          role="dialog"
+          aria-label="雲林小堅果 Web Agent"
+          className="fixed bottom-20 md:bottom-6 right-3 sm:right-5 z-50 w-[calc(100vw-24px)] max-w-[370px] max-h-[74dvh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl border-2 border-[#12703C]"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#12703C] to-[#085A53] px-4 py-3 text-white shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/yunlin-peanut.png"
+                alt="雲林小堅果"
+                className="h-10 w-10 rounded-full bg-[#FFF8EB] object-contain p-0.5 shrink-0 border border-[#FEC98A]"
+              />
+              <div className="min-w-0">
+                <div className="text-sm font-black truncate">雲林小堅果 Web Agent</div>
+                <div className="text-[10px] font-bold text-[#FEC98A] truncate">
+                  雲林在地・小小堅果・大大力量
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="關閉小堅果助手"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25 transition cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div ref={listRef} className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F8FBFA]">
+            {messages.map((m, idx) => (
+              <div
+                key={idx}
+                className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                    m.role === 'user'
+                      ? 'bg-[#085A53] text-white font-bold rounded-br-xs'
+                      : 'bg-white border border-[#DCE5E3] text-[#16201F] font-semibold rounded-bl-xs shadow-xs'
+                  }`}
+                >
+                  {m.text}
+                </div>
+
+                {m.role === 'agent' && Array.isArray(m.actions) && m.actions.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5 max-w-[92%]">
+                    {m.actions.map((act, aIdx) => {
+                      const AIcon = actionIcon(act.type);
+                      return (
+                        <button
+                          key={aIdx}
+                          type="button"
+                          onClick={() => handleAction(act)}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#12703C]/35 bg-[#E9F3F1] px-2.5 py-1 text-[11px] font-extrabold text-[#085A53] hover:bg-[#12703C] hover:text-white transition cursor-pointer"
+                        >
+                          <AIcon className="h-3 w-3 shrink-0" />
+                          <span>{act.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Chips */}
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-[#E0E8E6] bg-white px-3 py-2 shrink-0">
+            {QUICK_PROMPTS.map((qp) => (
+              <button
+                key={qp}
+                type="button"
+                onClick={() => sendQuery(qp)}
+                className="shrink-0 rounded-full border border-[#DCE5E3] bg-[#F5F7F6] px-2.5 py-1 text-[11px] font-bold text-[#085A53] hover:border-[#F59A23] hover:bg-[#FEF5E6] transition cursor-pointer"
+              >
+                {qp}
+              </button>
+            ))}
+          </div>
+
+          {/* Input */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendQuery(input);
+            }}
+            className="flex items-center gap-2 border-t border-[#E0E8E6] bg-white p-2.5 shrink-0"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="輸入鄉鎮名或問怎麼搭車、去哪玩…"
+              className="flex-1 min-w-0 rounded-xl border border-[#DCE5E3] bg-[#F8FBFA] px-3 py-2 text-xs font-semibold text-[#16201F] focus:border-[#12703C] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="送出問題"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#F59A23] text-white hover:bg-[#C97D16] transition cursor-pointer"
+            >
+              <Send className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

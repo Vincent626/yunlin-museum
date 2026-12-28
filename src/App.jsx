@@ -37,6 +37,7 @@ import DouliuMvpView from './components/DouliuMvpView';
 import AboutModal from './components/AboutModal';
 import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
+import PeanutAgentWidget from './components/PeanutAgentWidget';
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -911,17 +912,46 @@ export default function App() {
         />
       )}
 
-      {/* Scroll to Top Button */}
+      {/* Scroll to Top Button (stacked cleanly above Peanut Web Agent) */}
       {showScrollTop && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="回到頂部"
-          className="fixed bottom-20 md:bottom-6 right-5 z-40 grid h-11 w-11 place-items-center rounded-full bg-[#085A53] text-white shadow-lg border-2 border-[#E79A2E] hover:bg-[#053F3A] transition cursor-pointer"
+          className="fixed bottom-36 md:bottom-24 right-4 sm:right-5 z-40 grid h-10 w-10 place-items-center rounded-full bg-[#085A53] text-white shadow-lg border-2 border-[#E79A2E] hover:bg-[#053F3A] transition cursor-pointer"
         >
-          <ArrowUp className="h-5 w-5" />
+          <ArrowUp className="h-4 w-4" />
         </button>
       )}
+
+      {/* Yunlin Little Nut Web Agent */}
+      <PeanutAgentWidget
+        onOpenTown={(realmId, townId) => {
+          setInitialTownId(townId);
+          setActiveRealmId(realmId);
+        }}
+        onGoTab={(nextTab) => setTab(nextTab)}
+        onEnableTransit={() => {
+          setTab('home');
+          setShowTransitLayer(true);
+          setTimeout(() => {
+            document.querySelector('svg[aria-label="六境雲林探索地圖"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }}
+        onEnableTowns={() => {
+          setTab('home');
+          setShowTownsLayer(true);
+          setTimeout(() => {
+            document.querySelector('svg[aria-label="六境雲林探索地圖"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }}
+        onScrollToEma={() => {
+          setTab('home');
+          setTimeout(() => {
+            document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }}
+      />
 
       {/* Toast */}
       {toast && (
