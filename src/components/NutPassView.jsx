@@ -911,7 +911,13 @@ export default function NutPassView({
             className="w-full flex items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[#085A53]/45 bg-[#E9F3F1]/70 px-4 py-3.5 text-sm font-black text-[#085A53] hover:bg-[#E9F3F1] hover:border-[#085A53] transition cursor-pointer"
           >
             <Upload className="h-5 w-5 shrink-0" />
-            <span>{photoImg ? `更換照片（${photoName}）` : '點擊上傳大頭照（JPG / PNG）'}</span>
+            <span>
+              {photoImg
+                ? photoName
+                  ? `更換照片（${photoName}）`
+                  : '更換大頭照'
+                : '點擊上傳大頭照（JPG / PNG）'}
+            </span>
           </button>
 
           {photoImg && (

@@ -111,7 +111,7 @@ export default function ExhibitionHall({
   const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   return (
-    <section className="mt-6 rounded-3xl border-2 border-[#E79A2E]/50 bg-[#FEF5E6] p-4 sm:p-6 shadow-sm space-y-5">
+    <section className="lg:col-span-2 mt-2 rounded-3xl border-2 border-[#E79A2E]/50 bg-[#FEF5E6] p-4 sm:p-6 shadow-sm space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -193,11 +193,11 @@ export default function ExhibitionHall({
         </div>
       </div>
 
-      {/* 4x6 = 24 Badge Grid */}
+      {/* 4x6 (mobile) / 6x4 (desktop) = 24 Badge Grid */}
       <div>
-        <div className="text-xs font-black text-[#085A53] mb-2">廿四節氣・4×6 勳章牆（20 鄉鎮＋4 彩蛋）</div>
+        <div className="text-xs font-black text-[#085A53] mb-2">廿四節氣・勳章牆（20 鄉鎮＋4 彩蛋）</div>
         <div className="rounded-2xl bg-white border border-[#DCE5E3] p-3 sm:p-5">
-          <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-4">
+          <div className="grid grid-cols-4 md:grid-cols-6 gap-x-2 gap-y-4 sm:gap-5">
             {badges.map((b) => (
               <button
                 key={b.id}
