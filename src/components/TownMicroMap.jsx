@@ -588,14 +588,13 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
                   : '我找到景點任務，帶我去！'}
               </button>
             )}
-            {selected.kind !== 'transit' && onJumpToMission && (
+            {selected.kind !== 'transit' && distanceInfo?.arrived && onJumpToMission && (
               <button
                 type="button"
                 onClick={onJumpToMission}
                 className="inline-flex items-center gap-1 rounded-xl bg-[#E79A2E] px-3 py-2 text-xs font-black text-white hover:bg-[#C97D16] transition cursor-pointer"
               >
-                <ArrowDown className="h-3.5 w-3.5" />
-                {distanceInfo?.arrived ? '現場解鎖任務' : '體驗任務'}
+                <ArrowDown className="h-3.5 w-3.5" /> 現場解鎖好禮
               </button>
             )}
           </div>
