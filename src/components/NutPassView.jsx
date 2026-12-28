@@ -200,7 +200,11 @@ export default function NutPassView({
   const [town, setTown] = useState(card?.town || '斗六市');
   const [role, setRole] = useState(card?.role || '新世代戰力');
   const [theme, setTheme] = useState(card?.theme || 'green');
-  const [motto, setMotto] = useState(card?.motto || MOTTOS[0]);
+  const [motto, setMotto] = useState(() => {
+    const raw = card?.motto;
+    if (!raw || raw.includes('中央高度')) return MOTTOS[0];
+    return raw;
+  });
   const [serial, setSerial] = useState(card?.serial || String(Math.floor(1000 + Math.random() * 9000)));
   const [photoImg, setPhotoImg] = useState(null);
   const [photoDataUrl, setPhotoDataUrl] = useState(card?.photoDataUrl || '');
@@ -785,258 +789,7 @@ export default function NutPassView({
 
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-5 py-7 space-y-6">
-      <section className="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-[#E0E8E6] shadow-sm space-y-4">
-        <div>
-          <h1 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">
-            <BadgeCheck className="h-6 w-6 text-[#085A53]" /> 雲林堅果證產生器
-          </h1>
-          <p className="text-xs font-semibold text-[#5A6B69] mt-1">
-            免註冊即可體驗；綁定 LINE 領取全縣唯一遞增流水號！
-          </p>
-        </div>
-
-        {/* LINE Binding Status Card */}
-        {lineUser ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#E9F3F1] border border-[#085A53]/30 p-3">
-            <div className="min-w-0">
-              <div className="text-xs font-black text-[#085A53] truncate">
-                已綁定 LINE：{lineUser.displayName}
-              </div>
-              <div className="text-[11px] font-bold text-[#5A6B69]">
-                官方流水號：{lineUser.serial}（雲端同步中）
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onLineLogout}
-              className="shrink-0 rounded-xl bg-white border border-[#DCE5E3] px-3 py-1.5 text-xs font-bold text-[#5A6B69] hover:text-[#16201F] cursor-pointer"
-            >
-              登出
-            </button>
-          </div>
-        ) : (
-          <a
-            href="/api/line/login?tab=pass"
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#06C755] px-4 py-2.5 text-sm font-black text-white shadow-xs hover:bg-[#05B34C] transition"
-          >
-            <BadgeCheck className="h-4 w-4" />
-            LINE 登入（選填：雲端存檔與唯一編號）
-          </a>
-        )}
-
-        <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
-            <User className="h-3.5 w-3.5 text-[#085A53]" /> 持證人姓名 / 暱稱
-          </label>
-          <input
-            type="text"
-            maxLength={12}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="例如：雲林小農、王小明"
-            className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
-            <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮市分會（同步切換底圖浮水印）
-          </label>
-          <select
-            value={town}
-            onChange={(e) => setTown(e.target.value)}
-            className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
-          >
-            {TOWNS_20.map((t) => (
-              <option key={t.id} value={t.name}>{t.name}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
-            <Award className="h-3.5 w-3.5 text-[#085A53]" /> 探索身分稱號
-          </label>
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
-          >
-            {['新世代戰力', '六境山海旅人', '在地帶路人', '稻穗守護者', '媽祖香路行者', '海口吃貨團'].map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
-            <Palette className="h-3.5 w-3.5 text-[#085A53]" /> 堅果證視覺款式
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme('green')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
-                theme === 'green' ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" /> 深湖綠經典
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme('orange')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
-                theme === 'orange' ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#9A5B06]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
-              }`}
-            >
-              <Zap className="h-3.5 w-3.5" /> 墨黑閃耀款
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
-            <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照／紀念照片（選填）
-          </label>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full flex items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-[#085A53]/45 bg-[#E9F3F1]/70 px-4 py-3.5 text-sm font-black text-[#085A53] hover:bg-[#E9F3F1] hover:border-[#085A53] transition cursor-pointer"
-          >
-            <Upload className="h-5 w-5 shrink-0" />
-            <span>
-              {photoImg
-                ? photoName
-                  ? `更換照片（${photoName}）`
-                  : '更換大頭照'
-                : '點擊上傳大頭照（JPG / PNG）'}
-            </span>
-          </button>
-
-          {photoImg && (
-            <div className="mt-3 rounded-2xl bg-[#F5F7F6] border border-[#DCE5E3] p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#085A53]">
-                  <Move className="h-3.5 w-3.5" /> 框內位置與縮放（已鎖定安全邊界）
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhotoZoom(1);
-                      setPhotoPan({ x: 0, y: 0 });
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A6B69] hover:text-[#085A53] cursor-pointer"
-                  >
-                    <RotateCcw className="h-3 w-3" /> 重設
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearPhoto}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B33A2B] cursor-pointer"
-                  >
-                    <Trash2 className="h-3 w-3" /> 移除
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
-                  <span className="inline-flex items-center gap-1"><ZoomIn className="h-3 w-3" /> 縮放比例</span>
-                  <span>{photoZoom.toFixed(2)}x</span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="2.5"
-                  step="0.05"
-                  value={photoZoom}
-                  onChange={(e) => setPhotoZoom(parseFloat(e.target.value))}
-                  className="w-full accent-[#085A53] cursor-pointer"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
-                    <span>左右移動</span>
-                    <span>{Math.round(photoPan.x * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-1"
-                    max="1"
-                    step="0.05"
-                    value={photoPan.x}
-                    onChange={(e) => setPhotoPan((p) => ({ ...p, x: parseFloat(e.target.value) }))}
-                    className="w-full accent-[#085A53] cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-[#5A6B69] mb-1">
-                    <span>上下移動</span>
-                    <span>{Math.round(photoPan.y * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-1"
-                    max="1"
-                    step="0.05"
-                    value={photoPan.y}
-                    onChange={(e) => setPhotoPan((p) => ({ ...p, y: parseFloat(e.target.value) }))}
-                    className="w-full accent-[#085A53] cursor-pointer"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            const others = MOTTOS.filter((m) => m !== motto);
-            setMotto(others[Math.floor(Math.random() * others.length)]);
-          }}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E3] bg-white py-2.5 text-sm font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
-        >
-          <Shuffle className="h-4 w-4" /> 換一句新雲林口號
-        </button>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={saveSettingsOnly}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#085A53] py-3 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] disabled:opacity-60 transition cursor-pointer"
-          >
-            <CloudUpload className="h-4 w-4" /> {saving ? '儲存中…' : '線上儲存設定'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSaveAndDownload}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#E79A2E] py-3 text-sm font-black text-white shadow-md hover:bg-[#C97D16] transition cursor-pointer"
-          >
-            <Download className="h-4 w-4" /> 下載堅果證
-          </button>
-        </div>
-
-        <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-3 text-[11px] font-semibold text-[#5A6B69] space-y-1">
-          <div className="font-extrabold text-[#085A53]">手機存進相簿說明</div>
-          <p>• <strong>iPhone（Safari）</strong>：點「下載堅果證」後按「儲存影像 / 分享」→ 選「儲存影像」，或長按圖片「加入照片」。</p>
-          <p>• <strong>Android（Chrome）</strong>：點「另存檔案」即可存至手機相簿／下載資料夾。</p>
-          <p>• <strong>LINE / IG / Threads 開啟</strong>：請等圖片產生後<strong>直接長按圖片</strong>，或點「純圖片頁長按存相簿」。</p>
-        </div>
-      </section>
-
+      {/* 1. Preview Card + Primary Actions on Top */}
       <section className="min-w-0 rounded-3xl bg-white p-4 sm:p-6 border border-[#E0E8E6] shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#16201F]">
@@ -1099,17 +852,275 @@ export default function NutPassView({
           )}
         </div>
 
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={saveSettingsOnly}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#085A53] py-3 text-sm font-black text-white shadow-sm hover:bg-[#053F3A] disabled:opacity-60 transition cursor-pointer"
+          >
+            <CloudUpload className="h-4 w-4" /> {saving ? '儲存中…' : '線上儲存設定'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveAndDownload}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#E79A2E] py-3 text-sm font-black text-white shadow-md hover:bg-[#C97D16] transition cursor-pointer"
+          >
+            <Download className="h-4 w-4" /> 下載堅果證
+          </button>
+        </div>
+
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#5A6B69]">
           <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" />
           {isSSR
             ? 'SSR 六境閃卡已啟動：移動滑鼠或傾斜手機即可觀看雷射折射光影！'
             : `再完成 ${6 - stars} 個境的任一鄉鎮任務，即可解鎖 SSR 動態閃卡邊框！`}
         </p>
-        <p className="mt-1.5 text-[11px] font-semibold text-[#5A6B69]">
+        <p className="mt-1 text-[11px] font-semibold text-[#5A6B69]">
           {lineUser
             ? `已登入 LINE 官方認證（${lineUser.serial}）：全縣唯一遞增流水號＋跨裝置雲端存檔。`
             : '體驗版為隨機 4 碼體驗號（僅存於本機）；登入 LINE 可領取全縣唯一官方流水號 YL-XXXXX 與雲端存檔。'}
         </p>
+      </section>
+
+      {/* 2. Compact 2-Column Customizer */}
+      <section className="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-[#E0E8E6] shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="inline-flex items-center gap-2 text-lg sm:text-xl font-black text-[#16201F]">
+              <BadgeCheck className="h-5 w-5 text-[#085A53]" /> 雲林堅果證產生器
+            </h1>
+            <p className="text-xs font-semibold text-[#5A6B69] mt-0.5">
+              免註冊即可體驗；綁定 LINE 領取全縣唯一遞增流水號！
+            </p>
+          </div>
+
+          {lineUser ? (
+            <div className="flex items-center gap-2.5 rounded-2xl bg-[#E9F3F1] border border-[#085A53]/30 px-3 py-2">
+              <div className="text-xs font-black text-[#085A53]">
+                LINE：{lineUser.displayName}（{lineUser.serial}）
+              </div>
+              <button
+                type="button"
+                onClick={onLineLogout}
+                className="rounded-xl bg-white border border-[#DCE5E3] px-2.5 py-1 text-[11px] font-bold text-[#5A6B69] hover:text-[#16201F] cursor-pointer"
+              >
+                登出
+              </button>
+            </div>
+          ) : (
+            <a
+              href="/api/line/login?tab=pass"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-3.5 py-2 text-xs font-black text-white shadow-xs hover:bg-[#05B34C] transition"
+            >
+              <BadgeCheck className="h-4 w-4" />
+              LINE 登入（選填：唯一編號）
+            </a>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Left Column: Basic Identity & Theme */}
+          <div className="space-y-3">
+            <div>
+              <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1">
+                <User className="h-3.5 w-3.5 text-[#085A53]" /> 持證人姓名 / 暱稱
+              </label>
+              <input
+                type="text"
+                maxLength={12}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="例如：雲林小農、王小明"
+                className="w-full rounded-xl border border-[#DCE5E3] px-3 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="inline-flex items-center gap-1 text-xs font-extrabold text-[#16201F] mb-1">
+                  <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮分會
+                </label>
+                <select
+                  value={town}
+                  onChange={(e) => setTown(e.target.value)}
+                  className="w-full rounded-xl border border-[#DCE5E3] px-2.5 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
+                >
+                  {TOWNS_20.map((t) => (
+                    <option key={t.id} value={t.name}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="inline-flex items-center gap-1 text-xs font-extrabold text-[#16201F] mb-1">
+                  <Award className="h-3.5 w-3.5 text-[#085A53]" /> 探索身分稱號
+                </label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="w-full rounded-xl border border-[#DCE5E3] px-2.5 py-2 text-sm font-semibold focus:border-[#085A53] focus:outline-none"
+                >
+                  {['六境山海旅人', '在地帶路人', '稻穗守護者', '媽祖香路行者', '海口吃貨團', '新世代旅人'].map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
+                <Palette className="h-3.5 w-3.5 text-[#085A53]" /> 堅果證視覺款式
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTheme('green')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
+                    theme === 'green' ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
+                  }`}
+                >
+                  <Shield className="h-3.5 w-3.5" /> 深湖綠經典
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme('orange')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border transition cursor-pointer ${
+                    theme === 'orange' ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#9A5B06]' : 'bg-white border-[#DCE5E3] text-[#5A6B69]'
+                  }`}
+                >
+                  <Zap className="h-3.5 w-3.5" /> 墨黑閃耀款
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const others = MOTTOS.filter((m) => m !== motto);
+                setMotto(others[Math.floor(Math.random() * others.length)]);
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E3] bg-white py-2 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+            >
+              <Shuffle className="h-3.5 w-3.5" /> 換一句雲林口號
+            </button>
+          </div>
+
+          {/* Right Column: Photo Upload + Pan/Zoom + Album Guide */}
+          <div className="space-y-3">
+            <div>
+              <label className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#16201F] mb-1.5">
+                <Camera className="h-3.5 w-3.5 text-[#085A53]" /> 大頭照／紀念照片（選填）
+              </label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#085A53]/45 bg-[#E9F3F1]/70 px-4 py-3 text-xs sm:text-sm font-black text-[#085A53] hover:bg-[#E9F3F1] hover:border-[#085A53] transition cursor-pointer"
+              >
+                <Upload className="h-4 w-4 shrink-0" />
+                <span>
+                  {photoImg
+                    ? photoName
+                      ? `更換照片（${photoName}）`
+                      : '更換大頭照'
+                    : '點擊上傳大頭照（JPG / PNG）'}
+                </span>
+              </button>
+
+              {photoImg && (
+                <div className="mt-2.5 rounded-2xl bg-[#F5F7F6] border border-[#DCE5E3] p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#085A53]">
+                      <Move className="h-3 w-3" /> 位置與縮放
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPhotoZoom(1);
+                          setPhotoPan({ x: 0, y: 0 });
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A6B69] hover:text-[#085A53] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3 w-3" /> 重設
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleClearPhoto}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B33A2B] cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" /> 移除
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[10px] font-bold text-[#5A6B69] mb-0.5">
+                      <span className="inline-flex items-center gap-1"><ZoomIn className="h-3 w-3" /> 縮放</span>
+                      <span>{photoZoom.toFixed(2)}x</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="2.5"
+                      step="0.05"
+                      value={photoZoom}
+                      onChange={(e) => setPhotoZoom(parseFloat(e.target.value))}
+                      className="w-full accent-[#085A53] cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <div className="flex justify-between text-[10px] font-bold text-[#5A6B69] mb-0.5">
+                        <span>左右</span>
+                        <span>{Math.round(photoPan.x * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="-1"
+                        max="1"
+                        step="0.05"
+                        value={photoPan.x}
+                        onChange={(e) => setPhotoPan((p) => ({ ...p, x: parseFloat(e.target.value) }))}
+                        className="w-full accent-[#085A53] cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-[10px] font-bold text-[#5A6B69] mb-0.5">
+                        <span>上下</span>
+                        <span>{Math.round(photoPan.y * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="-1"
+                        max="1"
+                        step="0.05"
+                        value={photoPan.y}
+                        onChange={(e) => setPhotoPan((p) => ({ ...p, y: parseFloat(e.target.value) }))}
+                        className="w-full accent-[#085A53] cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-3 text-[11px] font-semibold text-[#5A6B69] space-y-1">
+              <div className="font-extrabold text-[#085A53]">手機存進相簿說明</div>
+              <p>• <strong>iPhone</strong>：點「下載堅果證」→「儲存影像」，或長按圖片「加入照片」。</p>
+              <p>• <strong>Android / LINE</strong>：點「另存檔案」或產生圖後直接長按儲存。</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Online Exhibition Hall (2026-2027 Annual Showcase + 4x6 24 Badges) */}
