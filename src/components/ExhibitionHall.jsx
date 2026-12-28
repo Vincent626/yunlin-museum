@@ -25,6 +25,23 @@ const TOWN_BADGE_META = {
   beigang: { badgeName: '媽祖香路', short: '媽祖', color: '#B33A2B' }
 };
 
+function HarvestMedalArt({ className = 'h-12 w-12', locked = false }) {
+  return (
+    <svg viewBox="0 0 64 64" className={`${className} ${locked ? 'opacity-40 grayscale' : ''}`} aria-hidden="true">
+      <circle cx="32" cy="32" r="24" fill="#FEF5E6" stroke="#E79A2E" strokeWidth="3.5" />
+      <circle cx="32" cy="32" r="19" fill="#085A53" />
+      {/* Golden rice ears on left & right */}
+      <path d="M18 40 C15 30, 18 22, 24 18" fill="none" stroke="#FFD23F" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M46 40 C49 30, 46 22, 40 18" fill="none" stroke="#FFD23F" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Sun / mountain horizon */}
+      <circle cx="32" cy="24" r="5" fill="#E79A2E" />
+      <text x="32" y="39" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#FFFFFF">
+        2026
+      </text>
+    </svg>
+  );
+}
+
 export default function ExhibitionHall({
   realmsDone = {},
   townsDone = {},
@@ -109,6 +126,8 @@ export default function ExhibitionHall({
   }, [realmsDone, townsDone, blessingsCount]);
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
+  const townsCount = Object.keys(townsDone).length;
+  const medalUnlocked = townsCount >= 3;
 
   return (
     <section className="lg:col-span-2 mt-2 rounded-3xl border-2 border-[#E79A2E]/50 bg-[#FEF5E6] p-4 sm:p-6 shadow-sm space-y-5">
@@ -136,30 +155,31 @@ export default function ExhibitionHall({
             type="button"
             onClick={() =>
               setSelected({
-                id: 'item-2026-ribbon',
+                id: 'item-2026-harvest',
                 isItem: true,
-                name: '2026 雲林同行飄帶',
-                sub: '年度紀念典藏・已入櫃',
+                name: '2026 雲林稻穗金章',
+                sub: medalUnlocked ? '探索 3 鄉鎮紀念典藏' : `還差 ${3 - townsCount} 個鄉鎮`,
                 color: '#E79A2E',
-                unlocked: true,
-                desc: '象徵 2026 串起雲林山海與在地店家的紀念飄帶，收錄於每位旅人的風土收藏館。'
+                unlocked: medalUnlocked,
+                desc: medalUnlocked
+                  ? '恭喜完成 3 個雲林鄉鎮探索！這枚黃金稻穗紀念章象徵雲林山海平原的豐收與您的旅行足跡。'
+                  : `如何收集：前往「六境地圖」完成任意 3 個鄉鎮任務即可解鎖入櫃（目前進度 ${townsCount} / 3）。`
               })
             }
-            className="rounded-2xl bg-white border border-[#DCE5E3] p-4 text-left hover:border-[#085A53] hover:shadow-sm transition cursor-pointer flex items-center gap-3.5"
+            className={`rounded-2xl bg-white p-4 text-left hover:shadow-sm transition cursor-pointer flex items-center gap-3.5 ${
+              medalUnlocked ? 'border border-[#085A53]/40 hover:border-[#085A53]' : 'border border-dashed border-[#C7D4D1]'
+            }`}
           >
             <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#FEF5E6] border border-[#F2D29B]">
-              <svg viewBox="0 0 64 64" className="h-12 w-12" aria-hidden="true">
-                <path d="M10 26 L34 16 L54 28 L46 38 L32 29 L16 36 Z" fill="#E79A2E" />
-                <path d="M10 38 L34 28 L54 40 L46 50 L32 41 L16 48 Z" fill="#5CBA2E" />
-                <rect x="21" y="13" width="22" height="11" rx="5" fill="#085A53" />
-                <text x="32" y="21" textAnchor="middle" fontSize="7" fontWeight="900" fill="#fff">
-                  2026
-                </text>
-              </svg>
+              <HarvestMedalArt className="h-12 w-12" locked={!medalUnlocked} />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-black text-[#16201F]">2026 雲林同行飄帶</div>
-              <div className="text-xs font-bold text-[#5A6B69] mt-0.5">年度紀念典藏・已入櫃</div>
+              <div className="text-sm font-black text-[#16201F]">2026 雲林稻穗金章</div>
+              <div className={`text-xs font-bold mt-0.5 ${medalUnlocked ? 'text-[#12703C]' : 'text-[#5A6B69]'}`}>
+                {medalUnlocked
+                  ? '已收集入櫃・點開看紀念故事'
+                  : `探索任 3 鄉鎮解鎖（目前 ${Math.min(3, townsCount)}/3）`}
+              </div>
             </div>
           </button>
 
@@ -257,14 +277,7 @@ export default function ExhibitionHall({
                 </div>
               ) : selected.isItem ? (
                 <div className="grid h-32 w-32 place-items-center rounded-full bg-[#FEF5E6] border-4 border-[#E79A2E] shadow-lg">
-                  <svg viewBox="0 0 64 64" className="h-20 w-20" aria-hidden="true">
-                    <path d="M10 26 L34 16 L54 28 L46 38 L32 29 L16 36 Z" fill="#E79A2E" />
-                    <path d="M10 38 L34 28 L54 40 L46 50 L32 41 L16 48 Z" fill="#5CBA2E" />
-                    <rect x="21" y="13" width="22" height="11" rx="5" fill="#085A53" />
-                    <text x="32" y="21" textAnchor="middle" fontSize="7" fontWeight="900" fill="#fff">
-                      2026
-                    </text>
-                  </svg>
+                  <HarvestMedalArt className="h-22 w-22" locked={!selected.unlocked} />
                 </div>
               ) : selected.unlocked ? (
                 <div
