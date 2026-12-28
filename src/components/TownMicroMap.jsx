@@ -80,10 +80,12 @@ const DOULIU_SPOTS = [
   {
     id: 'yunzhong',
     kind: 'shop',
+    civicTag: true,
     symbol: '？',
-    name: '雲中街文創聚落（台派咖啡 SPOT）',
-    subtitle: '台派友善店家・日式木造宿舍群',
-    desc: '舊警察宿舍群改建的台派選物與咖啡聚落，可在樹蔭下喝一杯古坑／斗六手沖咖啡。',
+    name: '雲中街文創聚落（咖啡小舖）',
+    civicName: '雲中街文創聚落（台派咖啡 SPOT）',
+    subtitle: '合作店家・日式木造宿舍群',
+    desc: '舊警察宿舍群改建的咖啡與選物聚落，可在樹蔭下喝一杯古坑／斗六手沖咖啡。',
     walk: '步行約 11 分鐘',
     hours: '建議 10:00–18:00',
     query: '斗六雲中街生活聚落',
@@ -93,9 +95,11 @@ const DOULIU_SPOTS = [
   {
     id: 'farmers',
     kind: 'shop',
+    civicTag: true,
     symbol: '？',
-    name: '斗六市農會（合作兌換 SPOT）',
-    subtitle: '台派合作店家・斗六文旦體驗禮',
+    name: '斗六市農會（兌換站）',
+    civicName: '斗六市農會（合作兌換 SPOT）',
+    subtitle: '合作店家・斗六文旦體驗禮',
     desc: '完成「點亮太平老街 10 盞花燈」後，憑 QR 券於合作農會櫃檯互動兌換文旦體驗禮。',
     walk: '步行約 8 分鐘',
     hours: '建議 08:30–17:00（平日／活動日）',
@@ -160,6 +164,7 @@ function formatDistance(meters) {
 export default function TownMicroMap({ townName, onJumpToMission }) {
   const [mode, setMode] = useState('2.5d'); // '2.5d' | '2d' | 'radar'
   const [scanFilter, setScanFilter] = useState('all'); // 'all' | 'quest' | 'shop'
+  const [showCivicTags, setShowCivicTags] = useState(false);
   const [selectedId, setSelectedId] = useState('taiping');
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
@@ -349,33 +354,48 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
       </div>
 
       {/* Category Scan Filter */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-2.5" role="group" aria-label="分類掃描">
-        <span className="text-[11px] font-black text-[#5A6B69] mr-0.5">分類掃描：</span>
-        {[
-          { id: 'all', label: '全部點位' },
-          { id: 'quest', label: '！景點任務' },
-          { id: 'shop', label: '？台派・友善店家' }
-        ].map((f) => {
-          const active = scanFilter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => handleChangeScanFilter(f.id)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold border transition cursor-pointer ${
-                active
-                  ? f.id === 'quest'
-                    ? 'bg-[#D94E28] text-white border-[#D94E28]'
-                    : f.id === 'shop'
-                    ? 'bg-[#12703C] text-white border-[#12703C]'
-                    : 'bg-[#085A53] text-white border-[#085A53]'
-                  : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
-              }`}
-            >
-              {f.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="分類掃描">
+          <span className="text-[11px] font-black text-[#5A6B69] mr-0.5">分類掃描：</span>
+          {[
+            { id: 'all', label: '全部點位' },
+            { id: 'quest', label: '！景點任務' },
+            { id: 'shop', label: showCivicTags ? '？台派・友善店家' : '？合作友善店家' }
+          ].map((f) => {
+            const active = scanFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => handleChangeScanFilter(f.id)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold border transition cursor-pointer ${
+                  active
+                    ? f.id === 'quest'
+                      ? 'bg-[#D94E28] text-white border-[#D94E28]'
+                      : f.id === 'shop'
+                      ? 'bg-[#12703C] text-white border-[#12703C]'
+                      : 'bg-[#085A53] text-white border-[#085A53]'
+                    : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowCivicTags((v) => !v)}
+          aria-pressed={showCivicTags}
+          className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
+            showCivicTags
+              ? 'bg-[#FEF5E6] text-[#9A5B06] border-[#E79A2E]'
+              : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+          }`}
+        >
+          {showCivicTags ? '台派串聯標記：開' : '台派串聯標記：關'}
+        </button>
       </div>
 
       {/* Persona / Dragon Radar GPS Field-Game HUD */}
@@ -789,7 +809,9 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
             </span>
             <span className="text-[11px] font-semibold text-[#5A6B69]">・{selected.hours}</span>
           </div>
-          <div className="text-sm font-black text-[#16201F]">{selected.name}</div>
+          <div className="text-sm font-black text-[#16201F]">
+            {showCivicTags && selected.civicName ? selected.civicName : selected.name}
+          </div>
           <p className="text-xs text-[#5A6B69] leading-relaxed mt-0.5">{selected.desc}</p>
 
           {guidingId === selected.id && (
@@ -829,7 +851,9 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                 {guidingId === selected.id
                   ? '小堅果陪走中'
                   : selected.kind === 'shop'
-                  ? '我找到台派 SPOT，帶我去！'
+                  ? showCivicTags
+                    ? '我找到台派 SPOT，帶我去！'
+                    : '我找到合作店家，帶我去！'
                   : '我找到景點任務，帶我去！'}
               </button>
             )}
