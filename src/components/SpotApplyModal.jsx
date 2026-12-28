@@ -189,7 +189,7 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
                   onChange={(e) => setCivicTag(e.target.checked)}
                   className="accent-[#085A53]"
                 />
-                <span>願意於「台派串聯標記：開」時顯示為合作串聯 SPOT（預設隱藏，依店家意願）</span>
+                <span>願意加入「精選合作友善店家」推薦串聯</span>
               </label>
 
               <button

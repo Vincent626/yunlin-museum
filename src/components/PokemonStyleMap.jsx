@@ -52,36 +52,42 @@ export default function PokemonStyleMap({
       ? [userPos.lng, userPos.lat]
       : [selectedSpot.lng, selectedSpot.lat];
 
-    const map = new MapLibreMap({
-      container: containerRef.current,
-      style: NLSC_EMAP_STYLE,
-      center: initialCenter,
-      zoom: is25d ? 17.1 : 15.8,
-      pitch: is25d ? 60 : 0,
-      bearing: is25d ? -12 : 0,
-      attributionControl: false
-    });
-
-    map.addControl(new NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
-
-    map.on('load', () => {
-      map.addSource('guide-line', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] }
+    let map = null;
+    try {
+      map = new MapLibreMap({
+        container: containerRef.current,
+        style: NLSC_EMAP_STYLE,
+        center: initialCenter,
+        zoom: is25d ? 17.1 : 15.8,
+        pitch: is25d ? 60 : 0,
+        bearing: is25d ? -12 : 0,
+        attributionControl: false
       });
-      map.addLayer({
-        id: 'guide-line-layer',
-        type: 'line',
-        source: 'guide-line',
-        paint: {
-          'line-color': '#E79A2E',
-          'line-width': 4,
-          'line-dasharray': [2, 2]
-        }
-      });
-    });
 
-    mapRef.current = map;
+      map.addControl(new NavigationControl({ showCompass: true, showZoom: false }), 'top-right');
+
+      map.on('load', () => {
+        if (!map) return;
+        map.addSource('guide-line', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] }
+        });
+        map.addLayer({
+          id: 'guide-line-layer',
+          type: 'line',
+          source: 'guide-line',
+          paint: {
+            'line-color': '#E79A2E',
+            'line-width': 4,
+            'line-dasharray': [2, 2]
+          }
+        });
+      });
+
+      mapRef.current = map;
+    } catch {
+      mapRef.current = null;
+    }
 
     return () => {
       markersRef.current.forEach((m) => m.remove());
@@ -90,7 +96,7 @@ export default function PokemonStyleMap({
         playerMarkerRef.current.remove();
         playerMarkerRef.current = null;
       }
-      map.remove();
+      if (map) map.remove();
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

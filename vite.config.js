@@ -18,6 +18,9 @@ export default defineConfig({
         'icon-512-maskable.png'
       ],
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/^\/api\//]
       },
       manifest: {

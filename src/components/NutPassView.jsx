@@ -26,8 +26,8 @@ import { drawTownWatermark } from '../utils/townShapes';
 import ExhibitionHall from './ExhibitionHall';
 
 const MOTTOS = [
-  '中央高度 × 國際視野 × 在地人才 × 新世代戰力',
-  '六境雲林，選一境走進去・一起拚拚拚',
+  '六境雲林，選一境走進去・雲林小堅果陪你散步',
+  '從山林咖啡到海口夕照・把雲林好風景帶回家',
   '慢步濁水溪畔，把山海平原的風景收進口袋',
   '從太平老街到成龍濕地，每一步都算數'
 ];
@@ -784,7 +784,7 @@ export default function NutPassView({
   const ssrGlareBg = `radial-gradient(circle at ${holo.gx}% ${holo.gy}%, rgba(255,255,255,0.42) 0%, rgba(95,251,241,0.18) 28%, rgba(255,126,179,0.14) 52%, transparent 72%)`;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-7 grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 items-start">
+    <div className="mx-auto max-w-4xl px-4 sm:px-5 py-7 space-y-6">
       <section className="min-w-0 rounded-3xl bg-white p-5 sm:p-6 border border-[#E0E8E6] shadow-sm space-y-4">
         <div>
           <h1 className="inline-flex items-center gap-2 text-xl font-black text-[#16201F]">

@@ -118,9 +118,9 @@ export default function ExhibitionHall({
           <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#085A53]">
             <Sparkles className="h-4 w-4 text-[#E79A2E]" /> YUNLIN SHOWCASE
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#085A53]">六境雲林｜線上展覽館</h2>
+          <h2 className="text-xl sm:text-2xl font-black text-[#085A53]">雲林小堅果｜風土收藏館</h2>
           <p className="text-xs font-bold text-[#5A6B69]">
-            2026–2027 年度典藏道具 × 4×6 廿四節氣勳章牆
+            2026–2027 年度紀念典藏 × 廿四節氣勳章牆
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#085A53] px-4 py-1.5 text-xs font-black text-white">
@@ -138,11 +138,11 @@ export default function ExhibitionHall({
               setSelected({
                 id: 'item-2026-ribbon',
                 isItem: true,
-                name: '2026 線上建國飄帶',
+                name: '2026 雲林同行飄帶',
                 sub: '年度紀念典藏・已入櫃',
                 color: '#E79A2E',
                 unlocked: true,
-                desc: '象徵 2026 串起雲林地方連結與公民參與的紀念飄帶，收錄於每位旅人的線上展覽館。'
+                desc: '象徵 2026 串起雲林山海與在地店家的紀念飄帶，收錄於每位旅人的風土收藏館。'
               })
             }
             className="rounded-2xl bg-white border border-[#DCE5E3] p-4 text-left hover:border-[#085A53] hover:shadow-sm transition cursor-pointer flex items-center gap-3.5"
@@ -158,7 +158,7 @@ export default function ExhibitionHall({
               </svg>
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-black text-[#16201F]">2026 線上建國飄帶</div>
+              <div className="text-sm font-black text-[#16201F]">2026 雲林同行飄帶</div>
               <div className="text-xs font-bold text-[#5A6B69] mt-0.5">年度紀念典藏・已入櫃</div>
             </div>
           </button>

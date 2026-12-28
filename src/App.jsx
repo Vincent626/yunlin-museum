@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Map,
   Compass,
@@ -40,6 +40,34 @@ import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
+
+class TabErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-md my-12 rounded-3xl bg-white border border-[#E0E8E6] p-6 text-center shadow-sm space-y-3">
+          <div className="text-base font-black text-[#085A53]">頁面載入遇到暫時性狀況</div>
+          <p className="text-xs text-[#5A6B69]">請點擊下方按鈕重新整理，以載入最新版本。</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-xl bg-[#085A53] px-5 py-2 text-xs font-black text-white cursor-pointer"
+          >
+            重新載入
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -458,6 +486,7 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1">
+        <TabErrorBoundary key={tab}>
         {tab === 'home' && (
           <>
             {/* Dark Editorial Hero (jieshenkongju contrast style) */}
@@ -486,15 +515,8 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setTab('douliu')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
-                    >
-                      <Compass className="h-4 w-4" /> 從斗六首發站開始
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => setTab('pass')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-[#085A53] shadow-sm hover:bg-[#F5F7F6] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
                     >
                       <BadgeCheck className="h-4 w-4" /> 製作雲林堅果證
                     </button>
@@ -863,6 +885,7 @@ export default function App() {
             onToast={showToast}
           />
         )}
+        </TabErrorBoundary>
       </div>
 
       <footer className="border-t border-[#E0E8E6] bg-white py-5 px-4 text-center text-xs font-semibold text-[#5A6B69] space-y-2">

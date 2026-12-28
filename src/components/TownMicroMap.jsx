@@ -61,7 +61,7 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
         civicTag: Boolean(s.civic_tag),
         symbol: '？',
         name: s.name,
-        civicName: s.civic_tag ? `${s.name}（台派合作 SPOT）` : s.name,
+        civicName: s.name,
         desc: [s.description, s.perk ? `旅人互動：${s.perk}` : ''].filter(Boolean).join('｜') || '合作友善店家 SPOT',
         walk: s.address || '合作店家',
         hours: s.hours || '依門市公告',
@@ -297,7 +297,7 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
           {[
             { id: 'all', label: '全部點位' },
             { id: 'quest', label: '！景點任務' },
-            { id: 'shop', label: showCivicTags ? '？台派・友善店家' : '？合作友善店家' }
+            { id: 'shop', label: '？合作友善店家' }
           ].map((f) => {
             const active = scanFilter === f.id;
             return (
@@ -320,19 +320,6 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onClick={() => setShowCivicTags((v) => !v)}
-          aria-pressed={showCivicTags}
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition cursor-pointer ${
-            showCivicTags
-              ? 'bg-[#FEF5E6] text-[#9A5B06] border-[#E79A2E]'
-              : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
-          }`}
-        >
-          {showCivicTags ? '台派串聯標記：開' : '台派串聯標記：關'}
-        </button>
       </div>
 
       {/* Persona / Dragon Radar GPS Field-Game HUD */}
@@ -618,9 +605,7 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
                 {guidingId === selected.id
                   ? '小堅果陪走中'
                   : selected.kind === 'shop'
-                  ? showCivicTags
-                    ? '我找到台派 SPOT，帶我去！'
-                    : '我找到合作店家，帶我去！'
+                  ? '我找到合作店家，帶我去！'
                   : '我找到景點任務，帶我去！'}
               </button>
             )}
