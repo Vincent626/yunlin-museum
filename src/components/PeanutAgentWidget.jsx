@@ -235,18 +235,18 @@ export default function PeanutAgentWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="開啟雲林小堅果導覽助手"
-          className="fixed bottom-20 md:bottom-6 right-4 sm:right-5 z-40 group flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md pl-1.5 pr-3.5 py-1.5 shadow-lg border-2 border-[#12703C] hover:border-[#F59A23] transition cursor-pointer"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 right-3.5 sm:right-5 z-40 group flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md p-1 md:pl-1.5 md:pr-3.5 md:py-1.5 shadow-lg border-2 border-[#12703C] hover:border-[#F59A23] transition cursor-pointer"
         >
           <img
             src="/yunlin-peanut-head.png"
             alt="雲林小堅果"
             className="h-11 w-11 rounded-full bg-[#FEF5E6] object-cover transition-transform group-hover:scale-105"
           />
-          <div className="text-left leading-tight">
+          <div className="hidden md:block text-left leading-tight">
             <div className="text-[11px] font-black text-[#12703C] flex items-center gap-1">
               <Sparkles className="h-3 w-3 text-[#F59A23]" /> 小堅果導覽
             </div>
-            <div className="text-[10px] font-bold text-[#5A6B69] hidden sm:block">行程・交通快查</div>
+            <div className="text-[10px] font-bold text-[#5A6B69]">行程・交通快查</div>
           </div>
         </button>
       )}

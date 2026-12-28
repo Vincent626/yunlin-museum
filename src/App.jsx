@@ -396,7 +396,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-dvh flex flex-col pb-20 md:pb-0 overflow-x-clip">
+    <div className="min-h-dvh flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 overflow-x-clip">
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-md border-b border-[#E0E8E6]">
         <div className="mx-auto max-w-6xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
@@ -445,37 +445,37 @@ export default function App() {
         {tab === 'home' && (
           <>
             {/* Dark Editorial Hero (jieshenkongju contrast style) */}
-            <section className="mx-auto max-w-6xl px-5 pt-5">
-              <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-6 items-center border-b-4 border-[#E79A2E]">
-                <div className="rounded-2xl bg-white p-2.5 shadow-md flex justify-center">
-                  <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-52 md:w-full h-auto rounded-xl" />
+            <section className="mx-auto max-w-6xl px-3.5 sm:px-5 pt-3 sm:pt-5">
+              <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-4 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 sm:gap-6 items-center border-b-4 border-[#E79A2E]">
+                <div className="rounded-2xl bg-white p-2 sm:p-2.5 shadow-md flex justify-center max-w-[180px] sm:max-w-[220px] md:max-w-none mx-auto w-full">
+                  <img src="/new-yunlin.png" alt="新雲林 NEW YUNLIN 拚拚拚" className="w-32 sm:w-44 md:w-full h-auto rounded-xl" />
                 </div>
                 <div className="text-center md:text-left">
-                  <div className="mb-2.5">
+                  <div className="mb-2 sm:mb-2.5">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E]">
                       <Sparkles className="h-3.5 w-3.5" />
                       20 條文化徑 × 20 件雲林好禮
                     </span>
                   </div>
-                  <h1 className="flex items-center justify-center md:justify-start gap-2 text-2xl sm:text-3xl font-black text-white mb-2">
-                    <Compass className="h-6 w-6 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
+                  <h1 className="flex items-center justify-center md:justify-start gap-2 text-xl sm:text-3xl font-black text-white mb-1.5 sm:mb-2">
+                    <Compass className="h-5 w-5 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
                     <span>六境雲林，選一境走進去</span>
                   </h1>
-                  <p className="text-sm text-[#D5E2DF] mb-5">
+                  <p className="text-xs sm:text-sm text-[#D5E2DF] mb-3.5 sm:mb-5 leading-relaxed">
                     不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，把在地農產好禮與六星堅果證帶回家。
                   </p>
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => setTab('douliu')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-5 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
                     >
                       <Compass className="h-4 w-4" /> 從斗六首發站開始
                     </button>
                     <button
                       type="button"
                       onClick={() => setTab('pass')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-black text-[#085A53] shadow-sm hover:bg-[#F5F7F6] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-[#085A53] shadow-sm hover:bg-[#F5F7F6] transition cursor-pointer"
                     >
                       <BadgeCheck className="h-4 w-4" /> 製作雲林堅果證
                     </button>
@@ -484,7 +484,7 @@ export default function App() {
                       onClick={() => {
                         document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
                     >
                       <HeartHandshake className="h-4 w-4" /> 給雲林的祈願繪馬
                     </button>
@@ -847,7 +847,7 @@ export default function App() {
       </footer>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E0E8E6] bg-white/95 backdrop-blur-md">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E0E8E6] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
         {navItems.map((n) => {
           const Icon = n.icon;
           const active = tab === n.key;
@@ -918,7 +918,7 @@ export default function App() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="回到頂部"
-          className="fixed bottom-36 md:bottom-24 right-4 sm:right-5 z-40 grid h-10 w-10 place-items-center rounded-full bg-[#085A53] text-white shadow-lg border-2 border-[#E79A2E] hover:bg-[#053F3A] transition cursor-pointer"
+          className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] md:bottom-24 right-3.5 sm:right-5 z-40 grid h-10 w-10 place-items-center rounded-full bg-[#085A53] text-white shadow-lg border-2 border-[#E79A2E] hover:bg-[#053F3A] transition cursor-pointer"
         >
           <ArrowUp className="h-4 w-4" />
         </button>
@@ -955,7 +955,7 @@ export default function App() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#085A53] px-5 py-2.5 text-sm font-extrabold text-white shadow-lg">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#085A53] px-5 py-2.5 text-sm font-extrabold text-white shadow-lg">
           {toast}
         </div>
       )}
