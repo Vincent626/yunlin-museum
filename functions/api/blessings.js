@@ -11,6 +11,13 @@ export async function onRequestGet({ env }) {
   }
 }
 
+function cleanInput(str, maxLen) {
+  const cleaned = String(str || '')
+    .replace(/[\uE000-\uF8FF\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .trim();
+  return [...cleaned].slice(0, maxLen).join('');
+}
+
 export async function onRequestPost({ request, env }) {
   const body = await request.json().catch(() => ({}));
   const action = body.action || 'add';
@@ -26,12 +33,12 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, id: updated.id, likes: updated.likes });
   }
 
-  const text = String(body.text || '').trim().slice(0, 48);
+  const text = cleanInput(body.text, 48);
   if (!text) {
     return json({ error: 'empty_text' }, 400);
   }
-  const author = String(body.author || '雲林旅人').trim().slice(0, 16) || '雲林旅人';
-  const town = String(body.town || '').trim().slice(0, 12);
+  const author = cleanInput(body.author || '雲林旅人', 16) || '雲林旅人';
+  const town = cleanInput(body.town, 12);
   const rawX = Number(body.posX);
   const rawY = Number(body.posY);
   const rawTilt = Number(body.tilt);

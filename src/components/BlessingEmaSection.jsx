@@ -28,6 +28,10 @@ function fallbackPosition(id, idx) {
   return { x, y, tilt };
 }
 
+function cleanEmaText(str) {
+  return String(str || '').replace(/[\uE000-\uF8FF\uFFFD]+/g, '，');
+}
+
 function EmaCard({
   item,
   flipped,
@@ -74,7 +78,9 @@ function EmaCard({
           if (!isDraft) onFlip();
         }}
         key={flipped ? 'back' : 'front'}
-        className={`animate-ema-flip relative h-[138px] sm:h-[150px] w-full px-3 pt-6 pb-2.5 flex flex-col justify-between ${
+        className={`animate-ema-flip relative w-full px-3 pt-6 pb-2.5 flex flex-col justify-between ${
+          flipped ? 'min-h-[168px] sm:min-h-[182px]' : 'h-[138px] sm:h-[150px]'
+        } ${
           isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : 'drop-shadow-sm hover:drop-shadow-md'
         }`}
       >
@@ -126,7 +132,7 @@ function EmaCard({
             <div className="relative z-10 text-center my-auto px-1">
               {isDraft ? (
                 <p className="text-xs font-black text-[#9B2C1F] leading-snug line-clamp-3">
-                  {item.text}
+                  {cleanEmaText(item.text)}
                 </p>
               ) : (
                 <div className="flex flex-col items-center">
@@ -157,22 +163,22 @@ function EmaCard({
         ) : (
           /* BACK FACE: Full Wish Text + Like */
           <>
-            <div className="relative z-10 flex items-center justify-between gap-1 mt-1">
-              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F]">
-                <Stamp className="h-2.5 w-2.5" />
+            <div className="relative z-10 flex items-center justify-between gap-1 mt-1 shrink-0">
+              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F] whitespace-nowrap shrink-0">
+                <Stamp className="h-2.5 w-2.5 shrink-0" />
                 {item.town || '六境雲林'}
               </span>
-              <span className="text-[9px] font-extrabold text-[#9B2C1F]">點擊翻回正面</span>
+              <span className="text-[9px] font-extrabold text-[#9B2C1F] whitespace-nowrap shrink-0">翻回正面</span>
             </div>
 
-            <div className="relative z-10 my-1.5 flex-1 overflow-y-auto">
-              <p className="text-[11px] sm:text-xs font-black text-[#332414] leading-snug">
-                {item.text}
+            <div className="relative z-10 my-2 flex-1 flex items-center">
+              <p className="text-[11px] sm:text-xs font-black text-[#332414] leading-snug whitespace-pre-line break-words">
+                {cleanEmaText(item.text)}
               </p>
             </div>
 
-            <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1.5">
-              <span className="text-[9px] font-bold text-[#6E5233] truncate inline-flex items-center gap-0.5">
+            <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1.5 shrink-0">
+              <span className="text-[9px] font-bold text-[#6E5233] truncate inline-flex items-center gap-0.5 min-w-0">
                 <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
                 {item.author || '雲林旅人'}
               </span>
@@ -182,7 +188,7 @@ function EmaCard({
                   e.stopPropagation();
                   onLike();
                 }}
-                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black cursor-pointer transition ${
+                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black whitespace-nowrap shrink-0 cursor-pointer transition ${
                   liked
                     ? 'bg-[#B33A2B] text-white'
                     : 'bg-[#FEF5E6] text-[#9B2C1F] border border-[#D4A359] hover:bg-[#B33A2B] hover:text-white'
