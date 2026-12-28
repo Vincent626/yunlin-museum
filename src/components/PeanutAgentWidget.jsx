@@ -18,7 +18,8 @@ const QUICK_PROMPTS = [
   '帶長輩／親子推薦',
   '想喝咖啡看風景',
   '怎麼存堅果證？',
-  '召喚 3D 小堅果 AR'
+  '召喚 3D 小堅果 AR',
+  '祈願繪馬與願景'
 ];
 
 function buildAgentReply(rawText) {
@@ -238,9 +239,9 @@ export default function PeanutAgentWidget({
           className="fixed bottom-20 md:bottom-6 right-4 sm:right-5 z-40 group flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md pl-1.5 pr-3.5 py-1.5 shadow-lg border-2 border-[#12703C] hover:border-[#F59A23] transition cursor-pointer"
         >
           <img
-            src="/yunlin-peanut.png"
+            src="/yunlin-peanut-head.png"
             alt="雲林小堅果"
-            className="h-10 w-10 rounded-full bg-[#FEF5E6] object-contain p-0.5 transition-transform group-hover:scale-105"
+            className="h-11 w-11 rounded-full bg-[#FEF5E6] object-cover transition-transform group-hover:scale-105"
           />
           <div className="text-left leading-tight">
             <div className="text-[11px] font-black text-[#12703C] flex items-center gap-1">
@@ -262,9 +263,9 @@ export default function PeanutAgentWidget({
           <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#12703C] to-[#085A53] px-4 py-3 text-white shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/yunlin-peanut.png"
+                src="/yunlin-peanut-head.png"
                 alt="雲林小堅果"
-                className="h-10 w-10 rounded-full bg-[#FFF8EB] object-contain p-0.5 shrink-0 border border-[#FEC98A]"
+                className="h-11 w-11 rounded-full bg-[#FFF8EB] object-cover shrink-0 border-2 border-[#FEC98A]"
               />
               <div className="min-w-0">
                 <div className="text-sm font-black truncate">雲林小堅果 Web Agent</div>
@@ -322,14 +323,14 @@ export default function PeanutAgentWidget({
             ))}
           </div>
 
-          {/* Quick Chips */}
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-[#E0E8E6] bg-white px-3 py-2 shrink-0">
+          {/* Quick Chips (wrapped cleanly so nothing gets cut off) */}
+          <div className="flex flex-wrap gap-1.5 border-t border-[#E0E8E6] bg-white px-3 py-2 shrink-0">
             {QUICK_PROMPTS.map((qp) => (
               <button
                 key={qp}
                 type="button"
                 onClick={() => sendQuery(qp)}
-                className="shrink-0 rounded-full border border-[#DCE5E3] bg-[#F5F7F6] px-2.5 py-1 text-[11px] font-bold text-[#085A53] hover:border-[#F59A23] hover:bg-[#FEF5E6] transition cursor-pointer"
+                className="rounded-full border border-[#DCE5E3] bg-[#F5F7F6] px-2.5 py-1 text-[11px] font-bold text-[#085A53] hover:border-[#F59A23] hover:bg-[#FEF5E6] transition cursor-pointer"
               >
                 {qp}
               </button>
