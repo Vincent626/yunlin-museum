@@ -81,9 +81,9 @@ const DOULIU_SPOTS = [
     id: 'yunzhong',
     kind: 'shop',
     symbol: '？',
-    name: '雲中街文創聚落（咖啡小舖）',
-    subtitle: '參與店家・日式木造宿舍群',
-    desc: '舊警察宿舍群改建的咖啡與選物聚落，可在樹蔭下喝一杯古坑／斗六手沖咖啡。',
+    name: '雲中街文創聚落（台派咖啡 SPOT）',
+    subtitle: '台派友善店家・日式木造宿舍群',
+    desc: '舊警察宿舍群改建的台派選物與咖啡聚落，可在樹蔭下喝一杯古坑／斗六手沖咖啡。',
     walk: '步行約 11 分鐘',
     hours: '建議 10:00–18:00',
     query: '斗六雲中街生活聚落',
@@ -94,8 +94,8 @@ const DOULIU_SPOTS = [
     id: 'farmers',
     kind: 'shop',
     symbol: '？',
-    name: '斗六市農會（兌換站）',
-    subtitle: '參與店家・斗六文旦體驗禮',
+    name: '斗六市農會（合作兌換 SPOT）',
+    subtitle: '台派合作店家・斗六文旦體驗禮',
     desc: '完成「點亮太平老街 10 盞花燈」後，憑 QR 券於合作農會櫃檯互動兌換文旦體驗禮。',
     walk: '步行約 8 分鐘',
     hours: '建議 08:30–17:00（平日／活動日）',
@@ -159,15 +159,37 @@ function formatDistance(meters) {
 
 export default function TownMicroMap({ townName, onJumpToMission }) {
   const [mode, setMode] = useState('2.5d'); // '2.5d' | '2d' | 'radar'
+  const [scanFilter, setScanFilter] = useState('all'); // 'all' | 'quest' | 'shop'
   const [selectedId, setSelectedId] = useState('taiping');
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
+  const [guidingId, setGuidingId] = useState(null);
   const watchIdRef = useRef(null);
   const vibratedSpotsRef = useRef({});
 
   const selected = DOULIU_SPOTS.find((s) => s.id === selectedId) || DOULIU_SPOTS[1];
   const is25d = mode === '2.5d';
   const isRadar = mode === 'radar';
+
+  function handleChangeScanFilter(nextFilter) {
+    setScanFilter(nextFilter);
+    if (nextFilter !== 'all') {
+      const firstMatch = DOULIU_SPOTS.find((s) => s.kind === nextFilter);
+      if (firstMatch && selected.kind !== nextFilter) {
+        setSelectedId(firstMatch.id);
+      }
+    }
+  }
+
+  function handleGuideMe() {
+    setGuidingId(selected.id);
+    if (mode === '2d') {
+      setMode('radar');
+    }
+    if (!userPos && gpsStatus !== 'watching') {
+      startGps();
+    }
+  }
 
   useEffect(() => {
     return () => {
@@ -326,6 +348,36 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
         </div>
       </div>
 
+      {/* Category Scan Filter */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-2.5" role="group" aria-label="分類掃描">
+        <span className="text-[11px] font-black text-[#5A6B69] mr-0.5">分類掃描：</span>
+        {[
+          { id: 'all', label: '全部點位' },
+          { id: 'quest', label: '！景點任務' },
+          { id: 'shop', label: '？台派・友善店家' }
+        ].map((f) => {
+          const active = scanFilter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => handleChangeScanFilter(f.id)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold border transition cursor-pointer ${
+                active
+                  ? f.id === 'quest'
+                    ? 'bg-[#D94E28] text-white border-[#D94E28]'
+                    : f.id === 'shop'
+                    ? 'bg-[#12703C] text-white border-[#12703C]'
+                    : 'bg-[#085A53] text-white border-[#085A53]'
+                  : 'bg-white text-[#5A6B69] border-[#DCE5E3] hover:border-[#085A53]'
+              }`}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Persona / Dragon Radar GPS Field-Game HUD */}
       <div className="mb-3 rounded-xl bg-[#0F201E] text-white px-3 py-2.5 space-y-2 border-l-4 border-[#E79A2E]">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -459,7 +511,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
             <text x="58" y="144" textAnchor="end" fontSize="10" fontWeight="800" fill="#7AD3AE">W 西</text>
 
             {/* Plot spots relative to radarOrigin */}
-            {DOULIU_SPOTS.map((spot) => {
+            {DOULIU_SPOTS.filter((s) => scanFilter === 'all' || s.kind === scanFilter).map((spot) => {
               const meters = haversineMeters(radarOrigin.lat, radarOrigin.lng, spot.lat, spot.lng);
               const deg = bearingDeg(radarOrigin.lat, radarOrigin.lng, spot.lat, spot.lng);
               // Map 0..1000m onto radius 0..115px (clamped to radar edge if far away)
@@ -592,6 +644,7 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
             {DOULIU_SPOTS.map((spot) => {
               const pt = is25d ? projectTo25D(spot.lat, spot.lng) : projectTo2D(spot.lat, spot.lng);
               const active = spot.id === selected.id;
+              const matchesFilter = scanFilter === 'all' || spot.kind === scanFilter;
               const isQuest = spot.kind === 'quest';
               const isShop = spot.kind === 'shop';
               const badgeFill = isQuest ? '#D94E28' : isShop ? '#12703C' : '#085A53';
@@ -601,7 +654,8 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
                   key={spot.id}
                   transform={`translate(${pt.x}, ${pt.y})`}
                   onClick={() => setSelectedId(spot.id)}
-                  className="cursor-pointer"
+                  opacity={matchesFilter ? 1 : 0.24}
+                  className="cursor-pointer transition-opacity"
                 >
                   <ellipse
                     cx="0"
@@ -737,28 +791,68 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
           </div>
           <div className="text-sm font-black text-[#16201F]">{selected.name}</div>
           <p className="text-xs text-[#5A6B69] leading-relaxed mt-0.5">{selected.desc}</p>
+
+          {guidingId === selected.id && (
+            <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-3 py-2">
+              <img
+                src="/yunlin-peanut-head.png"
+                alt="雲林小堅果陪走中"
+                className="h-9 w-9 rounded-full bg-white border border-[#E79A2E] shrink-0 object-cover"
+              />
+              <div className="text-xs leading-snug text-[#7A4704]">
+                <span className="font-black text-[#085A53]">小堅果陪走中：</span>
+                {distanceInfo?.arrived
+                  ? '耶！我們抵達定點囉～快點「現場解鎖任務」帶走好禮與勳章！'
+                  : distanceInfo
+                  ? `跟著我往「${distanceInfo.dir}」方向走，只剩 ${formatDistance(distanceInfo.meters)}（約 ${distanceInfo.walkMins} 分鐘）！`
+                  : '我正在幫你鎖定 GPS 方向，也可以先點上方「模擬靠近」體驗陪走效果～'}
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {selected.kind !== 'transit' && onJumpToMission && (
-            <button
-              type="button"
-              onClick={onJumpToMission}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#E79A2E] px-3 py-2 text-xs font-black text-white hover:bg-[#C97D16] transition cursor-pointer"
-            >
-              <ArrowDown className="h-3.5 w-3.5" />
-              {distanceInfo?.arrived ? '現場解鎖任務' : '前往任務'}
-            </button>
-          )}
+        <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            {selected.kind !== 'transit' && (
+              <button
+                type="button"
+                onClick={handleGuideMe}
+                className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-black text-white transition cursor-pointer ${
+                  guidingId === selected.id
+                    ? 'bg-[#12703C]'
+                    : selected.kind === 'shop'
+                    ? 'bg-[#12703C] hover:bg-[#0E572E]'
+                    : 'bg-[#D94E28] hover:bg-[#B83D1B]'
+                }`}
+              >
+                <LocateFixed className="h-3.5 w-3.5" />
+                {guidingId === selected.id
+                  ? '小堅果陪走中'
+                  : selected.kind === 'shop'
+                  ? '我找到台派 SPOT，帶我去！'
+                  : '我找到景點任務，帶我去！'}
+              </button>
+            )}
+            {selected.kind !== 'transit' && onJumpToMission && (
+              <button
+                type="button"
+                onClick={onJumpToMission}
+                className="inline-flex items-center gap-1 rounded-xl bg-[#E79A2E] px-3 py-2 text-xs font-black text-white hover:bg-[#C97D16] transition cursor-pointer"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+                {distanceInfo?.arrived ? '現場解鎖任務' : '體驗任務'}
+              </button>
+            )}
+          </div>
           <a
             href={`https://www.google.com/maps/dir/?api=1${
               userPos && !userPos.simulated ? `&origin=${userPos.lat},${userPos.lng}` : ''
             }&destination=${selected.lat},${selected.lng}&travelmode=walking`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3 py-2 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition"
+            className="inline-flex items-center justify-end gap-1 text-[11px] font-bold text-[#5A6B69] hover:text-[#085A53] underline"
           >
-            <Navigation className="h-3.5 w-3.5" /> 導航
+            <Navigation className="h-3 w-3" /> 需要門牌街景？開外部地圖參考
           </a>
         </div>
       </div>
