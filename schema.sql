@@ -44,3 +44,22 @@ CREATE TABLE IF NOT EXISTS pass_images (
   data TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS spot_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  town_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  address TEXT NOT NULL DEFAULT '',
+  hours TEXT NOT NULL DEFAULT '',
+  perk TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  contact TEXT NOT NULL DEFAULT '',
+  civic_tag INTEGER NOT NULL DEFAULT 0,
+  lat REAL,
+  lng REAL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_spot_status ON spot_applications (status, created_at DESC);

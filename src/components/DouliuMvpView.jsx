@@ -32,6 +32,7 @@ const STOP_ICONS = {
 export default function DouliuMvpView({
   townsDone = {},
   vouchers = {},
+  approvedSpots = [],
   onOpenTown,
   onGoPass
 }) {
@@ -273,6 +274,7 @@ export default function DouliuMvpView({
         key={town.id}
         townId={town.id}
         townName={town.name}
+        approvedSpots={approvedSpots}
         onJumpToMission={() => onOpenTown(town.realm, town.id)}
       />
 

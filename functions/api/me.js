@@ -1,4 +1,4 @@
-import { json, verifySession } from './_lib/auth.js';
+import { json, verifySession, isAdminLineId } from './_lib/auth.js';
 
 function safeParse(str, fallback = {}) {
   try {
@@ -31,6 +31,7 @@ export async function onRequestGet({ request, env }) {
       displayName: row.display_name,
       pictureUrl: row.picture_url,
       serial: row.serial,
+      isAdmin: isAdminLineId(row.line_id, env),
       card: safeParse(row.card_json, {}),
       realmsDone: safeParse(row.realms_json, {}),
       townsDone: safeParse(row.towns_json, {}),

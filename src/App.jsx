@@ -38,6 +38,8 @@ import AboutModal from './components/AboutModal';
 import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
+import SpotApplyModal from './components/SpotApplyModal';
+import AdminSpotsModal from './components/AdminSpotsModal';
 
 function initialTabFromPath() {
   const params = new URLSearchParams(window.location.search);
@@ -69,6 +71,9 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [spotApplyOpen, setSpotApplyOpen] = useState(false);
+  const [adminSpotsOpen, setAdminSpotsOpen] = useState(false);
+  const [approvedSpots, setApprovedSpots] = useState([]);
   const [betaNoticeOpen, setBetaNoticeOpen] = useState(() => {
     try {
       return window.sessionStorage.getItem('yunlin_beta_notice_ack') !== '1';
@@ -150,6 +155,15 @@ export default function App() {
       })
       .catch(() => {});
 
+    fetch('/api/spots')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.spots)) {
+          setApprovedSpots(data.spots);
+        }
+      })
+      .catch(() => {});
+
     fetch('/api/me')
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
@@ -157,7 +171,8 @@ export default function App() {
         setLineUser({
           displayName: data.user.displayName,
           pictureUrl: data.user.pictureUrl,
-          serial: data.user.serial
+          serial: data.user.serial,
+          isAdmin: Boolean(data.user.isAdmin)
         });
         const local = loadAppState();
         const syncRes = await fetch('/api/sync', {
@@ -803,6 +818,7 @@ export default function App() {
           <DouliuMvpView
             townsDone={state.townsDone || {}}
             vouchers={state.vouchers}
+            approvedSpots={approvedSpots}
             onOpenTown={(realmId, townId) => {
               setInitialTownId(townId);
               setActiveRealmId(realmId);
@@ -886,6 +902,26 @@ export default function App() {
           >
             建議與回饋串文 (Threads)
           </a>
+          <span className="text-[#DCE5E3]">|</span>
+          <button
+            type="button"
+            onClick={() => setSpotApplyOpen(true)}
+            className="hover:underline text-[#12703C] cursor-pointer"
+          >
+            店家申請 SPOT
+          </button>
+          {lineUser?.isAdmin && (
+            <>
+              <span className="text-[#DCE5E3]">|</span>
+              <button
+                type="button"
+                onClick={() => setAdminSpotsOpen(true)}
+                className="hover:underline text-[#B33A2B] font-black cursor-pointer"
+              >
+                SPOT 審核後台
+              </button>
+            </>
+          )}
         </div>
       </footer>
 
@@ -918,6 +954,7 @@ export default function App() {
           initialTownId={initialTownId}
           townsDone={state.townsDone || {}}
           vouchers={state.vouchers}
+          approvedSpots={approvedSpots}
           cardSerial={state.card?.serial}
           onClose={() => {
             setActiveRealmId(null);
@@ -931,6 +968,31 @@ export default function App() {
 
       {/* About / Tribute / Disclaimer / Privacy Modal */}
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+
+      {/* Public Store SPOT Application Modal */}
+      {spotApplyOpen && (
+        <SpotApplyModal
+          defaultTownId={initialTownId || 'douliu'}
+          onClose={() => setSpotApplyOpen(false)}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Admin-only SPOT Review Modal (hidden unless lineUser.isAdmin) */}
+      {lineUser?.isAdmin && adminSpotsOpen && (
+        <AdminSpotsModal
+          onClose={() => setAdminSpotsOpen(false)}
+          onApprovedChange={() => {
+            fetch('/api/spots')
+              .then((r) => (r.ok ? r.json() : null))
+              .then((data) => {
+                if (Array.isArray(data?.spots)) setApprovedSpots(data.spots);
+              })
+              .catch(() => {});
+          }}
+          onToast={showToast}
+        />
+      )}
 
       {/* Entry Beta Notice Modal */}
       {betaNoticeOpen && (

@@ -50,8 +50,26 @@ function formatDistance(meters) {
   return `${(meters / 1000).toFixed(1)} 公里`;
 }
 
-export default function TownMicroMap({ townId = 'douliu', townName, onJumpToMission }) {
-  const spots = TOWN_SPOTS[townId] || TOWN_SPOTS.douliu;
+export default function TownMicroMap({ townId = 'douliu', townName, approvedSpots = [], onJumpToMission }) {
+  const spots = useMemo(() => {
+    const base = TOWN_SPOTS[townId] || TOWN_SPOTS.douliu;
+    const extra = (approvedSpots || [])
+      .filter((s) => s.town_id === townId && s.lat != null && s.lng != null)
+      .map((s) => ({
+        id: `spot-${s.id}`,
+        kind: 'shop',
+        civicTag: Boolean(s.civic_tag),
+        symbol: '？',
+        name: s.name,
+        civicName: s.civic_tag ? `${s.name}（台派合作 SPOT）` : s.name,
+        desc: [s.description, s.perk ? `旅人互動：${s.perk}` : ''].filter(Boolean).join('｜') || '合作友善店家 SPOT',
+        walk: s.address || '合作店家',
+        hours: s.hours || '依門市公告',
+        lat: Number(s.lat),
+        lng: Number(s.lng)
+      }));
+    return [...base, ...extra];
+  }, [townId, approvedSpots]);
   const [mode, setMode] = useState('2.5d'); // '2.5d' | '2d' | 'radar'
   const [scanFilter, setScanFilter] = useState('all'); // 'all' | 'quest' | 'shop'
   const [showCivicTags, setShowCivicTags] = useState(false);

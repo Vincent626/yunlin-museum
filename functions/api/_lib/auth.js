@@ -69,3 +69,12 @@ export async function verifySession(request, secret) {
     return null;
   }
 }
+
+export function isAdminLineId(lineId, env) {
+  if (!lineId || !env?.ADMIN_LINE_IDS) return false;
+  const allow = String(env.ADMIN_LINE_IDS)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return allow.includes(lineId);
+}

@@ -36,6 +36,7 @@ export default function RealmModal({
   initialTownId,
   townsDone,
   vouchers,
+  approvedSpots = [],
   cardSerial,
   onClose,
   onCompleteTown,
@@ -171,6 +172,7 @@ export default function RealmModal({
               key={selectedTown.id}
               townId={selectedTown.id}
               townName={selectedTown.name}
+              approvedSpots={approvedSpots}
               onJumpToMission={() => missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
             />
 
