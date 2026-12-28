@@ -659,10 +659,14 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
 
   function handleSaveAndDownload() {
     const cleanName = name.trim() || '雲林旅人';
-    const isInApp = /Line|FBAN|FBAV|Instagram|Threads/i.test(navigator.userAgent);
+    const ua = navigator.userAgent || '';
+    const isLine = /Line\//i.test(ua);
+    const isInApp = isLine || /FBAN|FBAV|Instagram|Threads/i.test(ua);
     const isIOS =
-      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isSamsung = /SamsungBrowser/i.test(ua);
     const isTouchOrLine = window.matchMedia('(pointer:coarse)').matches || isInApp;
     const ext = photoImg || isTouchOrLine ? 'jpg' : 'png';
     const mime = photoImg || isTouchOrLine ? 'image/jpeg' : 'image/png';
@@ -675,15 +679,28 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
       const cv = cvRef.current;
       if (!cv) throw new Error('no_canvas');
 
-      const dataUrl = cv.toDataURL(mime, 0.88);
+      const dataUrl = cv.toDataURL(mime, 0.9);
 
       cv.toBlob(
         (blob) => {
           const finalBlob = blob || null;
-          const blobUrl = finalBlob ? URL.createObjectURL(finalBlob) : dataUrl;
+          const blobUrl = finalBlob && !isSamsung ? URL.createObjectURL(finalBlob) : dataUrl;
+          let canShareFile = false;
+          if (finalBlob && navigator.canShare) {
+            try {
+              canShareFile = navigator.canShare({
+                files: [new File([finalBlob], filename, { type: finalBlob.type || mime })]
+              });
+            } catch {
+              canShareFile = false;
+            }
+          }
+          const viaExternalBrowser = (isAndroid && isLine && !canShareFile) || (isInApp && !isLine && !canShareFile);
 
           if (isTouchOrLine) {
-            if (saveSheet?.blobUrl) URL.revokeObjectURL(saveSheet.blobUrl);
+            if (saveSheet?.blobUrl && saveSheet.blobUrl.startsWith('blob:')) {
+              URL.revokeObjectURL(saveSheet.blobUrl);
+            }
             setSaveSheet({
               url: dataUrl,
               blobUrl,
@@ -692,9 +709,16 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
               uploading: true,
               filename,
               isInApp,
-              isIOS
+              isLine,
+              isIOS,
+              canShareFile,
+              viaExternalBrowser
             });
-            onToast('堅果證已生成！請長按圖片或點「儲存影像」存進相簿');
+            onToast(
+              canShareFile
+                ? '堅果證已生成！點「儲存影像 / 分享」即可存入相簿'
+                : '堅果證已生成！請用瀏覽器開啟或長按圖片存相簿'
+            );
 
             fetch('/api/pass-image', {
               method: 'POST',
@@ -1085,14 +1109,16 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
               <p>3. <strong>LINE / IG / Threads</strong>：長按上方圖片儲存，或點「純圖片頁長按存相簿」。</p>
             </div>
             <div className="flex flex-wrap gap-2 justify-center pt-1">
-              <button
-                type="button"
-                onClick={handleShareToAlbum}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white cursor-pointer"
-              >
-                <Share2 className="h-4 w-4" /> 儲存影像 / 分享
-              </button>
-              {!saveSheet.isIOS ? (
+              {saveSheet.canShareFile && (
+                <button
+                  type="button"
+                  onClick={handleShareToAlbum}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white cursor-pointer"
+                >
+                  <Share2 className="h-4 w-4" /> 儲存影像 / 分享
+                </button>
+              )}
+              {!saveSheet.isIOS && !saveSheet.viaExternalBrowser && (
                 <a
                   href={saveSheet.serverUrl ? `${saveSheet.serverUrl}&dl=1` : saveSheet.blobUrl || saveSheet.url}
                   download={saveSheet.filename}
@@ -1100,17 +1126,24 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 >
                   <Download className="h-3.5 w-3.5" /> 另存檔案
                 </a>
-              ) : (
-                saveSheet.serverUrl && (
-                  <a
-                    href={saveSheet.serverUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#085A53]/40 bg-[#E9F3F1] px-3.5 py-2 text-xs font-extrabold text-[#085A53]"
-                  >
-                    開啟純圖片頁（長按存相簿）
-                  </a>
-                )
+              )}
+              {saveSheet.isLine && (
+                <a
+                  href={`${window.location.origin}/?tab=pass&openExternalBrowser=1`}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#085A53]/40 bg-[#E9F3F1] px-3.5 py-2 text-xs font-extrabold text-[#085A53]"
+                >
+                  用瀏覽器開啟存圖
+                </a>
+              )}
+              {saveSheet.serverUrl && !saveSheet.isLine && saveSheet.isIOS && (
+                <a
+                  href={saveSheet.serverUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#085A53]/40 bg-[#E9F3F1] px-3.5 py-2 text-xs font-extrabold text-[#085A53]"
+                >
+                  開啟純圖片頁（長按存相簿）
+                </a>
               )}
               <button
                 type="button"
