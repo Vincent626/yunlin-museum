@@ -972,6 +972,13 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
             <Download className="h-4 w-4" /> 下載堅果證
           </button>
         </div>
+
+        <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-3 text-[11px] font-semibold text-[#5A6B69] space-y-1">
+          <div className="font-extrabold text-[#085A53]">手機存進相簿說明</div>
+          <p>• <strong>iPhone（Safari）</strong>：點「下載堅果證」後按「儲存影像 / 分享」→ 選「儲存影像」，或長按圖片「加入照片」。</p>
+          <p>• <strong>Android（Chrome）</strong>：點「另存檔案」即可存至手機相簿／下載資料夾。</p>
+          <p>• <strong>LINE / IG / Threads 開啟</strong>：請等圖片產生後<strong>直接長按圖片</strong>，或點「純圖片頁長按存相簿」。</p>
+        </div>
       </section>
 
       <section className="min-w-0 rounded-3xl bg-white p-4 sm:p-6 border border-[#E0E8E6] shadow-sm">
@@ -1067,6 +1074,12 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 正在產生相簿專用圖檔連結…
               </p>
             )}
+            <div className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-3 text-left text-[11px] font-semibold text-[#5A6B69] space-y-1">
+              <div className="font-extrabold text-[#085A53]">各裝置存相簿操作說明</div>
+              <p>1. <strong>iPhone</strong>：點「儲存影像 / 分享」→「儲存影像」，或長按圖片選「加入『照片』」。</p>
+              <p>2. <strong>Android</strong>：點「另存檔案」即自動存入相簿與下載資料夾。</p>
+              <p>3. <strong>LINE / IG / Threads</strong>：長按上方圖片儲存，或點「純圖片頁長按存相簿」。</p>
+            </div>
             <div className="flex flex-wrap gap-2 justify-center pt-1">
               <button
                 type="button"
@@ -1080,7 +1093,7 @@ export default function NutPassView({ card, realmsDone, lineUser, onLineLogout, 
                 download={saveSheet.filename}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3.5 py-2 text-xs font-bold text-[#5A6B69]"
               >
-                <Download className="h-3.5 w-3.5" /> 下載圖檔
+                <Download className="h-3.5 w-3.5" /> 另存檔案
               </a>
               {saveSheet.serverUrl && (
                 <a
