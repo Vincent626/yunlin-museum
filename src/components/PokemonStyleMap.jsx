@@ -2,15 +2,13 @@ import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, Marker, NavigationControl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-const VOYAGER_RASTER_STYLE = {
+const NLSC_EMAP_STYLE = {
   version: 8,
   sources: {
-    'carto-voyager': {
+    'nlsc-emap': {
       type: 'raster',
       tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+        'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}'
       ],
       tileSize: 256,
       maxzoom: 19
@@ -18,12 +16,12 @@ const VOYAGER_RASTER_STYLE = {
   },
   layers: [
     {
-      id: 'carto-voyager-layer',
+      id: 'nlsc-emap-layer',
       type: 'raster',
-      source: 'carto-voyager',
+      source: 'nlsc-emap',
       paint: {
-        'raster-saturation': 0.25,
-        'raster-contrast': 0.08
+        'raster-saturation': 0.15,
+        'raster-contrast': 0.05
       }
     }
   ]
@@ -35,6 +33,9 @@ export default function PokemonStyleMap({
   scanFilter,
   mode, // '2.5d' | '2d'
   userPos,
+  heading = null,
+  followHeading = false,
+  targetBearing = null,
   onSelectSpot
 }) {
   const containerRef = useRef(null);
@@ -53,7 +54,7 @@ export default function PokemonStyleMap({
 
     const map = new MapLibreMap({
       container: containerRef.current,
-      style: VOYAGER_RASTER_STYLE,
+      style: NLSC_EMAP_STYLE,
       center: initialCenter,
       zoom: is25d ? 17.1 : 15.8,
       pitch: is25d ? 60 : 0,
@@ -95,17 +96,17 @@ export default function PokemonStyleMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Smooth camera transition when switching 2.5D <-> 2D
+  // Smooth camera transition when switching 2.5D <-> 2D or rotating via gyroscope
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.easeTo({
       pitch: is25d ? 60 : 0,
-      bearing: is25d ? -12 : 0,
+      bearing: followHeading && heading != null ? heading : is25d ? -12 : 0,
       zoom: is25d ? 17.1 : 15.8,
-      duration: 650
+      duration: followHeading ? 220 : 650
     });
-  }, [is25d]);
+  }, [is25d, followHeading, heading]);
 
   // Keep Little Nut (player) centered when GPS is active; otherwise center on selected spot
   useEffect(() => {
@@ -178,20 +179,47 @@ export default function PokemonStyleMap({
 
     const pLng = userPos ? userPos.lng : spots[0].lng;
     const pLat = userPos ? userPos.lat : spots[0].lat;
+    const mapBearing = followHeading && heading != null ? heading : is25d ? -12 : 0;
+    const relHeading = heading != null ? heading - mapBearing : 0;
+    const relTarget = targetBearing != null ? targetBearing - mapBearing : null;
 
     if (!playerMarkerRef.current) {
       const el = document.createElement('div');
-      el.style.cssText = 'position:relative;width:54px;height:54px;display:grid;place-items:center;pointer-events:none;';
+      el.style.cssText = 'position:relative;width:78px;height:78px;display:grid;place-items:center;pointer-events:none;';
       el.innerHTML = `
-        <span style="
-          position:absolute;inset:0;border-radius:999px;
-          background:rgba(231,154,46,0.24);border:2px solid #E79A2E;
-          box-shadow:0 0 0 8px rgba(231,154,46,0.12);
+        <span data-ring="1" style="
+          position:absolute;inset:6px;border-radius:999px;
+          background:rgba(231,154,46,0.16);border:2px solid rgba(231,154,46,0.85);
+          box-shadow:0 0 0 6px rgba(231,154,46,0.1);
         "></span>
-        <img src="/yunlin-peanut-head.png" alt="雲林小堅果" style="
-          position:relative;width:32px;height:32px;border-radius:999px;
-          border:2.5px solid #fff;background:#FEF5E6;object-fit:cover;
-          box-shadow:0 4px 10px rgba(0,0,0,0.25);
+        <span data-cone="1" style="
+          position:absolute;inset:0;border-radius:999px;
+          background:conic-gradient(from -24deg at 50% 50%, rgba(92,186,46,0.36) 0deg, rgba(92,186,46,0.36) 48deg, transparent 48deg);
+          opacity:${heading != null ? '1' : '0'};
+          transform:rotate(${relHeading}deg);
+          transition:transform 0.18s linear, opacity 0.2s;
+        "></span>
+        <span data-target-ptr="1" style="
+          position:absolute;inset:0;
+          display:${relTarget != null ? 'block' : 'none'};
+          transform:rotate(${relTarget ?? 0}deg);
+          transition:transform 0.25s ease-out;
+        ">
+          <span style="
+            position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+            width:0;height:0;
+            border-left:7px solid transparent;border-right:7px solid transparent;
+            border-bottom:13px solid #D94E28;
+            filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+          "></span>
+        </span>
+        <span style="
+          position:absolute;bottom:16px;width:28px;height:8px;border-radius:999px;
+          background:rgba(8,90,83,0.35);filter:blur(2px);
+        "></span>
+        <img src="/yunlin-peanut.png" alt="雲林小堅果" style="
+          position:relative;width:44px;height:44px;margin-bottom:10px;object-fit:contain;
+          filter:drop-shadow(0 4px 6px rgba(0,0,0,0.28));
         "/>
       `;
       playerMarkerRef.current = new Marker({ element: el, anchor: 'center' })
@@ -199,6 +227,19 @@ export default function PokemonStyleMap({
         .addTo(map);
     } else {
       playerMarkerRef.current.setLngLat([pLng, pLat]);
+      const root = playerMarkerRef.current.getElement();
+      const cone = root.querySelector('[data-cone="1"]');
+      if (cone) {
+        cone.style.opacity = heading != null ? '1' : '0';
+        cone.style.transform = `rotate(${relHeading}deg)`;
+      }
+      const ptr = root.querySelector('[data-target-ptr="1"]');
+      if (ptr) {
+        ptr.style.display = relTarget != null ? 'block' : 'none';
+        if (relTarget != null) {
+          ptr.style.transform = `rotate(${relTarget}deg)`;
+        }
+      }
     }
 
     const src = map.getSource('guide-line');
@@ -219,7 +260,7 @@ export default function PokemonStyleMap({
         ]
       });
     }
-  }, [userPos, selectedSpot, spots]);
+  }, [userPos, selectedSpot, spots, heading, followHeading, targetBearing, is25d]);
 
   return (
     <div className="relative w-full h-[350px] sm:h-[420px] bg-[#DCEFE8]">

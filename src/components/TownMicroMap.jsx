@@ -181,6 +181,8 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
   const [selectedId, setSelectedId] = useState('taiping');
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
   const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
+  const [heading, setHeading] = useState(null); // 0..360 deg from North
+  const [followHeading, setFollowHeading] = useState(false);
   const [guidingId, setGuidingId] = useState(null);
   const watchIdRef = useRef(null);
   const vibratedSpotsRef = useRef({});
@@ -206,6 +208,43 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
     }
     if (!userPos && gpsStatus !== 'watching') {
       startGps();
+    }
+  }
+
+  useEffect(() => {
+    const onOrientation = (ev) => {
+      let deg = null;
+      if (typeof ev.webkitCompassHeading === 'number') {
+        deg = ev.webkitCompassHeading;
+      } else if (ev.absolute && typeof ev.alpha === 'number') {
+        deg = (360 - ev.alpha) % 360;
+      } else if (typeof ev.alpha === 'number') {
+        deg = (360 - ev.alpha) % 360;
+      }
+      if (deg != null && !Number.isNaN(deg)) {
+        setHeading(Math.round(deg));
+      }
+    };
+    window.addEventListener('deviceorientationabsolute', onOrientation, true);
+    window.addEventListener('deviceorientation', onOrientation, true);
+    return () => {
+      window.removeEventListener('deviceorientationabsolute', onOrientation, true);
+      window.removeEventListener('deviceorientation', onOrientation, true);
+    };
+  }, []);
+
+  async function enableCompass() {
+    try {
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') return;
+      }
+      setFollowHeading((v) => !v);
+    } catch {
+      setFollowHeading((v) => !v);
     }
   }
 
@@ -432,6 +471,19 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={enableCompass}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                followHeading
+                  ? 'bg-[#5CBA2E] text-[#0F201E] font-black'
+                  : 'border border-white/25 bg-white/10 text-[#D5E2DF] hover:bg-white/20'
+              }`}
+              title="開啟手機陀螺儀，讓地圖隨您的面朝方向旋轉"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              {followHeading ? '朝向跟隨中' : '陀螺儀朝向'}
+            </button>
             {gpsStatus === 'watching' ? (
               <button
                 type="button"
@@ -566,19 +618,23 @@ export default function TownMicroMap({ townName, onJumpToMission }) {
               );
             })}
 
-            {/* Center Player Arrow */}
-            <g transform="translate(270, 140)">
+            {/* Center Player Arrow (rotates with gyroscope heading) */}
+            <g transform={`translate(270, 140) rotate(${heading != null ? heading : 0})`}>
+              <path d="M0,0 L-18,-36 A40,40 0 0,1 18,-36 Z" fill="#5CBA2E" opacity="0.22" />
               <polygon points="0,-9 7,7 0,3 -7,7" fill="#FF3B30" stroke="#FFFFFF" strokeWidth="1.5" />
             </g>
           </svg>
         ) : (
-          /* Real-street Pokémon-GO-style 2.5D / 2D Map */
+          /* Real-street 2.5D / 2D Map */
           <PokemonStyleMap
             spots={DOULIU_SPOTS}
             selectedSpot={selected}
             scanFilter={scanFilter}
             mode={mode}
             userPos={userPos}
+            heading={heading}
+            followHeading={followHeading}
+            targetBearing={distanceInfo?.deg ?? null}
             onSelectSpot={setSelectedId}
           />
         )}
