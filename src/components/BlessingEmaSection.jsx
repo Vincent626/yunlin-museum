@@ -18,7 +18,7 @@ function cleanEmaText(str) {
   return String(str || '').replace(/[\uE000-\uF8FF\uFFFD]+/g, '，');
 }
 
-function EmaPlaque({ item, tilt, stacked, liked, onOpen, onLike }) {
+function EmaPlaque({ item, tilt, liked, onOpen, onLike }) {
   const gradId = `wood-${item.key.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <div
@@ -26,26 +26,6 @@ function EmaPlaque({ item, tilt, stacked, liked, onOpen, onLike }) {
       style={{ transform: `rotate(${tilt}deg)` }}
       className="group relative pt-5 transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 cursor-pointer select-none"
     >
-      {/* Matching Pentagon Back-Plaque (Authentic stacked depth, zero square corners) */}
-      {stacked && (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 200 176"
-          preserveAspectRatio="none"
-          style={{ transform: `translate(${tilt > 0 ? -4 : 4}px, 3px) rotate(${tilt > 0 ? -3.5 : 3.5}deg)` }}
-          className="pointer-events-none absolute left-0 right-0 top-6 bottom-0 w-full h-[calc(100%-24px)] opacity-80 drop-shadow-sm"
-        >
-          <polygon
-            points="100,3 197,30 197,173 3,173 3,30"
-            fill="#E2C491"
-            stroke="#A8783A"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      )}
-
       {/* Shrine Red & White Braided Cord tied around the Wooden Rail above */}
       <svg
         aria-hidden="true"
@@ -338,7 +318,6 @@ export default function BlessingEmaSection({
                               key={item.key}
                               item={item}
                               tilt={item.tilt}
-                              stacked={globalIdx % 2 === 0}
                               liked={liked}
                               onOpen={() => setSelectedIdx(globalIdx)}
                               onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
