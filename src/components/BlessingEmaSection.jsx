@@ -19,76 +19,99 @@ function cleanEmaText(str) {
 }
 
 function EmaPlaque({ item, tilt, stacked, liked, onOpen, onLike }) {
+  const gradId = `wood-${item.key.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
     <div
       onClick={onOpen}
       style={{ transform: `rotate(${tilt}deg)` }}
-      className="group relative pt-4 transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 cursor-pointer select-none"
+      className="group relative pt-5 transition-all duration-200 hover:-translate-y-1.5 hover:rotate-0 cursor-pointer select-none"
     >
-      {/* Subtle stacked wooden plaque peeking behind (like real shrine hooks) */}
+      {/* Matching Pentagon Back-Plaque (Authentic stacked depth, zero square corners) */}
       {stacked && (
-        <div
-          aria-hidden="true"
-          style={{ transform: `rotate(${tilt > 0 ? -4 : 4}deg)` }}
-          className="pointer-events-none absolute inset-x-1 top-6 bottom-1 rounded-xl bg-[#EAD5B0] border border-[#B88442] opacity-80 shadow-xs"
-        />
-      )}
-
-      {/* Hanging Red/White Cord tied to wooden rail */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 40 24"
-        className="mx-auto -mb-2.5 block w-7 h-5 pointer-events-none relative z-20"
-      >
-        <circle cx="20" cy="4" r="3" fill="#E79A2E" stroke="#B33A2B" strokeWidth="1.5" />
-        <path d="M18.5 6 L13.5 22 M21.5 6 L26.5 22" stroke="#B33A2B" strokeWidth="2.1" strokeLinecap="round" />
-      </svg>
-
-      {/* Wooden Plaque Body */}
-      <div className="relative w-full min-h-[146px] sm:min-h-[158px] px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-md group-hover:drop-shadow-xl transition">
         <svg
           aria-hidden="true"
-          viewBox="0 0 200 170"
+          viewBox="0 0 200 176"
           preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ transform: `translate(${tilt > 0 ? -4 : 4}px, 3px) rotate(${tilt > 0 ? -3.5 : 3.5}deg)` }}
+          className="pointer-events-none absolute left-0 right-0 top-6 bottom-0 w-full h-[calc(100%-24px)] opacity-80 drop-shadow-sm"
         >
           <polygon
-            points="100,2 198,28 198,168 2,168 2,28"
-            fill={liked ? '#FFF0D6' : '#FDF5E2'}
-            stroke={liked ? '#B33A2B' : '#C9974F'}
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          <polygon
-            points="100,8 192,32 192,162 8,162 8,32"
-            fill="none"
-            stroke="#E7C996"
-            strokeWidth="1.1"
+            points="100,3 197,30 197,173 3,173 3,30"
+            fill="#E2C491"
+            stroke="#A8783A"
+            strokeWidth="2"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
+      )}
 
-        {/* Cord Hole */}
+      {/* Shrine Red & White Braided Cord tied around the Wooden Rail above */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 48 34"
+        className="mx-auto -mb-3.5 block w-9 h-7 pointer-events-none relative z-20 drop-shadow-xs"
+      >
+        {/* Loop around rail */}
+        <ellipse cx="24" cy="5" rx="5.5" ry="4" fill="none" stroke="#B33A2B" strokeWidth="2.6" />
+        {/* Knot */}
+        <circle cx="24" cy="10" r="2.8" fill="#D94E3B" stroke="#8C2318" strokeWidth="1" />
+        {/* Hanging cords into plaque hole */}
+        <path d="M22.5 12 L17.5 32 M25.5 12 L30.5 32" stroke="#B33A2B" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+
+      {/* Hinoki Wooden Plaque */}
+      <div className="relative w-full min-h-[154px] sm:min-h-[168px] px-3.5 pt-7 pb-3 flex flex-col justify-between drop-shadow-[0_6px_10px_rgba(24,12,4,0.38)] group-hover:drop-shadow-[0_10px_16px_rgba(24,12,4,0.48)] transition">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 176"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={liked ? '#FFF3DA' : '#FFF9EC'} />
+              <stop offset="55%" stopColor={liked ? '#FCE3B4' : '#F6E4BE'} />
+              <stop offset="100%" stopColor={liked ? '#F2CE91' : '#EAD09D'} />
+            </linearGradient>
+          </defs>
+          <polygon
+            points="100,3 197,30 197,173 3,173 3,30"
+            fill={`url(#${gradId})`}
+            stroke={liked ? '#B33A2B' : '#B98542'}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polygon
+            points="100,10 190,34 190,166 10,166 10,34"
+            fill="none"
+            stroke="#DFBA7C"
+            strokeWidth="1"
+            strokeLinejoin="round"
+            opacity="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        {/* Burnt Wood Hole */}
         <span
           aria-hidden="true"
-          className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#4E2D12] ring-2 ring-[#DFB87A] shadow-inner"
         />
 
-        {/* Subtle Brand Stamp Watermark */}
+        {/* Subtle Brand Seal Watermark */}
         <img
           src="/new-yunlin.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 bottom-7 h-8 w-auto opacity-15 mix-blend-multiply sepia-[.5]"
+          className="pointer-events-none absolute right-3 bottom-7 h-7 w-auto opacity-12 mix-blend-multiply sepia-[.6]"
         />
 
-        {/* Top Row: Town Stamp + Like */}
+        {/* Top: Hanko Township Stamp + Like */}
         <div className="relative z-10 flex items-center justify-between gap-1 mt-0.5">
-          <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/50 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F] truncate max-w-[68%]">
-            <Stamp className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">{item.town || '六境雲林'}</span>
+          <span className="inline-flex items-center gap-0.5 rounded-xs border border-[#B33A2B]/65 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black tracking-wide text-[#9B2C1F] truncate max-w-[68%]">
+            {item.town || '六境雲林'}
           </span>
           <button
             type="button"
@@ -98,28 +121,26 @@ function EmaPlaque({ item, tilt, stacked, liked, onOpen, onLike }) {
             }}
             aria-label="祈願共鳴"
             className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black transition cursor-pointer ${
-              liked ? 'bg-[#B33A2B] text-white' : 'bg-[#FEF5E6] text-[#9B2C1F] hover:bg-[#B33A2B] hover:text-white'
+              liked
+                ? 'bg-[#B33A2B] text-white shadow-xs'
+                : 'text-[#9B2C1F]/80 hover:bg-[#B33A2B]/15 hover:text-[#9B2C1F]'
             }`}
           >
             <Heart className={`h-2.5 w-2.5 ${liked ? 'fill-current' : ''}`} />
-            {item.isPreset ? (liked ? '已祈' : '祈') : item.likes || 1}
+            {item.isPreset ? (liked ? '1' : '') : item.likes || 1}
           </button>
         </div>
 
-        {/* Wish Text Directly Visible (Shrine Ema Style) */}
-        <div className="relative z-10 my-2 flex-1 flex items-center">
-          <p className="text-xs font-black text-[#332414] leading-snug line-clamp-3 break-words">
+        {/* Center: Clean Handwritten-Style Wish */}
+        <div className="relative z-10 my-2.5 flex-1 flex items-center">
+          <p className="text-[12px] sm:text-[13px] font-bold text-[#2D1C0E] leading-relaxed line-clamp-3 break-words">
             {cleanEmaText(item.text)}
           </p>
         </div>
 
-        {/* Author Footer */}
-        <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1 text-[9px] font-bold text-[#6E5233]">
-          <span className="inline-flex items-center gap-0.5 truncate">
-            <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
-            {item.author || '雲林旅人'}
-          </span>
-          <span className="text-[#9B2C1F] font-extrabold shrink-0">放大看</span>
+        {/* Bottom: Subtle Wood-Burned Signature */}
+        <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#C9974F]/35 pt-1 text-[10px] font-bold text-[#7C5832]">
+          <span className="truncate">— {item.author || '雲林旅人'}</span>
         </div>
       </div>
     </div>
@@ -171,6 +192,15 @@ export default function BlessingEmaSection({
   const visibleItems = showAll ? filteredItems : filteredItems.slice(0, DEFAULT_VISIBLE);
   const selectedItem = selectedIdx != null ? filteredItems[selectedIdx] || null : null;
 
+  // Group into rows of 4 on desktop so every row hangs on its own aligned cedar wooden beam
+  const rowsOf4 = useMemo(() => {
+    const rows = [];
+    for (let i = 0; i < visibleItems.length; i += 4) {
+      rows.push(visibleItems.slice(i, i + 4));
+    }
+    return rows;
+  }, [visibleItems]);
+
   async function handleSubmitWish(e) {
     e.preventDefault();
     const clean = draftText.trim();
@@ -202,7 +232,7 @@ export default function BlessingEmaSection({
 
   return (
     <section id="yunlin-ema-wall" className="mx-auto max-w-6xl px-5 pb-8 scroll-mt-20">
-      <div className="rounded-3xl bg-[#FBF7EE] border-2 border-[#D4A359] p-4 sm:p-6 shadow-sm">
+      <div className="rounded-3xl bg-[#FBF7EE] border border-[#D4A359]/80 p-4 sm:p-6 shadow-sm">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
@@ -214,7 +244,7 @@ export default function BlessingEmaSection({
               <span>給雲林的祈願繪馬</span>
             </h2>
             <p className="text-xs font-semibold text-[#6E5233] mt-0.5">
-              實木架上直接閱讀大家對雲林的祝福，點擊任一面可放大閱讀與按愛心！
+              在祈願木架上閱讀旅人留下的祝福，點擊任一面可展開全文與共鳴祈願。
             </p>
           </div>
 
@@ -238,7 +268,7 @@ export default function BlessingEmaSection({
           </div>
         </div>
 
-        {/* Town Filter Bar */}
+        {/* Filter Bar */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold text-[#6E5233]">
             <span>篩選鄉鎮：</span>
@@ -264,65 +294,69 @@ export default function BlessingEmaSection({
           </span>
         </div>
 
-        {/* Shrine Wooden Ema Rack (Light Cedar Slats + Eaves + Vertical Signboard) */}
-        <div className="relative rounded-2xl border-4 border-[#7C5028] bg-[#2D1B0D] overflow-hidden shadow-md">
-          {/* Top Shrine Roof Eaves */}
-          <div
-            aria-hidden="true"
-            className="h-5 sm:h-6 w-full bg-gradient-to-b from-[#4B311B] to-[#321F0F] border-b-2 border-[#A6733E] shadow-sm"
-          />
+        {/* Architectural Shrine Wooden Rack */}
+        <div className="relative rounded-2xl border-[5px] border-[#6F4622] bg-gradient-to-b from-[#4B2E17] via-[#3A2210] to-[#2B180B] overflow-hidden shadow-lg">
+          {/* Layered Shrine Eaves Roof */}
+          <div aria-hidden="true" className="relative">
+            <div className="h-3.5 bg-gradient-to-b from-[#2A1D15] to-[#3B281B]" />
+            <div className="h-3 bg-gradient-to-b from-[#9B6838] to-[#744A23] border-b border-[#4A2D14] shadow-md" />
+          </div>
 
-          <div className="relative p-3 sm:p-5">
-            {/* Horizontal Natural Cedar Wood Slats with Dark Shadow Gaps */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                backgroundImage:
-                  'repeating-linear-gradient(to bottom, #D7AE76 0px, #C79A5E 26px, #2D1B0D 26px, #2D1B0D 38px)'
-              }}
-            />
-
+          <div className="p-3 sm:p-5">
             {visibleItems.length === 0 ? (
-              <div className="relative z-10 py-12 text-center text-sm font-black text-[#FFF7E6] drop-shadow">
+              <div className="py-12 text-center text-sm font-black text-[#F5E4C3]">
                 這個鄉鎮目前還沒有專屬繪馬，成為第一個掛上祝福的人吧！
               </div>
             ) : (
-              <div className="relative z-10 flex flex-col sm:flex-row gap-4 items-stretch">
-                {/* Vertical Wooden Signboard: 祈願繪馬掛 */}
-                <div className="sm:w-16 shrink-0 flex sm:flex-col items-center justify-center rounded-xl border-2 border-[#9B6B35] bg-gradient-to-b from-[#F5E4C3] to-[#E5C999] px-3 py-2 sm:py-5 shadow-md">
-                  <span
-                    className="font-serif text-base sm:text-xl font-black tracking-[0.28em] text-[#2A1A0C] sm:[writing-mode:vertical-rl]"
-                  >
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
+                {/* Hanging Hinoki Signboard: 祈願繪馬掛 (Natural Proportions, Not Stretched) */}
+                <div className="w-full sm:w-16 shrink-0 flex sm:flex-col items-center justify-center rounded-lg border-2 border-[#A6753D] bg-gradient-to-b from-[#F9ECCF] via-[#EED6AA] to-[#E2C289] px-4 py-2 sm:py-5 shadow-[0_6px_14px_rgba(15,8,2,0.45)] relative">
+                  <span aria-hidden="true" className="hidden sm:block absolute top-2 h-2 w-2 rounded-full bg-[#5B3818]" />
+                  <span className="font-serif text-base sm:text-xl font-black tracking-[0.32em] text-[#2A1A0C] sm:[writing-mode:vertical-rl]">
                     祈願繪馬掛
                   </span>
+                  <span aria-hidden="true" className="hidden sm:block absolute bottom-2 h-2 w-2 rounded-full bg-[#5B3818]" />
                 </div>
 
-                {/* Responsive Grid on Cedar Slats */}
-                <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                  {visibleItems.map((item, idx) => {
-                    const liked = item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id]);
-                    return (
-                      <EmaPlaque
-                        key={item.key}
-                        item={item}
-                        tilt={item.tilt}
-                        stacked={idx % 2 === 0}
-                        liked={liked}
-                        onOpen={() => setSelectedIdx(idx)}
-                        onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
+                {/* Row-Aligned Cedar Beams + Hanging Plaques */}
+                <div className="flex-1 w-full space-y-5">
+                  {rowsOf4.map((rowItems, rowIdx) => (
+                    <div key={rowIdx} className="relative pt-1">
+                      {/* Real 3D Cedar Wooden Rail Behind This Row's Cords */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-0 right-0 top-3.5 h-4 rounded-sm bg-gradient-to-b from-[#DFB67A] via-[#C69351] to-[#986830] border-y border-[#F3D9A6]/50 shadow-[0_4px_8px_rgba(15,8,2,0.45)]"
                       />
-                    );
-                  })}
+                      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 px-1">
+                        {rowItems.map((item, colIdx) => {
+                          const globalIdx = rowIdx * 4 + colIdx;
+                          const liked = item.isPreset
+                            ? pickedBless === item.text
+                            : Boolean(likedBlessIds[item.id]);
+                          return (
+                            <EmaPlaque
+                              key={item.key}
+                              item={item}
+                              tilt={item.tilt}
+                              stacked={globalIdx % 2 === 0}
+                              liked={liked}
+                              onOpen={() => setSelectedIdx(globalIdx)}
+                              onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Expand / Collapse When Many Ema Cards */}
+        {/* Expand / Collapse */}
         {filteredItems.length > DEFAULT_VISIBLE && (
-          <div className="mt-3 text-center">
+          <div className="mt-3.5 text-center">
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
@@ -348,7 +382,7 @@ export default function BlessingEmaSection({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/70 p-4 backdrop-blur-xs"
           onClick={(e) => e.target === e.currentTarget && setSelectedIdx(null)}
         >
-          <div className="relative w-full max-w-sm rounded-3xl bg-[#FDF5E2] border-4 border-[#C9974F] p-6 shadow-2xl text-center">
+          <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#FFF9EC] to-[#F3DCAD] border-4 border-[#B98542] p-6 shadow-2xl text-center">
             <button
               type="button"
               onClick={() => setSelectedIdx(null)}
@@ -358,16 +392,16 @@ export default function BlessingEmaSection({
               <X className="h-4 w-4" />
             </button>
 
-            <div className="inline-flex items-center gap-1 rounded-full border border-[#B33A2B]/50 bg-[#B33A2B]/10 px-3 py-1 text-xs font-black text-[#9B2C1F] mb-3">
+            <div className="inline-flex items-center gap-1 rounded-sm border border-[#B33A2B]/60 bg-[#B33A2B]/10 px-3 py-1 text-xs font-black text-[#9B2C1F] mb-3">
               <Stamp className="h-3.5 w-3.5" />
               {selectedItem.town || '六境雲林'}
             </div>
 
-            <p className="text-base sm:text-lg font-black text-[#332414] leading-relaxed whitespace-pre-line break-words my-4">
+            <p className="text-base sm:text-lg font-black text-[#2D1C0E] leading-relaxed whitespace-pre-line break-words my-4">
               {cleanEmaText(selectedItem.text)}
             </p>
 
-            <div className="flex items-center justify-between border-t border-[#D4A359]/50 pt-3 mb-4 text-xs font-bold text-[#6E5233]">
+            <div className="flex items-center justify-between border-t border-[#C9974F]/45 pt-3 mb-4 text-xs font-bold text-[#6E5233]">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5 text-[#B33A2B]" />
                 {selectedItem.author || '雲林旅人'}
