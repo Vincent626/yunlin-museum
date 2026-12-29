@@ -238,9 +238,9 @@ export default function PeanutAgentWidget({
           className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 right-3.5 sm:right-5 z-40 group flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md p-1 md:pl-1.5 md:pr-3.5 md:py-1.5 shadow-lg border-2 border-[#12703C] hover:border-[#F59A23] transition cursor-pointer"
         >
           <img
-            src="/yunlin-peanut-head.png"
-            alt="雲林小堅果"
-            className="h-11 w-11 rounded-full bg-[#FEF5E6] object-cover transition-transform group-hover:scale-105"
+            src="/nuts/peanut.png"
+            alt="花生隊長・雲林小堅果"
+            className="h-11 w-11 rounded-full bg-[#FEF5E6] object-contain p-0.5 transition-transform group-hover:scale-105"
           />
           <div className="hidden md:block text-left leading-tight">
             <div className="text-[11px] font-black text-[#12703C] flex items-center gap-1">
@@ -262,9 +262,9 @@ export default function PeanutAgentWidget({
           <div className="flex items-center justify-between gap-2 bg-gradient-to-r from-[#12703C] to-[#085A53] px-4 py-3 text-white shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/yunlin-peanut-head.png"
-                alt="雲林小堅果"
-                className="h-11 w-11 rounded-full bg-[#FFF8EB] object-cover shrink-0 border-2 border-[#FEC98A]"
+                src="/nuts/peanut.png"
+                alt="花生隊長・雲林小堅果"
+                className="h-11 w-11 rounded-full bg-[#FFF8EB] object-contain p-0.5 shrink-0 border-2 border-[#FEC98A]"
               />
               <div className="min-w-0">
                 <div className="text-sm font-black truncate">雲林小堅果｜導覽小幫手</div>
