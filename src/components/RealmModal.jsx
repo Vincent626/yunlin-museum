@@ -120,21 +120,32 @@ export default function RealmModal({
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
 
         {/* Hero */}
-        <div className="flex items-center gap-4 border-b border-[#E0E8E6] pb-4 mb-4">
-          <div
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
-            style={{ backgroundColor: realm.color }}
-          >
-            <RIcon className="h-7 w-7" />
+        <div className="flex items-center justify-between gap-3 border-b border-[#E0E8E6] pb-4 mb-4 pr-8">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+              style={{ backgroundColor: realm.color }}
+            >
+              <RIcon className="h-7 w-7" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
+              <h2 className="flex items-center gap-1.5 text-xl font-black text-[#16201F]">
+                <RIcon className="h-5 w-5 shrink-0" style={{ color: realm.color }} />
+                <span>{realm.name}</span>
+              </h2>
+              <p className="text-sm text-[#5A6B69] truncate">涵蓋鄉鎮：{realm.subtitle}</p>
+            </div>
           </div>
-          <div>
-            <span className="block text-xs font-extrabold tracking-wider text-[#085A53]">地景六境・{realm.char}境</span>
-            <h2 className="flex items-center gap-1.5 text-xl font-black text-[#16201F]">
-              <RIcon className="h-5 w-5 shrink-0" style={{ color: realm.color }} />
-              <span>{realm.name}</span>
-            </h2>
-            <p className="text-sm text-[#5A6B69]">涵蓋鄉鎮：{realm.subtitle}</p>
-          </div>
+          {realm.nut && (
+            <div className="hidden sm:flex items-center gap-2 rounded-2xl bg-[#FEF8EC] border border-[#F0D7A6] px-2.5 py-1.5 shrink-0">
+              <img src={realm.nut.img} alt={realm.nut.name} className="h-11 w-11 object-contain" />
+              <div className="text-left">
+                <div className="text-[11px] font-black text-[#9A5D12]">{realm.nut.name}帶路</div>
+                <div className="text-[10px] font-bold text-[#6E5233]">{realm.nut.trait}</div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Step 1: Townships */}

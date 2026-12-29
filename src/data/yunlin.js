@@ -1,10 +1,19 @@
+export const NUT_FAMILY = [
+  { id: 'peanut', name: '小花生', trait: '扎根・務實・行動力', img: '/nuts/peanut.png', realmId: 'tian' },
+  { id: 'walnut', name: '小核桃', trait: '智慧・策略・遠見', img: '/nuts/walnut.png', realmId: 'yun' },
+  { id: 'cashew', name: '小腰果', trait: '親和・包容・合作', img: '/nuts/cashew.png', realmId: 'xi' },
+  { id: 'almond', name: '小杏仁', trait: '活力・創新・向前', img: '/nuts/almond.png', realmId: 'hai' },
+  { id: 'pistachio', name: '小開心', trait: '快樂・樂觀・正能量', img: '/nuts/pistachio.png', realmId: 'miao' },
+  { id: 'chestnut', name: '小栗子', trait: '溫暖・照顧・在地情', img: '/nuts/chestnut.png', realmId: 'lin' }
+];
+
 export const REALMS = [
-  { id: 'yun', char: '雲', name: '雲境・山雲雲霧', subtitle: '古坑・林內', color: '#6E8582', iso: { x: 726, y: 276 } },
-  { id: 'lin', char: '林', name: '林境・林木老街', subtitle: '斗六・斗南', color: '#085A53', iso: { x: 648, y: 214 } },
-  { id: 'xi', char: '溪', name: '溪境・濁水溪畔', subtitle: '西螺・二崙・崙背', color: '#2E7D8A', iso: { x: 552, y: 112 } },
-  { id: 'hai', char: '海', name: '海境・海口漁村', subtitle: '臺西・麥寮・四湖・口湖', color: '#1B4F6E', iso: { x: 232, y: 238 } },
-  { id: 'tian', char: '田', name: '田境・平原田野', subtitle: '虎尾・土庫・大埤・莿桐・東勢・褒忠・元長・水林', color: '#E79A2E', iso: { x: 468, y: 234 } },
-  { id: 'miao', char: '廟', name: '廟境・媽祖香路', subtitle: '北港', color: '#B33A2B', iso: { x: 392, y: 314 } }
+  { id: 'yun', char: '雲', name: '雲境・山雲雲霧', subtitle: '古坑・林內', color: '#6E8582', iso: { x: 726, y: 276 }, nut: NUT_FAMILY[1] },
+  { id: 'lin', char: '林', name: '林境・林木老街', subtitle: '斗六・斗南', color: '#085A53', iso: { x: 648, y: 214 }, nut: NUT_FAMILY[5] },
+  { id: 'xi', char: '溪', name: '溪境・濁水溪畔', subtitle: '西螺・二崙・崙背', color: '#2E7D8A', iso: { x: 552, y: 112 }, nut: NUT_FAMILY[2] },
+  { id: 'hai', char: '海', name: '海境・海口漁村', subtitle: '臺西・麥寮・四湖・口湖', color: '#1B4F6E', iso: { x: 232, y: 238 }, nut: NUT_FAMILY[3] },
+  { id: 'tian', char: '田', name: '田境・平原田野', subtitle: '虎尾・土庫・大埤・莿桐・東勢・褒忠・元長・水林', color: '#E79A2E', iso: { x: 468, y: 234 }, nut: NUT_FAMILY[0] },
+  { id: 'miao', char: '廟', name: '廟境・媽祖香路', subtitle: '北港', color: '#B33A2B', iso: { x: 392, y: 314 }, nut: NUT_FAMILY[4] }
 ];
 
 export const TOWNS_20 = [

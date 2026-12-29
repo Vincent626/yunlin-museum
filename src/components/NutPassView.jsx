@@ -21,7 +21,7 @@ import {
   CloudUpload,
   Share2
 } from 'lucide-react';
-import { REALMS, TOWNS_20 } from '../data/yunlin';
+import { REALMS, TOWNS_20, NUT_FAMILY } from '../data/yunlin';
 import { drawTownWatermark } from '../utils/townShapes';
 import ExhibitionHall from './ExhibitionHall';
 
@@ -1034,6 +1034,34 @@ export default function NutPassView({
                     : '點擊上傳大頭照（JPG / PNG）'}
                 </span>
               </button>
+
+              <div className="mt-2.5">
+                <div className="text-[11px] font-extrabold text-[#5A6B69] mb-1.5">
+                  或免上傳，直接選用「六堅果家族」代表頭像：
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                  {NUT_FAMILY.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => {
+                        setPhotoDataUrl(n.img);
+                        setPhotoName(`${n.name}（${n.trait.split('・')[0]}）`);
+                        setPhotoZoom(1);
+                        setPhotoPan({ x: 0, y: 0 });
+                      }}
+                      className={`flex flex-col items-center rounded-xl border p-1.5 transition cursor-pointer ${
+                        photoDataUrl === n.img
+                          ? 'border-[#085A53] bg-[#E9F3F1] shadow-xs'
+                          : 'border-[#DCE5E3] bg-white hover:border-[#E79A2E]'
+                      }`}
+                    >
+                      <img src={n.img} alt={n.name} className="h-10 w-10 object-contain" />
+                      <span className="text-[10px] font-black text-[#16201F] mt-0.5">{n.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {photoImg && (
                 <div className="mt-2.5 rounded-2xl bg-[#F5F7F6] border border-[#DCE5E3] p-3 space-y-2">
