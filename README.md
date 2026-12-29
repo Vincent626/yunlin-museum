@@ -89,3 +89,18 @@ npx wrangler pages deploy dist --project-name=yunlin-museum --branch=main
 - 本網站目前為 **概念驗證與封閉測試（Beta）體驗原型**，站內所列之文化徑任務、電子兌換券、庫存狀態與示範核銷碼（`8888`）皆僅供體驗操作展示，並非正式對外可兌換之實體獎勵。
 - 互動架構與策展靈感誠摯致敬 **城市行動展｜台北大洋流（current.puma.taipei）** 與 **戒慎恐懼協會會員證產生器（jieshenkongju.netlify.app）**。
 - 詳見原始企劃規格書：[雲林觀光-RPG-遊戲想法.md](./雲林觀光-RPG-遊戲想法.md) 與版本紀錄：[CHANGELOG.md](./CHANGELOG.md)。
+
+---
+
+## 雙專案協作架構：主站 × 3D / WebAR 公仔
+
+本專案與 3D 小組維護的 WebAR 專案採「雙專案分工、網址串接」方式協作：
+
+| 專案 | 本機路徑 | 線上網址 | 維護分工與職責 |
+| :--- | :--- | :--- | :--- |
+| **六境雲林主站** | `D:\AI\yunlin-museum` | `https://yunlin-museum.pages.dev/` | 六境地圖、20 鄉鎮文化小遊戲、雲林堅果證、祈願繪馬牆、2.5D 街景探索與後台 CRUD（2D 角色圖檔位於 `public/yunlin-peanut.png` 與 `public/yunlin-peanut-head.png`）。 |
+| **小堅果 3D / WebAR** | `D:\AI\yunlin-peanut-webar` | `https://yunlin-peanut-webar.pages.dev/` | **由 3D 小組負責模型製作與更新**（`public/assets/` 內含 `.blend` 原檔、`.glb`、`.usdz` 與渲染預覽圖）。主站於「風土收藏館」(`ExhibitionHall.jsx`) 與「小堅果導覽員」(`PeanutAgentWidget.jsx`) 透過外部連結連往 WebAR。 |
+
+### 協作與更新原則
+1. **3D 模型版本更新**：3D 小組更新公仔模型（如 `Yunlin_Peanut_V3.blend` / `yunlin-peanut-v3.glb` / `yunlin-peanut-v3.usdz`）後，直接部署於 `yunlin-peanut-webar` 即可，主站無需同步改碼。
+2. **2D 立繪／3D 列印取檔**：若主站需更新 2D 公仔截圖或送 3D 列印，直接從 `D:\AI\yunlin-peanut-webar\public\assets\` 取得最新版本的 `.blend` / `.glb` / 預覽圖。
