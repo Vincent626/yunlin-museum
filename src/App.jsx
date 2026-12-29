@@ -16,7 +16,7 @@ import {
   Navigation,
   MapPin
 } from 'lucide-react';
-import { REALMS, TOWNS_20 } from './data/yunlin';
+import { REALMS, TOWNS_20, NUT_FAMILY } from './data/yunlin';
 import { REALM_ICONS } from './utils/realmIcons';
 import {
   loadAppState,
@@ -515,34 +515,71 @@ export default function App() {
         <TabErrorBoundary key={tab}>
         {tab === 'home' && (
           <>
-            {/* Dark Editorial Hero (jieshenkongju contrast style) */}
+            {/* Editorial Exhibition Hero (6-Nut Interactive Stage + Clean Typography) */}
             <section className="mx-auto max-w-6xl px-3.5 sm:px-5 pt-3 sm:pt-5">
-              <div className="relative overflow-hidden rounded-3xl bg-[#074B45] text-white p-4 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-4 sm:gap-6 items-center border-b-4 border-[#E79A2E]">
-                <div className="rounded-2xl bg-[#FEF5E6] border-2 border-[#E79A2E]/60 p-3 sm:p-4 shadow-md flex flex-col items-center justify-center max-w-[180px] sm:max-w-[220px] md:max-w-none mx-auto w-full">
-                  <img src="/yunlin-peanut.png" alt="雲林小堅果公仔" className="w-28 sm:w-36 md:w-44 h-auto object-contain drop-shadow-sm" />
-                  <span className="mt-1.5 text-[11px] font-black tracking-wide text-[#085A53]">
-                    雲林在地・小小堅果・大大力量
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#085A53] via-[#064A44] to-[#043632] text-white p-5 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-[290px_minmax(0,1fr)] gap-5 sm:gap-8 items-center border-b-4 border-[#E79A2E]">
+                {/* Subtle Mountain & Ocean Contour Backdrop */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 800 300"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
+                >
+                  <path d="M0 240 Q180 150 360 215 T740 165 L800 185 L800 300 L0 300 Z" fill="#FFFFFF" />
+                  <path d="M0 265 Q240 205 480 250 T800 220 L800 300 L0 300 Z" fill="#E79A2E" />
+                </svg>
+
+                {/* Left: Frameless 6-Nut Stage */}
+                <div className="relative z-10 flex flex-col items-center">
+                  <div className="relative flex items-center justify-center">
+                    <div
+                      aria-hidden="true"
+                      className="absolute h-36 w-36 sm:h-44 sm:w-44 rounded-full bg-radial from-[#E79A2E]/35 via-[#E79A2E]/10 to-transparent blur-md"
+                    />
+                    <img
+                      src="/yunlin-peanut.png"
+                      alt="雲林小堅果家族"
+                      className="relative w-32 sm:w-40 h-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.38)]"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
+                    {NUT_FAMILY.map((n) => (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => setActiveRealmId(n.realmId)}
+                        title={`${n.name}（${n.trait}）— 點擊探索`}
+                        className="group relative flex flex-col items-center rounded-full bg-white/10 hover:bg-white/25 border border-white/20 p-1 transition hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <img src={n.img} alt={n.name} className="h-8 w-8 object-contain" />
+                      </button>
+                    ))}
+                  </div>
+                  <span className="mt-1.5 text-[11px] font-bold tracking-wide text-[#D5E2DF]">
+                    點擊六堅果夥伴，開啟對應地景之境
                   </span>
                 </div>
-                <div className="text-center md:text-left">
-                  <div className="mb-2 sm:mb-2.5">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold text-[#E79A2E]">
+
+                {/* Right: Clean Museum Typography & Primary CTAs */}
+                <div className="relative z-10 text-center md:text-left">
+                  <div className="mb-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E79A2E]/20 border border-[#E79A2E]/40 px-3 py-1 text-xs font-extrabold text-[#FFD79A]">
                       <Sparkles className="h-3.5 w-3.5" />
                       20 條文化徑 × 20 件雲林好禮
                     </span>
                   </div>
-                  <h1 className="flex items-center justify-center md:justify-start gap-2 text-xl sm:text-3xl font-black text-white mb-1.5 sm:mb-2">
-                    <Compass className="h-5 w-5 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
+                  <h1 className="flex items-center justify-center md:justify-start gap-2 text-2xl sm:text-3xl font-black text-white mb-2 tracking-tight">
+                    <Compass className="h-6 w-6 sm:h-7 sm:w-7 text-[#E79A2E] shrink-0" />
                     <span>六境雲林，選一境走進去</span>
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#D5E2DF] mb-3.5 sm:mb-5 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#D5E2DF] mb-4 sm:mb-5 leading-relaxed max-w-xl mx-auto md:mx-0">
                     不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，把在地農產好禮與六星堅果證帶回家。
                   </p>
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-3.5">
                     <button
                       type="button"
                       onClick={() => setTab('pass')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm hover:bg-[#C97D16] transition cursor-pointer"
                     >
                       <BadgeCheck className="h-4 w-4" /> 製作雲林堅果證
                     </button>
@@ -551,14 +588,16 @@ export default function App() {
                       onClick={() => {
                         document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
                     >
                       <HeartHandshake className="h-4 w-4" /> 給雲林的祈願繪馬
                     </button>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-3.5 py-1.5 text-xs font-extrabold text-[#E79A2E]">
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 border-t border-white/15 pt-2.5 text-xs font-bold text-[#B8D2CD]">
+                    <span className="inline-flex items-center gap-1 text-[#FFD79A]">
                       <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars}/6・鄉鎮 {townsDoneCount}/20
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-bold text-[#D5E2DF]">
+                    <span className="inline-flex items-center gap-1">
                       <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" /> 匯流共鳴：{totalEmaCount} 面繪馬・{totalIssueVotes} 票願景
                     </span>
                   </div>
