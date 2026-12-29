@@ -216,6 +216,7 @@ export default function BlessingEmaSection({
   onPickPreset
 }) {
   const [flippedId, setFlippedId] = useState(null);
+  const [wallZoom, setWallZoom] = useState(1); // 1 | 0.75 | 0.55
   const [draftText, setDraftText] = useState('');
   const [draftTown, setDraftTown] = useState('');
   const [placingEma, setPlacingEma] = useState(null);
@@ -362,64 +363,112 @@ export default function BlessingEmaSection({
           </div>
         )}
 
-        {/* Irregular Hanging Wooden Ema Wall */}
-        <div
-          ref={wallRef}
-          onClick={(e) => {
-            if (placingEma) {
-              updateDraftPosition(e.clientX, e.clientY);
-            } else {
-              setFlippedId(null);
-            }
-          }}
-          onPointerMove={(e) => {
-            if (placingEma && draggingRef.current) {
-              updateDraftPosition(e.clientX, e.clientY);
-            }
-          }}
-          onPointerUp={() => {
-            draggingRef.current = false;
-          }}
-          onPointerCancel={() => {
-            draggingRef.current = false;
-          }}
-          className={`relative min-h-[460px] sm:min-h-[520px] rounded-2xl border-2 border-[#C4924A] bg-gradient-to-b from-[#EFE2CA] via-[#E9D7B7] to-[#DFC89F] overflow-hidden shadow-inner ${
-            placingEma ? 'ring-2 ring-[#B33A2B]/40 cursor-crosshair' : ''
-          }`}
-        >
-          {/* Wooden Hanging Rails */}
-          <div aria-hidden="true" className="absolute left-0 right-0 top-[14%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-          <div aria-hidden="true" className="absolute left-0 right-0 top-[48%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-          <div aria-hidden="true" className="absolute left-0 right-0 top-[82%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-
-          {wallItems.map((item) => (
-            <EmaCard
-              key={item.key}
-              item={item}
-              flipped={flippedId === item.key}
-              liked={item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id])}
-              isDraft={false}
-              onFlip={() => setFlippedId((cur) => (cur === item.key ? null : item.key))}
-              onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
-            />
-          ))}
-
-          {placingEma && (
-            <EmaCard
-              item={placingEma}
-              flipped={false}
-              liked={false}
-              isDraft
-              onFlip={() => {}}
-              onLike={() => {}}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-                draggingRef.current = true;
-                e.currentTarget.setPointerCapture?.(e.pointerId);
-              }}
-            />
-          )}
+        {/* Pan & Zoom Controls */}
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#6E5233]">
+          <span>← 左右滑動瀏覽整面木牆（共 {wallItems.length} 面繪馬）→</span>
+          <div className="flex items-center gap-1">
+            <span className="mr-1 text-[#8A6943]">檢視縮放：</span>
+            {[
+              { val: 1, label: '100%' },
+              { val: 0.75, label: '75%' },
+              { val: 0.55, label: '55%' }
+            ].map((z) => (
+              <button
+                key={z.val}
+                type="button"
+                onClick={() => setWallZoom(z.val)}
+                className={`rounded-lg px-2 py-0.5 text-[11px] font-black transition cursor-pointer ${
+                  wallZoom === z.val
+                    ? 'bg-[#B33A2B] text-white'
+                    : 'bg-white border border-[#D4A359]/60 text-[#6E5233] hover:bg-[#FEF5E6]'
+                }`}
+              >
+                {z.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {/* Horizontally Scrollable & Zoomable Wooden Ema Wall */}
+        {(() => {
+          const wallWidthPx = Math.max(840, wallItems.length * 86);
+          const wallHeightPx = 500;
+          return (
+            <div className="overflow-x-auto pb-2 rounded-2xl">
+              <div
+                style={{
+                  width: `${Math.round(wallWidthPx * wallZoom)}px`,
+                  height: `${Math.round(wallHeightPx * wallZoom)}px`
+                }}
+                className="relative"
+              >
+                <div
+                  ref={wallRef}
+                  onClick={(e) => {
+                    if (placingEma) {
+                      updateDraftPosition(e.clientX, e.clientY);
+                    } else {
+                      setFlippedId(null);
+                    }
+                  }}
+                  onPointerMove={(e) => {
+                    if (placingEma && draggingRef.current) {
+                      updateDraftPosition(e.clientX, e.clientY);
+                    }
+                  }}
+                  onPointerUp={() => {
+                    draggingRef.current = false;
+                  }}
+                  onPointerCancel={() => {
+                    draggingRef.current = false;
+                  }}
+                  style={{
+                    width: `${wallWidthPx}px`,
+                    height: `${wallHeightPx}px`,
+                    transform: `scale(${wallZoom})`,
+                    transformOrigin: 'top left'
+                  }}
+                  className={`relative rounded-2xl border-2 border-[#C4924A] bg-gradient-to-b from-[#EFE2CA] via-[#E9D7B7] to-[#DFC89F] overflow-hidden shadow-inner ${
+                    placingEma ? 'ring-2 ring-[#B33A2B]/40 cursor-crosshair' : ''
+                  }`}
+                >
+                  {/* Wooden Hanging Rails */}
+                  <div aria-hidden="true" className="absolute left-0 right-0 top-[14%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
+                  <div aria-hidden="true" className="absolute left-0 right-0 top-[48%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
+                  <div aria-hidden="true" className="absolute left-0 right-0 top-[82%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
+
+                  {wallItems.map((item) => (
+                    <EmaCard
+                      key={item.key}
+                      item={item}
+                      flipped={flippedId === item.key}
+                      liked={item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id])}
+                      isDraft={false}
+                      onFlip={() => setFlippedId((cur) => (cur === item.key ? null : item.key))}
+                      onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
+                    />
+                  ))}
+
+                  {placingEma && (
+                    <EmaCard
+                      item={placingEma}
+                      flipped={false}
+                      liked={false}
+                      isDraft
+                      onFlip={() => {}}
+                      onLike={() => {}}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        draggingRef.current = true;
+                        e.currentTarget.setPointerCapture?.(e.pointerId);
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Dedicated Write Ema Modal */}
