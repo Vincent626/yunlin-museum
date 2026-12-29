@@ -36,6 +36,8 @@ export default function PokemonStyleMap({
   heading = null,
   followHeading = false,
   targetBearing = null,
+  playerAvatar = '/nuts/peanut.png',
+  playerName = '小花生',
   onSelectSpot
 }) {
   const containerRef = useRef(null);
@@ -223,7 +225,7 @@ export default function PokemonStyleMap({
           position:absolute;bottom:16px;width:28px;height:8px;border-radius:999px;
           background:rgba(8,90,83,0.35);filter:blur(2px);
         "></span>
-        <img src="/yunlin-peanut.png" alt="雲林小堅果" style="
+        <img data-player-img="1" src="${playerAvatar}" alt="${playerName}" style="
           position:relative;width:44px;height:44px;margin-bottom:10px;object-fit:contain;
           filter:drop-shadow(0 4px 6px rgba(0,0,0,0.28));
         "/>
@@ -234,6 +236,11 @@ export default function PokemonStyleMap({
     } else {
       playerMarkerRef.current.setLngLat([pLng, pLat]);
       const root = playerMarkerRef.current.getElement();
+      const imgEl = root.querySelector('[data-player-img="1"]');
+      if (imgEl && imgEl.getAttribute('src') !== playerAvatar) {
+        imgEl.setAttribute('src', playerAvatar);
+        imgEl.setAttribute('alt', playerName);
+      }
       const cone = root.querySelector('[data-cone="1"]');
       if (cone) {
         cone.style.opacity = heading != null ? '1' : '0';
@@ -266,7 +273,7 @@ export default function PokemonStyleMap({
         ]
       });
     }
-  }, [userPos, selectedSpot, spots, heading, followHeading, targetBearing, is25d]);
+  }, [userPos, selectedSpot, spots, heading, followHeading, targetBearing, is25d, playerAvatar, playerName]);
 
   return (
     <div className="relative w-full h-[350px] sm:h-[420px] bg-[#DCEFE8]">

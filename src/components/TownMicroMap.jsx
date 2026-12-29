@@ -16,6 +16,7 @@ import {
   Radar
 } from 'lucide-react';
 import { TOWN_SPOTS } from '../data/townSpots';
+import { REALMS, TOWNS_20 } from '../data/yunlin';
 import PokemonStyleMap from './PokemonStyleMap';
 
 function haversineMeters(lat1, lng1, lat2, lng2) {
@@ -51,6 +52,12 @@ function formatDistance(meters) {
 }
 
 export default function TownMicroMap({ townId = 'douliu', townName, approvedSpots = [], mapSpots = [], onJumpToMission }) {
+  const townNut = useMemo(() => {
+    const t = TOWNS_20.find((x) => x.id === townId);
+    const r = REALMS.find((x) => x.id === t?.realm);
+    return r?.nut || { name: '小花生', img: '/nuts/peanut.png' };
+  }, [townId]);
+
   const spots = useMemo(() => {
     const base = TOWN_SPOTS[townId] || TOWN_SPOTS.douliu;
     const townOverrides = (mapSpots || []).filter((m) => m.town_id === townId);
@@ -543,6 +550,8 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
             mode={mode}
             userPos={userPos}
             heading={heading}
+            playerAvatar={townNut.img}
+            playerName={townNut.name}
             followHeading={followHeading}
             targetBearing={distanceInfo?.deg ?? null}
             onSelectSpot={setSelectedId}
@@ -590,12 +599,12 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
           {guidingId === selected.id && (
             <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-3 py-2">
               <img
-                src="/yunlin-peanut-head.png"
-                alt="雲林小堅果陪走中"
-                className="h-9 w-9 rounded-full bg-white border border-[#E79A2E] shrink-0 object-cover"
+                src={townNut.img}
+                alt={`${townNut.name}陪走中`}
+                className="h-9 w-9 rounded-full bg-white border border-[#E79A2E] shrink-0 object-contain"
               />
               <div className="text-xs leading-snug text-[#7A4704]">
-                <span className="font-black text-[#085A53]">小堅果陪走中：</span>
+                <span className="font-black text-[#085A53]">{townNut.name}陪走中：</span>
                 {distanceInfo?.arrived
                   ? '耶！我們抵達定點囉～快點「現場解鎖任務」帶走好禮與勳章！'
                   : distanceInfo
