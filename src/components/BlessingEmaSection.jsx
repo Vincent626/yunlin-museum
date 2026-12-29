@@ -1,89 +1,42 @@
-import { useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Heart,
   MapPin,
   Sparkles,
   Stamp,
   PenLine,
-  Move,
-  Check,
   X,
-  RotateCw
+  Shuffle,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { BLESSINGS, TOWNS_20 } from '../data/yunlin';
-
-const PRESET_LAYOUT = [
-  { x: 17, y: 24, tilt: -3.2 },
-  { x: 48, y: 22, tilt: 2.6 },
-  { x: 80, y: 26, tilt: -2.4 },
-  { x: 30, y: 66, tilt: 3.1 },
-  { x: 67, y: 64, tilt: -2.8 }
-];
-
-function fallbackPosition(id, idx) {
-  const seed = Number(id) || idx + 1;
-  const x = 16 + ((seed * 29) % 68);
-  const y = 22 + ((seed * 23) % 54);
-  const tilt = ((seed * 7) % 9) - 4;
-  return { x, y, tilt };
-}
 
 function cleanEmaText(str) {
   return String(str || '').replace(/[\uE000-\uF8FF\uFFFD]+/g, '，');
 }
 
-function EmaCard({
-  item,
-  flipped,
-  liked,
-  isDraft,
-  onFlip,
-  onLike,
-  onPointerDown
-}) {
-  const fillFront = isDraft ? '#FFF0C2' : '#FDF5E2';
-  const fillBack = liked ? '#FFEED1' : '#FFFBF2';
-  const strokeColor = isDraft ? '#B33A2B' : flipped ? '#9B2C1F' : '#C9974F';
-
+function EmaPlaque({ item, tilt, liked, onOpen, onLike }) {
   return (
     <div
-      onPointerDown={onPointerDown}
-      style={{
-        left: item.xPx != null ? `${item.xPx}px` : `${item.x}%`,
-        top: `${item.y}%`,
-        transform: `translate(-50%, -50%) rotate(${isDraft ? 0 : item.tilt}deg) scale(${
-          isDraft ? 1.08 : flipped ? 1.14 : 1
-        })`,
-        zIndex: isDraft ? 40 : flipped ? 30 : 10,
-        perspective: '900px'
-      }}
-      className={`absolute w-[142px] sm:w-[164px] transition-transform duration-200 select-none ${
-        isDraft ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-pointer'
-      }`}
+      onClick={onOpen}
+      style={{ transform: `rotate(${tilt}deg)` }}
+      className="group relative pt-4 transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 cursor-pointer select-none"
     >
-      {/* Hanging Red Cord */}
+      {/* Hanging Red/Purple Cord tied to wooden rail */}
       <svg
         aria-hidden="true"
         viewBox="0 0 40 24"
         className="mx-auto -mb-2.5 block w-7 h-5 pointer-events-none relative z-20"
       >
         <circle cx="20" cy="4" r="3" fill="#E79A2E" stroke="#B33A2B" strokeWidth="1.5" />
-        <path d="M18.5 6 L14 22 M21.5 6 L26 22" stroke="#B33A2B" strokeWidth="2" strokeLinecap="round" />
+        <path d="M18.5 6 L13.5 22 M21.5 6 L26.5 22" stroke="#B33A2B" strokeWidth="2.1" strokeLinecap="round" />
       </svg>
 
-      {/* Plaque Body (clean conditional Front / Back swap so faces never mirror or overlap) */}
-      <div
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!isDraft) onFlip();
-        }}
-        key={flipped ? 'back' : 'front'}
-        className={`animate-ema-flip relative w-full px-3 pt-6 pb-2.5 flex flex-col justify-between ${
-          flipped ? 'min-h-[168px] sm:min-h-[182px]' : 'h-[138px] sm:h-[150px]'
-        } ${
-          isDraft ? 'ring-3 ring-[#B33A2B]/60 rounded-xl shadow-xl' : 'drop-shadow-sm hover:drop-shadow-md'
-        }`}
-      >
+      {/* Wooden Plaque Body */}
+      <div className="relative w-full min-h-[146px] sm:min-h-[158px] px-3 pt-6 pb-2.5 flex flex-col justify-between drop-shadow-md group-hover:drop-shadow-xl transition">
         <svg
           aria-hidden="true"
           viewBox="0 0 200 170"
@@ -92,8 +45,8 @@ function EmaCard({
         >
           <polygon
             points="100,2 198,28 198,168 2,168 2,28"
-            fill={flipped ? fillBack : fillFront}
-            stroke={strokeColor}
+            fill={liked ? '#FFF0D6' : '#FDF5E2'}
+            stroke={liked ? '#B33A2B' : '#C9974F'}
             strokeWidth="2.5"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
@@ -108,98 +61,57 @@ function EmaCard({
           />
         </svg>
 
+        {/* Cord Hole */}
         <span
           aria-hidden="true"
           className="absolute top-3.5 left-1/2 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#6E4219] ring-2 ring-[#E7C284]"
         />
 
-        {!flipped ? (
-          /* FRONT FACE: New Yunlin Wood-Burned Logo Brand + Stamp */
-          <>
-            <div className="relative z-10 flex items-center justify-between gap-1 mt-1">
-              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F]">
-                <Stamp className="h-2.5 w-2.5" />
-                {item.town || '六境雲林'}
-              </span>
-              {!item.isPreset && !isDraft && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9B2C1F]">
-                  <Heart className={`h-3 w-3 ${liked ? 'fill-current' : ''}`} />
-                  {item.likes || 1}
-                </span>
-              )}
-            </div>
+        {/* Subtle Brand Stamp Watermark */}
+        <img
+          src="/new-yunlin.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2.5 bottom-7 h-8 w-auto opacity-15 mix-blend-multiply sepia-[.5]"
+        />
 
-            <div className="relative z-10 text-center my-auto px-1">
-              {isDraft ? (
-                <p className="text-xs font-black text-[#9B2C1F] leading-snug line-clamp-3">
-                  {cleanEmaText(item.text)}
-                </p>
-              ) : (
-                <div className="flex flex-col items-center">
-                  <img
-                    src="/new-yunlin.png"
-                    alt="新雲林烙印"
-                    className="h-11 sm:h-12 w-auto object-contain opacity-75 mix-blend-multiply sepia-[.55] contrast-125 pointer-events-none"
-                  />
-                  <div className="text-[10px] font-bold text-[#6E5233] truncate max-w-full mt-0.5">
-                    {item.author || '雲林旅人'}
-                  </div>
-                </div>
-              )}
-            </div>
+        {/* Top Row: Town Stamp + Like */}
+        <div className="relative z-10 flex items-center justify-between gap-1 mt-0.5">
+          <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/50 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F] truncate max-w-[68%]">
+            <Stamp className="h-2.5 w-2.5 shrink-0" />
+            <span className="truncate">{item.town || '六境雲林'}</span>
+          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onLike();
+            }}
+            aria-label="祈願共鳴"
+            className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-black transition cursor-pointer ${
+              liked ? 'bg-[#B33A2B] text-white' : 'bg-[#FEF5E6] text-[#9B2C1F] hover:bg-[#B33A2B] hover:text-white'
+            }`}
+          >
+            <Heart className={`h-2.5 w-2.5 ${liked ? 'fill-current' : ''}`} />
+            {item.isPreset ? (liked ? '已祈' : '祈') : item.likes || 1}
+          </button>
+        </div>
 
-            <div className="relative z-10 flex items-center justify-center gap-1 text-[10px] font-extrabold text-[#9B2C1F] border-t border-[#D4A359]/40 pt-1">
-              {isDraft ? (
-                <>
-                  <Move className="h-3 w-3" /> 拖曳選位置
-                </>
-              ) : (
-                <>
-                  <RotateCw className="h-3 w-3" /> 點擊翻面看願望
-                </>
-              )}
-            </div>
-          </>
-        ) : (
-          /* BACK FACE: Full Wish Text + Like */
-          <>
-            <div className="relative z-10 flex items-center justify-between gap-1 mt-1 shrink-0">
-              <span className="inline-flex items-center gap-0.5 rounded border border-[#B33A2B]/55 bg-[#B33A2B]/10 px-1.5 py-0.5 text-[9px] font-black text-[#9B2C1F] whitespace-nowrap shrink-0">
-                <Stamp className="h-2.5 w-2.5 shrink-0" />
-                {item.town || '六境雲林'}
-              </span>
-              <span className="text-[9px] font-extrabold text-[#9B2C1F] whitespace-nowrap shrink-0">翻回正面</span>
-            </div>
+        {/* Wish Text Directly Visible (Shrine Ema Style) */}
+        <div className="relative z-10 my-2 flex-1 flex items-center">
+          <p className="text-xs font-black text-[#332414] leading-snug line-clamp-3 break-words">
+            {cleanEmaText(item.text)}
+          </p>
+        </div>
 
-            <div className="relative z-10 my-2 flex-1 flex items-center">
-              <p className="text-[11px] sm:text-xs font-black text-[#332414] leading-snug whitespace-pre-line break-words">
-                {cleanEmaText(item.text)}
-              </p>
-            </div>
-
-            <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1.5 shrink-0">
-              <span className="text-[9px] font-bold text-[#6E5233] truncate inline-flex items-center gap-0.5 min-w-0">
-                <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
-                {item.author || '雲林旅人'}
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onLike();
-                }}
-                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-black whitespace-nowrap shrink-0 cursor-pointer transition ${
-                  liked
-                    ? 'bg-[#B33A2B] text-white'
-                    : 'bg-[#FEF5E6] text-[#9B2C1F] border border-[#D4A359] hover:bg-[#B33A2B] hover:text-white'
-                }`}
-              >
-                <Heart className={`h-2.5 w-2.5 ${liked ? 'fill-current' : ''}`} />
-                {item.isPreset ? (liked ? '已祈願' : '祈願') : item.likes || 1}
-              </button>
-            </div>
-          </>
-        )}
+        {/* Author Footer */}
+        <div className="relative z-10 flex items-center justify-between gap-1 border-t border-[#D4A359]/45 pt-1 text-[9px] font-bold text-[#6E5233]">
+          <span className="inline-flex items-center gap-0.5 truncate">
+            <MapPin className="h-2.5 w-2.5 text-[#B33A2B] shrink-0" />
+            {item.author || '雲林旅人'}
+          </span>
+          <span className="text-[#9B2C1F] font-extrabold shrink-0">放大看</span>
+        </div>
       </div>
     </div>
   );
@@ -215,276 +127,279 @@ export default function BlessingEmaSection({
   onLikeBlessing,
   onPickPreset
 }) {
-  const [flippedId, setFlippedId] = useState(null);
-  const [wallZoom, setWallZoom] = useState(1); // 1 | 0.75 | 0.55
+  const [selectedIdx, setSelectedIdx] = useState(null);
+  const [showAll, setShowAll] = useState(false);
+  const [filterTown, setFilterTown] = useState('all');
   const [draftText, setDraftText] = useState('');
   const [draftTown, setDraftTown] = useState('');
-  const [placingEma, setPlacingEma] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const wallRef = useRef(null);
-  const draggingRef = useRef(false);
 
-  const cols = Math.max(4, Math.ceil((sharedBlessings.length + BLESSINGS.length) / 3));
-  const autoGridPos = (idx, seedVal) => {
-    const col = Math.floor(idx / 3);
-    const row = idx % 3;
-    const rowY = [19, 51, 83][row];
-    const staggerX = row === 1 ? 52 : row === 2 ? 24 : 0;
-    const xPx = 92 + col * 176 + staggerX;
-    const tilt = ((Number(seedVal || idx + 1) * 7) % 7) - 3;
-    return { xPx, yPct: rowY, tilt };
-  };
+  const allItems = useMemo(() => {
+    const shared = sharedBlessings.map((item, idx) => ({
+      ...item,
+      key: `shared-${item.id}`,
+      tilt: (((Number(item.id) || idx + 1) * 5) % 5) - 2,
+      isPreset: false
+    }));
+    const presets = BLESSINGS.map((text, idx) => ({
+      key: `preset-${idx}`,
+      id: `preset-${idx}`,
+      text,
+      author: '雲林祈願推薦',
+      town: '六境雲林',
+      tilt: ((idx * 3) % 5) - 2,
+      isPreset: true
+    }));
+    return [...shared, ...presets];
+  }, [sharedBlessings]);
 
-  const wallItems = [
-    ...sharedBlessings.map((item, idx) => {
-      const g = autoGridPos(idx, item.id);
-      return {
-        ...item,
-        key: `shared-${item.id}`,
-        xPx: g.xPx,
-        y: g.yPct,
-        tilt: g.tilt,
-        isPreset: false
-      };
-    }),
-    ...BLESSINGS.map((text, idx) => {
-      const totalIdx = sharedBlessings.length + idx;
-      const g = autoGridPos(totalIdx, idx + 10);
-      return {
-        key: `preset-${idx}`,
-        id: `preset-${idx}`,
-        text,
-        author: '雲林祈願推薦',
-        town: '六境雲林',
-        xPx: g.xPx,
-        y: g.yPct,
-        tilt: g.tilt,
-        isPreset: true
-      };
-    })
-  ];
+  const filteredItems = useMemo(() => {
+    if (filterTown === 'all') return allItems;
+    return allItems.filter((i) => (i.town || '六境雲林') === filterTown);
+  }, [allItems, filterTown]);
 
-  function updateDraftPosition(clientX, clientY) {
-    const el = wallRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = ((clientX - rect.left) / rect.width) * 100;
-    const py = ((clientY - rect.top) / rect.height) * 100;
-    setPlacingEma((prev) =>
-      prev
-        ? {
-            ...prev,
-            x: Math.round(Math.max(10, Math.min(90, px)) * 10) / 10,
-            y: Math.round(Math.max(14, Math.min(84, py)) * 10) / 10
-          }
-        : null
-    );
-  }
+  const DEFAULT_VISIBLE = 8;
+  const visibleItems = showAll ? filteredItems : filteredItems.slice(0, DEFAULT_VISIBLE);
+  const selectedItem = selectedIdx != null ? filteredItems[selectedIdx] || null : null;
 
-  function handleStartPlacement(e) {
+  async function handleSubmitWish(e) {
     e.preventDefault();
     const clean = draftText.trim();
-    if (!clean) return;
-    const randomTilt = Math.round((Math.random() * 8 - 4) * 10) / 10;
-    setPlacingEma({
-      key: 'draft-ema',
-      text: clean,
-      town: draftTown.trim(),
-      x: 50,
-      y: 48,
-      tilt: randomTilt
-    });
-    setWriteOpen(false);
-    setFlippedId(null);
-    setTimeout(() => {
-      document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 80);
-  }
-
-  async function handleConfirmPlacement() {
-    if (!placingEma || submitting) return;
+    if (!clean || submitting) return;
     setSubmitting(true);
     try {
+      const randomTilt = Math.round((Math.random() * 6 - 3) * 10) / 10;
       await onSavePlacedBlessing({
-        text: placingEma.text,
-        town: placingEma.town,
-        posX: placingEma.x,
-        posY: placingEma.y,
-        tilt: placingEma.tilt
+        text: clean,
+        town: draftTown.trim(),
+        posX: 50,
+        posY: 50,
+        tilt: randomTilt
       });
-      setPlacingEma(null);
       setDraftText('');
+      setDraftTown('');
+      setWriteOpen(false);
+      setFilterTown('all');
     } finally {
       setSubmitting(false);
     }
   }
 
+  function handleRandomPick() {
+    if (filteredItems.length === 0) return;
+    const idx = Math.floor(Math.random() * filteredItems.length);
+    setSelectedIdx(idx);
+  }
+
   return (
     <section id="yunlin-ema-wall" className="mx-auto max-w-6xl px-5 pb-8 scroll-mt-20">
       <div className="rounded-3xl bg-[#FBF7EE] border-2 border-[#D4A359] p-4 sm:p-6 shadow-sm">
+        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B]/10 px-3 py-1 text-[11px] font-black text-[#9B2C1F] mb-1.5">
-              <Sparkles className="h-3 w-3" /> 雲林祈願繪馬牆・全站共享
+              <Sparkles className="h-3 w-3" /> 雲林祈願文納所・全站共享（{allItems.length} 面）
             </span>
             <h2 className="flex items-center gap-2 text-xl font-black text-[#332414]">
               <Stamp className="h-5 w-5 text-[#B33A2B] shrink-0" />
               <span>給雲林的祈願繪馬</span>
             </h2>
             <p className="text-xs font-semibold text-[#6E5233] mt-0.5">
-              點擊牆上任一面繪馬翻開看大家寫的祝福，也可以寫一面親手拖曳掛上去！
+              實木架上直接閱讀大家對雲林的祝福，點擊任一面可放大閱讀與按愛心！
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setWriteOpen(true)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#B33A2B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#922B1E] transition cursor-pointer shrink-0"
-          >
-            <PenLine className="h-4 w-4" />
-            我要寫祈願繪馬
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleRandomPick}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-[#D4A359] bg-white px-3.5 py-2.5 text-xs font-black text-[#6E5233] hover:bg-[#FEF5E6] transition cursor-pointer"
+            >
+              <Shuffle className="h-3.5 w-3.5 text-[#B33A2B]" />
+              隨機抽一面
+            </button>
+            <button
+              type="button"
+              onClick={() => setWriteOpen(true)}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#B33A2B] px-4 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#922B1E] transition cursor-pointer"
+            >
+              <PenLine className="h-4 w-4" />
+              我要寫祈願繪馬
+            </button>
+          </div>
         </div>
 
-        {/* Drag Placement Control Banner */}
-        {placingEma && (
-          <div className="mb-3 rounded-2xl bg-[#FEF5E6] border-2 border-[#B33A2B] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#9B2C1F]">
-              <Move className="h-4 w-4 shrink-0" />
-              <span>拖曳金色繪馬（或直接點擊牆面任一處）選擇要掛上的位置！</span>
+        {/* Town Filter Bar */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#6E5233]">
+            <span>篩選鄉鎮：</span>
+            <select
+              value={filterTown}
+              onChange={(e) => {
+                setFilterTown(e.target.value);
+                setSelectedIdx(null);
+              }}
+              className="rounded-xl border border-[#D4A359]/80 bg-white px-2.5 py-1 text-xs font-black text-[#332414]"
+            >
+              <option value="all">全縣共享（{allItems.length}）</option>
+              <option value="六境雲林">六境雲林</option>
+              {TOWNS_20.map((t) => (
+                <option key={t.id} value={t.name}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <span className="text-[11px] font-bold text-[#8A6943]">
+            顯示 {visibleItems.length} / {filteredItems.length} 面
+          </span>
+        </div>
+
+        {/* Shrine Wooden Ema Rack (Responsive Grid, Zero Overlap) */}
+        <div className="relative rounded-2xl border-4 border-[#6B421D] bg-gradient-to-b from-[#5A3617] via-[#4A2B12] to-[#3D220D] p-3 sm:p-5 shadow-inner">
+          {/* Horizontal Wooden Slats Effect */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-30 rounded-xl"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(to bottom, rgba(212,163,89,0.45) 0px, rgba(212,163,89,0.45) 8px, transparent 8px, transparent 64px)'
+            }}
+          />
+
+          {visibleItems.length === 0 ? (
+            <div className="relative z-10 py-12 text-center text-sm font-bold text-[#F5E6CC]">
+              這個鄉鎮目前還沒有專屬繪馬，成為第一個掛上祝福的人吧！
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPlacingEma(null)}
-                className="inline-flex items-center gap-1 rounded-xl border border-[#D4A359] bg-white px-3 py-1.5 text-xs font-bold text-[#6E5233] cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" /> 取消
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleConfirmPlacement}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#085A53] px-4 py-1.5 text-xs font-black text-white hover:bg-[#053F3A] disabled:opacity-60 cursor-pointer"
-              >
-                <Check className="h-3.5 w-3.5 text-[#E79A2E]" />
-                {submitting ? '掛上中…' : '確認掛在這裡'}
-              </button>
+          ) : (
+            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              {visibleItems.map((item, idx) => {
+                const liked = item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id]);
+                return (
+                  <EmaPlaque
+                    key={item.key}
+                    item={item}
+                    tilt={item.tilt}
+                    liked={liked}
+                    onOpen={() => setSelectedIdx(idx)}
+                    onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
+                  />
+                );
+              })}
             </div>
+          )}
+        </div>
+
+        {/* Expand / Collapse When Many Ema Cards */}
+        {filteredItems.length > DEFAULT_VISIBLE && (
+          <div className="mt-3 text-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A359] bg-white px-5 py-2 text-xs font-black text-[#6E5233] hover:bg-[#FEF5E6] transition cursor-pointer shadow-xs"
+            >
+              {showAll ? (
+                <>
+                  <ChevronUp className="h-4 w-4" /> 收合部分繪馬
+                </>
+              ) : (
+                <>
+                  <ChevronDown className="h-4 w-4" /> 展開全部繪馬（還有 {filteredItems.length - DEFAULT_VISIBLE} 面）
+                </>
+              )}
+            </button>
           </div>
         )}
-
-        {/* Pan & Zoom Controls */}
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#6E5233]">
-          <span>← 左右滑動瀏覽整面木牆（共 {wallItems.length} 面繪馬）→</span>
-          <div className="flex items-center gap-1">
-            <span className="mr-1 text-[#8A6943]">檢視縮放：</span>
-            {[
-              { val: 1, label: '100%' },
-              { val: 0.75, label: '75%' },
-              { val: 0.55, label: '55%' }
-            ].map((z) => (
-              <button
-                key={z.val}
-                type="button"
-                onClick={() => setWallZoom(z.val)}
-                className={`rounded-lg px-2 py-0.5 text-[11px] font-black transition cursor-pointer ${
-                  wallZoom === z.val
-                    ? 'bg-[#B33A2B] text-white'
-                    : 'bg-white border border-[#D4A359]/60 text-[#6E5233] hover:bg-[#FEF5E6]'
-                }`}
-              >
-                {z.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Horizontally Scrollable & Zoomable Wooden Ema Wall (Full-width on desktop, zero overlap) */}
-        {(() => {
-          const contentMinWidth = Math.max(760, cols * 184 + 90);
-          const wallHeightPx = 510;
-          return (
-            <div className="overflow-x-auto pb-2 rounded-2xl">
-              <div
-                style={{
-                  minWidth: '100%',
-                  width: wallZoom === 1 ? `max(100%, ${contentMinWidth}px)` : `${Math.round(contentMinWidth * wallZoom)}px`,
-                  height: `${Math.round(wallHeightPx * wallZoom)}px`
-                }}
-                className="relative"
-              >
-                <div
-                  ref={wallRef}
-                  onClick={(e) => {
-                    if (placingEma) {
-                      updateDraftPosition(e.clientX, e.clientY);
-                    } else {
-                      setFlippedId(null);
-                    }
-                  }}
-                  onPointerMove={(e) => {
-                    if (placingEma && draggingRef.current) {
-                      updateDraftPosition(e.clientX, e.clientY);
-                    }
-                  }}
-                  onPointerUp={() => {
-                    draggingRef.current = false;
-                  }}
-                  onPointerCancel={() => {
-                    draggingRef.current = false;
-                  }}
-                  style={{
-                    minWidth: wallZoom === 1 ? '100%' : `${contentMinWidth}px`,
-                    width: wallZoom === 1 ? `max(100%, ${contentMinWidth}px)` : `${contentMinWidth}px`,
-                    height: `${wallHeightPx}px`,
-                    transform: wallZoom === 1 ? 'none' : `scale(${wallZoom})`,
-                    transformOrigin: 'top left'
-                  }}
-                  className={`relative rounded-2xl border-2 border-[#C4924A] bg-gradient-to-b from-[#EFE2CA] via-[#E9D7B7] to-[#DFC89F] overflow-hidden shadow-inner ${
-                    placingEma ? 'ring-2 ring-[#B33A2B]/40 cursor-crosshair' : ''
-                  }`}
-                >
-                  {/* Wooden Hanging Rails */}
-                  <div aria-hidden="true" className="absolute left-0 right-0 top-[14%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-                  <div aria-hidden="true" className="absolute left-0 right-0 top-[48%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-                  <div aria-hidden="true" className="absolute left-0 right-0 top-[82%] h-2.5 bg-gradient-to-b from-[#9E6833] to-[#7A4D22] opacity-80" />
-
-                  {wallItems.map((item) => (
-                    <EmaCard
-                      key={item.key}
-                      item={item}
-                      flipped={flippedId === item.key}
-                      liked={item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id])}
-                      isDraft={false}
-                      onFlip={() => setFlippedId((cur) => (cur === item.key ? null : item.key))}
-                      onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
-                    />
-                  ))}
-
-                  {placingEma && (
-                    <EmaCard
-                      item={placingEma}
-                      flipped={false}
-                      liked={false}
-                      isDraft
-                      onFlip={() => {}}
-                      onLike={() => {}}
-                      onPointerDown={(e) => {
-                        e.stopPropagation();
-                        draggingRef.current = true;
-                        e.currentTarget.setPointerCapture?.(e.pointerId);
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
       </div>
 
-      {/* Dedicated Write Ema Modal */}
+      {/* Centered Enlarged Ema Reading Modal */}
+      {selectedItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/70 p-4 backdrop-blur-xs"
+          onClick={(e) => e.target === e.currentTarget && setSelectedIdx(null)}
+        >
+          <div className="relative w-full max-w-sm rounded-3xl bg-[#FDF5E2] border-4 border-[#C9974F] p-6 shadow-2xl text-center">
+            <button
+              type="button"
+              onClick={() => setSelectedIdx(null)}
+              aria-label="關閉"
+              className="absolute top-3.5 right-3.5 grid h-8 w-8 place-items-center rounded-full bg-white/80 text-[#5A4632] hover:bg-[#B33A2B] hover:text-white transition cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="inline-flex items-center gap-1 rounded-full border border-[#B33A2B]/50 bg-[#B33A2B]/10 px-3 py-1 text-xs font-black text-[#9B2C1F] mb-3">
+              <Stamp className="h-3.5 w-3.5" />
+              {selectedItem.town || '六境雲林'}
+            </div>
+
+            <p className="text-base sm:text-lg font-black text-[#332414] leading-relaxed whitespace-pre-line break-words my-4">
+              {cleanEmaText(selectedItem.text)}
+            </p>
+
+            <div className="flex items-center justify-between border-t border-[#D4A359]/50 pt-3 mb-4 text-xs font-bold text-[#6E5233]">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[#B33A2B]" />
+                {selectedItem.author || '雲林旅人'}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  selectedItem.isPreset ? onPickPreset(selectedItem.text) : onLikeBlessing(selectedItem)
+                }
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black transition cursor-pointer ${
+                  (selectedItem.isPreset
+                    ? pickedBless === selectedItem.text
+                    : Boolean(likedBlessIds[selectedItem.id]))
+                    ? 'bg-[#B33A2B] text-white'
+                    : 'bg-white text-[#9B2C1F] border border-[#D4A359] hover:bg-[#B33A2B] hover:text-white'
+                }`}
+              >
+                <Heart
+                  className={`h-3.5 w-3.5 ${
+                    (selectedItem.isPreset
+                      ? pickedBless === selectedItem.text
+                      : Boolean(likedBlessIds[selectedItem.id]))
+                      ? 'fill-current'
+                      : ''
+                  }`}
+                />
+                {selectedItem.isPreset
+                  ? pickedBless === selectedItem.text
+                    ? '已祈願'
+                    : '祈願共鳴'
+                  : `共鳴 ${selectedItem.likes || 1}`}
+              </button>
+            </div>
+
+            {filteredItems.length > 1 && (
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIdx((i) => (i - 1 + filteredItems.length) % filteredItems.length)
+                  }
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#D4A359] bg-white px-3 py-1.5 text-xs font-black text-[#6E5233] hover:bg-[#FEF5E6] cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" /> 上一面
+                </button>
+                <span className="text-[11px] font-bold text-[#8A6943]">
+                  {selectedIdx + 1} / {filteredItems.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIdx((i) => (i + 1) % filteredItems.length)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#D4A359] bg-white px-3 py-1.5 text-xs font-black text-[#6E5233] hover:bg-[#FEF5E6] cursor-pointer"
+                >
+                  下一面 <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Write Ema Modal */}
       {writeOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/65 p-4 backdrop-blur-xs"
@@ -500,56 +415,57 @@ export default function BlessingEmaSection({
               <X className="h-5 w-5" />
             </button>
             <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B]/10 px-2.5 py-0.5 text-[11px] font-black text-[#9B2C1F] mb-1.5">
+                <PenLine className="h-3 w-3" /> 雲林祈願文納所
+              </span>
+              <h3 className="text-lg font-black text-[#332414] mb-1">寫一面給雲林的祈願繪馬</h3>
+              <p className="text-xs font-semibold text-[#6E5233] mb-4">
+                寫下祝福並蓋上鄉鎮印章，送出後就會立刻掛在實木繪馬架最前方！
+              </p>
 
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B]/10 px-2.5 py-0.5 text-[11px] font-black text-[#9B2C1F] mb-1.5">
-              <PenLine className="h-3 w-3" /> 寫下祝福・選位掛上
-            </span>
-            <h3 className="text-lg font-black text-[#332414] mb-1">寫一面給雲林的祈願繪馬</h3>
-            <p className="text-xs font-semibold text-[#6E5233] mb-4">
-              寫完祝福並蓋上鄉鎮印章後，下一步就能在繪馬牆上自由拖曳挑位置掛上！
-            </p>
+              <form onSubmit={handleSubmitWish} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-extrabold text-[#332414] mb-1">
+                    祝福內容（最多 48 字）
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={48}
+                    required
+                    value={draftText}
+                    onChange={(e) => setDraftText(e.target.value)}
+                    placeholder="例如：願雲林的咖啡與海風，讓每個旅人帶走滿滿溫暖！"
+                    className="w-full rounded-xl border border-[#D4A359]/80 bg-white px-3 py-2 text-sm font-semibold text-[#332414] focus:border-[#B33A2B] focus:outline-none"
+                  />
+                </div>
 
-            <form onSubmit={handleStartPlacement} className="space-y-3">
-              <div>
-                <label className="block text-xs font-extrabold text-[#332414] mb-1">
-                  祝福內容（最多 48 字）
-                </label>
-                <textarea
-                  rows={3}
-                  maxLength={48}
-                  required
-                  value={draftText}
-                  onChange={(e) => setDraftText(e.target.value)}
-                  placeholder="例如：願雲林的咖啡與海風，讓每個旅人帶走滿滿溫暖！"
-                  className="w-full rounded-xl border border-[#D4A359]/80 bg-white px-3 py-2 text-sm font-semibold text-[#332414] focus:border-[#B33A2B] focus:outline-none"
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-extrabold text-[#332414] mb-1">
+                    祈願鄉鎮印章
+                  </label>
+                  <select
+                    value={draftTown}
+                    onChange={(e) => setDraftTown(e.target.value)}
+                    className="w-full rounded-xl border border-[#D4A359]/80 bg-white px-3 py-2 text-sm font-bold text-[#332414]"
+                  >
+                    <option value="">六境雲林（全縣）</option>
+                    {TOWNS_20.map((t) => (
+                      <option key={t.id} value={t.name}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div>
-                <label className="block text-xs font-extrabold text-[#332414] mb-1">
-                  祈願鄉鎮印章
-                </label>
-                <select
-                  value={draftTown}
-                  onChange={(e) => setDraftTown(e.target.value)}
-                  className="w-full rounded-xl border border-[#D4A359]/80 bg-white px-3 py-2 text-sm font-bold text-[#332414]"
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B33A2B] py-3 text-sm font-black text-white shadow-sm hover:bg-[#922B1E] disabled:opacity-60 transition cursor-pointer"
                 >
-                  <option value="">六境雲林（全縣）</option>
-                  {TOWNS_20.map((t) => (
-                    <option key={t.id} value={t.name}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B33A2B] py-3 text-sm font-black text-white shadow-sm hover:bg-[#922B1E] transition cursor-pointer"
-              >
-                <Move className="h-4 w-4" /> 下一步：在牆上拖曳選位掛上
-              </button>
-            </form>
+                  <Stamp className="h-4 w-4" />
+                  {submitting ? '掛上祈願架中…' : '掛上雲林祈願繪馬架'}
+                </button>
+              </form>
             </div>
           </div>
         </div>
