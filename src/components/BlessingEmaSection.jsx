@@ -18,14 +18,23 @@ function cleanEmaText(str) {
   return String(str || '').replace(/[\uE000-\uF8FF\uFFFD]+/g, '，');
 }
 
-function EmaPlaque({ item, tilt, liked, onOpen, onLike }) {
+function EmaPlaque({ item, tilt, stacked, liked, onOpen, onLike }) {
   return (
     <div
       onClick={onOpen}
       style={{ transform: `rotate(${tilt}deg)` }}
       className="group relative pt-4 transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 cursor-pointer select-none"
     >
-      {/* Hanging Red/Purple Cord tied to wooden rail */}
+      {/* Subtle stacked wooden plaque peeking behind (like real shrine hooks) */}
+      {stacked && (
+        <div
+          aria-hidden="true"
+          style={{ transform: `rotate(${tilt > 0 ? -4 : 4}deg)` }}
+          className="pointer-events-none absolute inset-x-1 top-6 bottom-1 rounded-xl bg-[#EAD5B0] border border-[#B88442] opacity-80 shadow-xs"
+        />
+      )}
+
+      {/* Hanging Red/White Cord tied to wooden rail */}
       <svg
         aria-hidden="true"
         viewBox="0 0 40 24"
@@ -255,39 +264,60 @@ export default function BlessingEmaSection({
           </span>
         </div>
 
-        {/* Shrine Wooden Ema Rack (Responsive Grid, Zero Overlap) */}
-        <div className="relative rounded-2xl border-4 border-[#6B421D] bg-gradient-to-b from-[#5A3617] via-[#4A2B12] to-[#3D220D] p-3 sm:p-5 shadow-inner">
-          {/* Horizontal Wooden Slats Effect */}
+        {/* Shrine Wooden Ema Rack (Light Cedar Slats + Eaves + Vertical Signboard) */}
+        <div className="relative rounded-2xl border-4 border-[#7C5028] bg-[#2D1B0D] overflow-hidden shadow-md">
+          {/* Top Shrine Roof Eaves */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-30 rounded-xl"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(to bottom, rgba(212,163,89,0.45) 0px, rgba(212,163,89,0.45) 8px, transparent 8px, transparent 64px)'
-            }}
+            className="h-5 sm:h-6 w-full bg-gradient-to-b from-[#4B311B] to-[#321F0F] border-b-2 border-[#A6733E] shadow-sm"
           />
 
-          {visibleItems.length === 0 ? (
-            <div className="relative z-10 py-12 text-center text-sm font-bold text-[#F5E6CC]">
-              這個鄉鎮目前還沒有專屬繪馬，成為第一個掛上祝福的人吧！
-            </div>
-          ) : (
-            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {visibleItems.map((item, idx) => {
-                const liked = item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id]);
-                return (
-                  <EmaPlaque
-                    key={item.key}
-                    item={item}
-                    tilt={item.tilt}
-                    liked={liked}
-                    onOpen={() => setSelectedIdx(idx)}
-                    onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
-                  />
-                );
-              })}
-            </div>
-          )}
+          <div className="relative p-3 sm:p-5">
+            {/* Horizontal Natural Cedar Wood Slats with Dark Shadow Gaps */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  'repeating-linear-gradient(to bottom, #D7AE76 0px, #C79A5E 26px, #2D1B0D 26px, #2D1B0D 38px)'
+              }}
+            />
+
+            {visibleItems.length === 0 ? (
+              <div className="relative z-10 py-12 text-center text-sm font-black text-[#FFF7E6] drop-shadow">
+                這個鄉鎮目前還沒有專屬繪馬，成為第一個掛上祝福的人吧！
+              </div>
+            ) : (
+              <div className="relative z-10 flex flex-col sm:flex-row gap-4 items-stretch">
+                {/* Vertical Wooden Signboard: 祈願繪馬掛 */}
+                <div className="sm:w-16 shrink-0 flex sm:flex-col items-center justify-center rounded-xl border-2 border-[#9B6B35] bg-gradient-to-b from-[#F5E4C3] to-[#E5C999] px-3 py-2 sm:py-5 shadow-md">
+                  <span
+                    className="font-serif text-base sm:text-xl font-black tracking-[0.28em] text-[#2A1A0C] sm:[writing-mode:vertical-rl]"
+                  >
+                    祈願繪馬掛
+                  </span>
+                </div>
+
+                {/* Responsive Grid on Cedar Slats */}
+                <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                  {visibleItems.map((item, idx) => {
+                    const liked = item.isPreset ? pickedBless === item.text : Boolean(likedBlessIds[item.id]);
+                    return (
+                      <EmaPlaque
+                        key={item.key}
+                        item={item}
+                        tilt={item.tilt}
+                        stacked={idx % 2 === 0}
+                        liked={liked}
+                        onOpen={() => setSelectedIdx(idx)}
+                        onLike={() => (item.isPreset ? onPickPreset(item.text) : onLikeBlessing(item))}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Expand / Collapse When Many Ema Cards */}
