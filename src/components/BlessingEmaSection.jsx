@@ -18,6 +18,17 @@ function cleanEmaText(str) {
   return String(str || '').replace(/[\uE000-\uF8FF\uFFFD]+/g, '，');
 }
 
+function plaqueTilt(seedStr, idx) {
+  let h = idx * 37 + 17;
+  const s = String(seedStr || '');
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) % 997;
+  }
+  const mag = 1.8 + (h % 38) / 10; // 1.8° .. 5.5°
+  const sign = (h + idx) % 2 === 0 ? 1 : -1;
+  return Math.round(sign * mag * 10) / 10;
+}
+
 function EmaPlaque({ item, tilt, liked, onOpen, onLike }) {
   const gradId = `wood-${item.key.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   return (
@@ -148,7 +159,7 @@ export default function BlessingEmaSection({
     const shared = sharedBlessings.map((item, idx) => ({
       ...item,
       key: `shared-${item.id}`,
-      tilt: (((Number(item.id) || idx + 1) * 5) % 5) - 2,
+      tilt: item.tilt && Number(item.tilt) !== 0 ? Number(item.tilt) : plaqueTilt(`shared-${item.id}-${item.text}`, idx),
       isPreset: false
     }));
     const presets = BLESSINGS.map((text, idx) => ({
@@ -157,7 +168,7 @@ export default function BlessingEmaSection({
       text,
       author: '雲林祈願推薦',
       town: '六境雲林',
-      tilt: ((idx * 3) % 5) - 2,
+      tilt: plaqueTilt(`preset-${idx}-${text}`, idx),
       isPreset: true
     }));
     return [...shared, ...presets];
