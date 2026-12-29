@@ -389,6 +389,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const [heritageNote, setHeritageNote] = useState('');
   const [butterflyGates, setButterflyGates] = useState([false, false, false, false, false]);
   const [stirCount, setStirCount] = useState(0);
+  const [peanutStep, setPeanutStep] = useState(0);
 
   const safeComplete = () => {
     if (completedRef.current) return;
@@ -1474,6 +1475,46 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           鍋鏟翻炒花生糖（{stirCount} / {target}）
         </button>
         <p className="text-xs font-bold text-[#5A6B69]">{stageText}</p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'peanut') {
+    const steps = ['1. 砂質田拔花生', '2. 陽光廣場日曬', '3. 剝開酥脆豆莢', '4. 採收紫晶黑金剛'];
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="grid grid-cols-4 gap-1.5">
+          {steps.map((label, idx) => {
+            const done = idx < peanutStep;
+            const current = idx === peanutStep;
+            return (
+              <div
+                key={idx}
+                className={`rounded-xl border p-2 text-[11px] font-black transition ${
+                  done
+                    ? 'bg-[#F3EEFB] border-[#6B4E9B] text-[#5B3E8C]'
+                    : current
+                    ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
+                    : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
+                }`}
+              >
+                {done ? '✓ ' : ''}{label}
+              </div>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            try { navigator.vibrate?.(12); } catch {}
+            const next = peanutStep + 1;
+            setPeanutStep(next);
+            if (next >= steps.length) safeComplete();
+          }}
+          className="rounded-xl bg-[#085A53] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95 transition"
+        >
+          {peanutStep < steps.length ? `執行：${steps[peanutStep]}` : '紫晶黑金剛花生採收完成！'}
+        </button>
       </div>
     );
   }

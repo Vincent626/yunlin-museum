@@ -74,7 +74,7 @@ export const TOWNS_20 = [
   },
   {
     id: 'dapi', realm: 'tian', name: '大埤鄉', trail: '酸菜田徑', route: '酸菜館→三秀園→怡然村',
-    gift: '大埤古法酸菜小包（農會）', stock: '充足', guide: '「冬季大埤的黃金酸菜桶景觀全台獨一無二。」',
+    gift: '大埤古法酸菜小包（農會）', stock: '充足', guide: '「冬季大埤的黃金酸菜桶景觀全台獨一無二，老街的百年手工鳥仔餅也必吃！」',
     mission: {
       type: 'sort', title: '大埤大芥菜入桶挑選', how: '只點擊「翠綠大芥菜」收進酸菜桶（集滿 6 顆，小心別點到雜草）！',
       target: 6, doneText: '清脆甘醇的酸菜完成！已解鎖大埤古法酸菜小包。'
@@ -150,12 +150,12 @@ export const TOWNS_20 = [
     }
   },
   {
-    id: 'yuanchang', realm: 'tian', name: '元長鄉', trail: '鳥仔餅香徑', route: '元長鰲峯宮→客厝社區→鹿寮村',
-    gift: '元長黑金剛花生／鳥仔餅（店家）', stock: '充足', guide: '「來元長一定要試試傳統鳥仔餅配黑金剛花生。」',
+    id: 'yuanchang', realm: 'tian', name: '元長鄉', trail: '黑金剛花生徑', route: '元長鰲峯宮→客厝社區→鹿寮村',
+    gift: '元長黑金剛花生禮（農會）', stock: '充足', guide: '「全台落花生最大產地就在元長，黑金剛紫仁花生香氣最濃！」',
     mission: {
-      type: 'pastry', title: '元長百年手工茶點・捏製鳥仔餅',
-      how: '早年農忙與祭祀的傳統素食糕點「鳥仔餅」源自元長！依序完成「擀酥皮 → 包地瓜餡 → 捏小鳥形 → 金黃出爐」。',
-      doneText: '可愛又香酥的鳥仔餅出爐！已解鎖黑金剛花生／鳥仔餅好禮。'
+      type: 'peanut', title: '台灣落花生故鄉・日曬剝開黑金剛',
+      how: '元長是全台落花生最大產地！依序完成「田間拔花生 → 廣場日曬 → 剝開豆莢 → 採收紫晶黑金剛」4 步驟！',
+      doneText: '紫晶黑金剛花生飽滿香濃！已解鎖元長黑金剛花生禮。'
     }
   },
   {
@@ -430,7 +430,7 @@ export const TRANSIT_BY_TOWN = {
   },
   yuanchang: {
     tag: '客運 / 建議自駕',
-    tip: '可由高鐵雲林站或北港搭客運經縣道 145 線前往元長市區品嚐鳥仔餅與花生。',
+    tip: '可由高鐵雲林站或北港搭客運經縣道 145 線前往元長市區品嚐黑金剛與紅土花生。',
     dest: '雲林元長鰲峯宮'
   },
   sihu: {
@@ -532,8 +532,8 @@ export const TRAIL_STOPS_BY_TOWN = {
     { no: '3', icon: 'sparkles', title: '五條港安西府', desc: '張李莫千歲信仰中心，廟前海味小吃與海風相伴。' }
   ],
   yuanchang: [
-    { no: '1', icon: 'sparkles', title: '元長鰲峯宮', desc: '保生大帝守護的百年庄頭，老街市場藏著古早味點心。' },
-    { no: '2', icon: 'utensils', title: '客厝與鹿寮花生聚落', desc: '造訪黑金剛花生產區，尋找手工烘焙的酥香鳥仔餅。' },
+    { no: '1', icon: 'sparkles', title: '元長鰲峯宮', desc: '保生大帝守護的百年庄頭，周邊聚落保有純樸的農村人情味。' },
+    { no: '2', icon: 'utensils', title: '客厝與鹿寮花生聚落', desc: '造訪全台最大黑金剛花生產區，體驗日曬與手工花生糖。' },
     { no: '3', icon: 'sprout', title: '瓦磘田園風光', desc: '一望無際的平原農田與古厝，享受遠離喧囂的寧靜。' }
   ],
   sihu: [
