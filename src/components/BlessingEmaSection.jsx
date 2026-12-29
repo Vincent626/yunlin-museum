@@ -49,7 +49,7 @@ function EmaCard({
     <div
       onPointerDown={onPointerDown}
       style={{
-        left: `${item.x}%`,
+        left: item.xPx != null ? `${item.xPx}px` : `${item.x}%`,
         top: `${item.y}%`,
         transform: `translate(-50%, -50%) rotate(${isDraft ? 0 : item.tilt}deg) scale(${
           isDraft ? 1.08 : flipped ? 1.14 : 1
@@ -224,30 +224,41 @@ export default function BlessingEmaSection({
   const wallRef = useRef(null);
   const draggingRef = useRef(false);
 
+  const cols = Math.max(4, Math.ceil((sharedBlessings.length + BLESSINGS.length) / 3));
+  const autoGridPos = (idx, seedVal) => {
+    const col = Math.floor(idx / 3);
+    const row = idx % 3;
+    const rowY = [19, 51, 83][row];
+    const staggerX = row === 1 ? 52 : row === 2 ? 24 : 0;
+    const xPx = 92 + col * 176 + staggerX;
+    const tilt = ((Number(seedVal || idx + 1) * 7) % 7) - 3;
+    return { xPx, yPct: rowY, tilt };
+  };
+
   const wallItems = [
     ...sharedBlessings.map((item, idx) => {
-      const hasPos = Number(item.pos_x) >= 0 && Number(item.pos_y) >= 0;
-      const fb = fallbackPosition(item.id, idx);
+      const g = autoGridPos(idx, item.id);
       return {
         ...item,
         key: `shared-${item.id}`,
-        x: hasPos ? Number(item.pos_x) : fb.x,
-        y: hasPos ? Number(item.pos_y) : fb.y,
-        tilt: hasPos ? Number(item.tilt || 0) : fb.tilt,
+        xPx: g.xPx,
+        y: g.yPct,
+        tilt: g.tilt,
         isPreset: false
       };
     }),
     ...BLESSINGS.map((text, idx) => {
-      const pos = PRESET_LAYOUT[idx] || fallbackPosition(idx + 10, idx);
+      const totalIdx = sharedBlessings.length + idx;
+      const g = autoGridPos(totalIdx, idx + 10);
       return {
         key: `preset-${idx}`,
         id: `preset-${idx}`,
         text,
         author: '雲林祈願推薦',
         town: '六境雲林',
-        x: pos.x,
-        y: pos.y,
-        tilt: pos.tilt,
+        xPx: g.xPx,
+        y: g.yPct,
+        tilt: g.tilt,
         isPreset: true
       };
     })
@@ -389,15 +400,16 @@ export default function BlessingEmaSection({
           </div>
         </div>
 
-        {/* Horizontally Scrollable & Zoomable Wooden Ema Wall */}
+        {/* Horizontally Scrollable & Zoomable Wooden Ema Wall (Full-width on desktop, zero overlap) */}
         {(() => {
-          const wallWidthPx = Math.max(840, wallItems.length * 86);
-          const wallHeightPx = 500;
+          const contentMinWidth = Math.max(760, cols * 184 + 90);
+          const wallHeightPx = 510;
           return (
             <div className="overflow-x-auto pb-2 rounded-2xl">
               <div
                 style={{
-                  width: `${Math.round(wallWidthPx * wallZoom)}px`,
+                  minWidth: '100%',
+                  width: wallZoom === 1 ? `max(100%, ${contentMinWidth}px)` : `${Math.round(contentMinWidth * wallZoom)}px`,
                   height: `${Math.round(wallHeightPx * wallZoom)}px`
                 }}
                 className="relative"
@@ -423,9 +435,10 @@ export default function BlessingEmaSection({
                     draggingRef.current = false;
                   }}
                   style={{
-                    width: `${wallWidthPx}px`,
+                    minWidth: wallZoom === 1 ? '100%' : `${contentMinWidth}px`,
+                    width: wallZoom === 1 ? `max(100%, ${contentMinWidth}px)` : `${contentMinWidth}px`,
                     height: `${wallHeightPx}px`,
-                    transform: `scale(${wallZoom})`,
+                    transform: wallZoom === 1 ? 'none' : `scale(${wallZoom})`,
                     transformOrigin: 'top left'
                   }}
                   className={`relative rounded-2xl border-2 border-[#C4924A] bg-gradient-to-b from-[#EFE2CA] via-[#E9D7B7] to-[#DFC89F] overflow-hidden shadow-inner ${
