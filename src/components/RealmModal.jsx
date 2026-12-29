@@ -358,6 +358,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
 
   // New unique games state
   const [pourPct, setPourPct] = useState(0);
+  const pourLastAtRef = useRef(0);
+  const pourLastPosRef = useRef(null);
   const [sortScore, setSortScore] = useState(0);
   const [sortMsg, setSortMsg] = useState('');
   const [bloomSteps, setBloomSteps] = useState([0, 0, 0]);
@@ -378,6 +380,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   useEffect(() => {
     completedRef.current = false;
     isScratchingRef.current = false;
+    pourLastAtRef.current = 0;
+    pourLastPosRef.current = null;
     return () => clearInterval(holdTimer.current);
   }, [townId]);
 
@@ -400,7 +404,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     let raf;
     const t0 = performance.now();
     const tick = (now) => {
-      setCursorPos(50 + Math.sin(((now - t0) / 1000) * 3.1) * 45);
+      setCursorPos(50 + Math.sin(((now - t0) / 1000) * 2.2) * 45);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -509,27 +513,65 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'pour') {
-    const addPour = () => {
+    const addPour = (step) => {
+      if (completedRef.current) return;
+      const now = performance.now();
+      if (now - pourLastAtRef.current < 140) return;
+      pourLastAtRef.current = now;
       setPourPct((p) => {
-        const next = Math.min(100, p + 10);
-        if (next >= 100) safeComplete();
+        const next = Math.min(100, p + step);
+        if (next >= 100) {
+          try { navigator.vibrate?.([18, 30, 24]); } catch {}
+          safeComplete();
+        }
         return next;
       });
     };
+    const handlePourMove = (e) => {
+      if (e.buttons !== 1 && e.pointerType !== 'touch') return;
+      const prev = pourLastPosRef.current;
+      const pos = { x: e.clientX, y: e.clientY };
+      if (!prev) {
+        pourLastPosRef.current = pos;
+        return;
+      }
+      const dist = Math.hypot(pos.x - prev.x, pos.y - prev.y);
+      if (dist >= 12) {
+        pourLastPosRef.current = pos;
+        addPour(4);
+      }
+    };
+    const stageHint =
+      pourPct === 0
+        ? '在咖啡濾杯上慢慢畫圓或輕點注水'
+        : pourPct < 35
+        ? '熱水悶蒸中，喚醒古坑咖啡豆香…'
+        : pourPct < 75
+        ? '穩定繞圈注水中，控制萃取節奏…'
+        : pourPct < 100
+        ? '尾段萃取，山嵐咖啡香氣即將完成！'
+        : '手沖萃取完成！';
+
     return (
       <div className="text-center">
         <div
-          onPointerMove={(e) => { if (e.buttons === 1 || e.pointerType === 'touch') addPour(); }}
-          onClick={addPour}
-          className="mx-auto mb-3 grid h-28 w-28 place-items-center rounded-full border-4 border-[#085A53] bg-white cursor-pointer select-none touch-none"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            pourLastPosRef.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerMove={handlePourMove}
+          onPointerUp={() => { pourLastPosRef.current = null; }}
+          onPointerCancel={() => { pourLastPosRef.current = null; }}
+          onClick={() => addPour(8)}
+          className="mx-auto mb-3 grid h-28 w-28 place-items-center rounded-full border-4 border-[#085A53] bg-white cursor-pointer select-none touch-none active:scale-95 transition-transform"
           style={{ background: `conic-gradient(#085A53 ${pourPct * 3.6}deg, #FFFFFF 0deg)` }}
         >
           <span className="grid h-22 w-22 place-items-center rounded-full bg-white text-sm font-black text-[#085A53]">
-            <Coffee className="h-6 w-6 mb-0.5 text-[#E79A2E]" />
+            <Coffee className={`h-6 w-6 mb-0.5 text-[#E79A2E] transition-transform ${pourPct > 0 && pourPct < 100 ? 'scale-110' : ''}`} />
             {pourPct}%
           </span>
         </div>
-        <p className="text-xs font-bold text-[#5A6B69]">在咖啡濾杯上滑動繞圈或連點注水</p>
+        <p className="text-xs font-bold text-[#085A53]">{stageHint}</p>
       </div>
     );
   }
@@ -614,7 +656,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     const pct = Math.min(100, Math.round((shakePct / target) * 100));
     return (
       <div className="text-center">
-        <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-[#085A53] bg-white">
+        <div className={`mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-[#085A53] bg-white transition-transform ${shakePct % 2 ? 'rotate-6 scale-105' : shakePct > 0 ? '-rotate-6 scale-105' : ''}`}>
           <Milk className={`h-9 w-9 text-[#085A53] transition-transform ${shakePct % 2 ? 'rotate-12' : '-rotate-12'}`} />
         </div>
         <button
@@ -622,12 +664,16 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           onClick={() => {
             const next = shakePct + 1;
             setShakePct(next);
+            try { navigator.vibrate?.(10); } catch {}
             if (next >= target) safeComplete();
           }}
-          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95"
+          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95 transition"
         >
           搖一搖鮮乳（{pct}%）
         </button>
+        <p className="mt-2 text-xs font-bold text-[#5A6B69]">
+          {pct === 0 ? '點擊按鈕均勻搖晃鮮乳' : pct < 60 ? '生乳乳化中，繼續搖晃！' : '快凝固成香濃鮮奶酪了！'}
+        </p>
       </div>
     );
   }
@@ -732,19 +778,28 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   }
 
   if (mission.type === 'wind') {
+    const spinDuration = windPct >= 70 ? '0.45s' : windPct >= 35 ? '0.9s' : windPct > 0 ? '1.6s' : '0s';
     return (
       <div className="text-center">
         <div className="mx-auto mb-3 grid h-20 w-20 place-items-center rounded-full border-2 border-[#1B4F6E] bg-white">
-          <Wind className="h-8 w-8 text-[#1B4F6E]" />
+          <Wind
+            className="h-8 w-8 text-[#1B4F6E]"
+            style={
+              windPct > 0
+                ? { animation: `spin ${spinDuration} linear infinite` }
+                : undefined
+            }
+          />
         </div>
         <button
           type="button"
           onClick={() => {
             const next = Math.min(100, windPct + 16);
             setWindPct(next);
+            try { navigator.vibrate?.(10); } catch {}
             if (next >= 100) safeComplete();
           }}
-          className="rounded-xl bg-[#1B4F6E] px-6 py-2.5 text-sm font-black text-white cursor-pointer active:scale-95"
+          className="rounded-xl bg-[#1B4F6E] px-6 py-2.5 text-sm font-black text-white cursor-pointer active:scale-95 transition"
         >
           連點催動海風發電（{windPct}%）
         </button>
@@ -833,8 +888,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
       if (completedRef.current || holdTimer.current) return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
       holdTimer.current = setInterval(() => {
-        setHoldPct((p) => (p >= 100 ? 100 : Math.min(100, p + 4)));
-      }, 45);
+        setHoldPct((p) => (p >= 100 ? 100 : Math.min(100, p + 2.5)));
+      }, 55);
     };
     const stopHold = () => {
       if (holdTimer.current) {
@@ -842,13 +897,14 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         holdTimer.current = null;
       }
     };
+    const shownPct = Math.round(holdPct);
     return (
       <div className="text-center select-none">
         <div
           className="mx-auto mb-3 grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white text-2xl font-black text-[#085A53]"
           style={{ background: `conic-gradient(#E79A2E ${holdPct * 3.6}deg, #FFFFFF 0deg)` }}
         >
-          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white">{holdPct}%</span>
+          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white">{shownPct}%</span>
         </div>
         <button
           type="button"
@@ -862,6 +918,9 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         >
           按住不放開始熟成
         </button>
+        <p className="mt-2 text-xs font-bold text-[#5A6B69]">
+          {shownPct === 0 ? '長按按鈕進行日曝發酵' : shownPct < 55 ? '日照升溫，黑豆喚醒中…' : shownPct < 100 ? '陶缸發酵熟成中，請持續按住…' : '日曝熟成完成！'}
+        </p>
       </div>
     );
   }
@@ -917,12 +976,14 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
 
   if (mission.type === 'timing') {
     const target = mission.target || 2;
+    const inZone = cursorPos >= 36 && cursorPos <= 64;
     const handleTapTiming = () => {
       if (timingHits >= target) return;
-      if (cursorPos >= 36 && cursorPos <= 64) {
+      if (inZone) {
         const next = timingHits + 1;
         setTimingHits(next);
         setTimingMsg('精準命中！');
+        try { navigator.vibrate?.(15); } catch {}
         if (next >= target) safeComplete();
       } else {
         setTimingMsg('差一點，瞄準中間綠色區間再點一次！');
@@ -932,9 +993,15 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     return (
       <div className="text-center">
         <div className="relative mx-auto mb-4 h-7 w-full max-w-sm rounded-full bg-white border border-[#DCE5E3] overflow-hidden">
-          <div className="absolute top-0 bottom-0 left-[36%] w-[28%] bg-[#E9F3F1] border-x-2 border-[#085A53]" />
           <div
-            className="absolute top-0.5 bottom-0.5 w-3 -translate-x-1/2 rounded-full bg-[#E79A2E] shadow-xs"
+            className={`absolute top-0 bottom-0 left-[36%] w-[28%] border-x-2 border-[#085A53] transition-colors ${
+              inZone ? 'bg-[#BCE3DA]' : 'bg-[#E9F3F1]'
+            }`}
+          />
+          <div
+            className={`absolute top-0.5 bottom-0.5 w-3.5 -translate-x-1/2 rounded-full shadow-xs transition-colors ${
+              inZone ? 'bg-[#085A53]' : 'bg-[#E79A2E]'
+            }`}
             style={{ left: `${cursorPos}%` }}
           />
         </div>
