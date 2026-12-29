@@ -123,6 +123,7 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [spotApplyOpen, setSpotApplyOpen] = useState(false);
   const [adminSpotsOpen, setAdminSpotsOpen] = useState(false);
+  const [heroNutId, setHeroNutId] = useState('peanut');
   const [approvedSpots, setApprovedSpots] = useState([]);
   const [mapSpots, setMapSpots] = useState([]);
   const [betaNoticeOpen, setBetaNoticeOpen] = useState(() => {
@@ -529,36 +530,59 @@ export default function App() {
                   <path d="M0 265 Q240 205 480 250 T800 220 L800 300 L0 300 Z" fill="#E79A2E" />
                 </svg>
 
-                {/* Left: Frameless 6-Nut Stage */}
-                <div className="relative z-10 flex flex-col items-center">
-                  <div className="relative flex items-center justify-center">
-                    <div
-                      aria-hidden="true"
-                      className="absolute h-36 w-36 sm:h-44 sm:w-44 rounded-full bg-radial from-[#E79A2E]/35 via-[#E79A2E]/10 to-transparent blur-md"
-                    />
-                    <img
-                      src="/yunlin-peanut.png"
-                      alt="雲林小堅果家族"
-                      className="relative w-32 sm:w-40 h-auto object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.38)]"
-                    />
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
-                    {NUT_FAMILY.map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => setActiveRealmId(n.realmId)}
-                        title={`${n.name}（${n.trait}）— 點擊探索`}
-                        className="group relative flex flex-col items-center rounded-full bg-white/10 hover:bg-white/25 border border-white/20 p-1 transition hover:-translate-y-0.5 cursor-pointer"
-                      >
-                        <img src={n.img} alt={n.name} className="h-8 w-8 object-contain" />
-                      </button>
-                    ))}
-                  </div>
-                  <span className="mt-1.5 text-[11px] font-bold tracking-wide text-[#D5E2DF]">
-                    點擊六堅果夥伴，開啟對應地景之境
-                  </span>
-                </div>
+                {/* Left: Frameless 6-Nut Character Showcase Stage */}
+                {(() => {
+                  const activeNut = NUT_FAMILY.find((n) => n.id === heroNutId) || NUT_FAMILY[0];
+                  const activeRealmObj = REALMS.find((r) => r.id === activeNut.realmId);
+                  return (
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="relative flex items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className="absolute h-36 w-36 sm:h-44 sm:w-44 rounded-full bg-radial from-[#E79A2E]/35 via-[#E79A2E]/10 to-transparent blur-md"
+                        />
+                        <img
+                          key={activeNut.id}
+                          src={activeNut.img}
+                          alt={activeNut.name}
+                          className="relative w-32 sm:w-40 h-32 sm:h-40 object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.38)] transition-all duration-200"
+                        />
+                      </div>
+                      <div className="mt-1.5 text-center">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-0.5 text-xs font-black text-[#FFD79A]">
+                          <span>{activeNut.name}</span>
+                          <span className="text-white/40">・</span>
+                          <span className="text-white font-bold">{activeNut.trait}</span>
+                        </div>
+                        {activeRealmObj && (
+                          <div className="mt-0.5 text-[10px] font-bold text-[#B8D2CD]">
+                            {activeRealmObj.name}領航員
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
+                        {NUT_FAMILY.map((n) => {
+                          const isSelected = n.id === activeNut.id;
+                          return (
+                            <button
+                              key={n.id}
+                              type="button"
+                              onClick={() => setHeroNutId(n.id)}
+                              title={`${n.name}（${n.trait}）`}
+                              className={`group relative flex flex-col items-center rounded-full p-1 transition cursor-pointer ${
+                                isSelected
+                                  ? 'bg-white/25 border-2 border-[#E79A2E] scale-110 shadow-sm'
+                                  : 'bg-white/10 hover:bg-white/20 border border-white/20 hover:-translate-y-0.5'
+                              }`}
+                            >
+                              <img src={n.img} alt={n.name} className="h-8 w-8 object-contain" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Right: Clean Museum Typography & Primary CTAs */}
                 <div className="relative z-10 text-center md:text-left">
