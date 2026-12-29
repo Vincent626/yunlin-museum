@@ -102,7 +102,7 @@ function buildAgentReply(rawText) {
   // 6. Nut Pass / Download / LINE / SSR
   if (/堅果證|下載|相簿|存圖|ssr|閃卡|line|流水號/.test(lower)) {
     return {
-      text: '製作專屬「雲林堅果證」免註冊就能體驗！完成 6 個境任一鄉鎮即可解鎖 SSR 六星雷射閃卡邊框。\n存到手機相簿小撇步：iPhone 請點「儲存影像 / 分享」→「儲存影像」；Android 點「另存檔案」或跳出 LINE 用瀏覽器開啟存圖！',
+      text: '製作專屬「雲林堅果證」免註冊就能體驗！不想放照片也能一鍵選用「六堅果家族」代表頭像；完成 6 個境任一鄉鎮即可解鎖 SSR 六星雷射閃卡邊框。\n存到手機相簿小撇步：iPhone 請點「儲存影像 / 分享」→「儲存影像」；Android 點「另存檔案」或跳出 LINE 用瀏覽器開啟存圖！',
       actions: [
         { label: '前往製作雲林堅果證', type: 'goTab', tab: 'pass' },
         { label: '查看 20 件禮物進度', type: 'goTab', tab: 'gifts' }
@@ -113,10 +113,21 @@ function buildAgentReply(rawText) {
   // 7. Ema / Blessings / HEART / Issues
   if (/繪馬|祝福|許願|願景|heart|議題|廊道|投票/.test(lower)) {
     return {
-      text: '你可以把對雲林的祝福寫在木質「祈願繪馬」上，並自由拖曳選位置掛滿牆；也可以在「雲林 HEART 願景」替你關心的空間、交通與產業縫合廊道投下有感一票！',
+      text: '你可以把對雲林的祝福寫在「祈願繪馬掛」上，掛進實木橫樑柵欄，也能依鄉鎮篩選或隨機抽看大家的祝福；也可以在「雲林 HEART 願景」替你關心的空間、交通與產業廊道投下有感一票！',
       actions: [
-        { label: '前往祈願繪馬牆', type: 'scrollEma' },
+        { label: '前往祈願繪馬掛', type: 'scrollEma' },
         { label: '雲林 HEART 願景投票', type: 'goTab', tab: 'issues' }
+      ]
+    };
+  }
+
+  // 7.5 Six Nuts Family / GPS 2.5D Radar
+  if (/六堅果|核桃|腰果|杏仁|開心|栗子|gps|導航|雷達|2\.5d/.test(lower)) {
+    return {
+      text: '我們有「六堅果家族」一主五副陪伴大家探索雲林：田境隊長小花生、雲境小核桃、溪境小腰果、海境小杏仁、林境小栗子、廟境小開心！點進任一鄉鎮的 2.5D 地圖，還能開啟手機 GPS 讓該境堅果陪你步行尋寶喔！',
+      actions: [
+        { label: '從斗六 2.5D 地圖開始', type: 'openTown', realmId: 'lin', townId: 'douliu' },
+        { label: '選用六堅果做堅果證', type: 'goTab', tab: 'pass' }
       ]
     };
   }
@@ -155,7 +166,7 @@ export default function PeanutAgentWidget({
   const [messages, setMessages] = useState([
     {
       role: 'agent',
-      text: '嗨！我是「雲林小堅果」帶路小隊長～請點選下方主題，或輸入鄉鎮名／關鍵字快查行程與禮物！',
+      text: '嗨！我是「花生隊長」～請點選下方主題，或輸入鄉鎮名／關鍵字（如：斗六、六堅果、GPS）快查行程與禮物！',
       actions: [
         { label: '無車族怎麼玩？', type: 'prompt', query: '搭高鐵怎麼玩？' },
         { label: '斗六首發任務', type: 'openTown', realmId: 'lin', townId: 'douliu' }
