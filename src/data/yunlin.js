@@ -12,8 +12,10 @@ export const TOWNS_20 = [
     id: 'douliu', realm: 'lin', name: '斗六市', trail: '太平老街徑', route: '太平老街→行啟紀念館→雲中街',
     gift: '斗六文旦體驗禮（農會）', stock: '充足', guide: '「老屋跟咖啡香是斗六最慢活的日常。」',
     mission: {
-      type: 'tap', title: '點亮太平老街 10 盞花燈', how: '點擊 10 盞老街花燈，為夜晚的斗六步行街區點燈。',
-      target: 10, unit: '盞花燈', doneText: '太平老街亮起來了！已解鎖斗六文旦體驗禮。'
+      type: 'heritage', title: '太平老街百年洋樓尋寶',
+      how: '太平老街保留 80 多棟日治時期巴洛克洋樓立面！依序找出 4 處經典建築細節完成街區尋寶。',
+      target: 4,
+      doneText: '斗六老街建築尋寶完成！已解鎖斗六文旦體驗禮。'
     }
   },
   {
@@ -47,17 +49,19 @@ export const TOWNS_20 = [
     id: 'tuku', realm: 'tian', name: '土庫鎮', trail: '花生小鎮徑', route: '土庫老街→順天宮→馬光',
     gift: '土庫古早味花生糖（店家）', stock: '充足', guide: '「順天宮旁的百年老街藏著最好吃的花生糖。」',
     mission: {
-      type: 'memory', title: '土庫老街特產記憶配對', how: '翻開卡片配對 3 組土庫特色（花生糖、順天宮、老街）即可領券！',
-      pairs: ['花生糖', '順天宮', '土庫老街'],
-      doneText: '記憶力滿分！已解鎖土庫古早味花生糖。'
+      type: 'stir', title: '土庫順天宮旁・古早味大鍋炒花生糖',
+      how: '百年老街傳統炭火大鍋翻炒！點擊「鍋鏟翻炒」6 次，將麥芽糖與雲林花生拌炒成香脆花生糖。',
+      target: 6,
+      doneText: '麥芽花生香氣四溢！已解鎖土庫古早味花生糖。'
     }
   },
   {
     id: 'beigang', realm: 'miao', name: '北港鎮', trail: '媽祖香路徑', route: '朝天宮→老街→北港溪',
     gift: '北港冷壓小麻油（店家）', stock: '充足', guide: '「帶長輩到廟口走一圈，聞著麻油香最有年味。」',
     mission: {
-      type: 'scratch', title: '刮開北港香路平安祈福卡', how: '在祈福卡上滑動刮開金箔塗層，揭曉北港媽祖平安祝福！',
-      doneText: '平安順遂！已解鎖北港冷壓小麻油。'
+      type: 'tap', title: '北港花燈原鄉・點亮 10 盞工藝花燈',
+      how: '北港是台灣觀光花燈的發源地！點擊點亮 10 盞傳統工藝花燈，照亮朝天宮香路夜空。',
+      target: 10, unit: '盞花燈', doneText: '花燈原鄉夜空大放光明！已解鎖北港冷壓小麻油。'
     }
   },
   {
@@ -88,9 +92,10 @@ export const TOWNS_20 = [
     id: 'linnei', realm: 'yun', name: '林內鄉', trail: '落羽松生態徑', route: '林內驛站→坪頂茶園→農田水利陳列館',
     gift: '林內木瓜／茶葉小禮（農會）', stock: '充足', guide: '「林內的水利文化與落羽松步道超適合親子散步。」',
     mission: {
-      type: 'timing', title: '坪頂茶葉黃金烘焙控溫', how: '觀察移動的溫度指針，在綠色「黃金烘焙區」點擊鎖定（完成 2 次）！',
-      actionLabel: '鎖定烘焙溫度', target: 2,
-      doneText: '茶香撲鼻！已解鎖林內農會小禮。'
+      type: 'butterfly', title: '清明紫斑蝶飛越林內・生態護送',
+      how: '每年清明前後紫斑蝶會沿濁水溪飛越林內！點擊依序展開 5 段「生態導流網」，護送紫斑蝶群安全飛越山谷。',
+      target: 5,
+      doneText: '紫蝶平安飛越林內！已解鎖林內農會小禮。'
     }
   },
   {
@@ -157,7 +162,8 @@ export const TOWNS_20 = [
     id: 'sihu', realm: 'hai', name: '四湖鄉', trail: '三條崙海風徑', route: '三條崙海清宮→黑森林自行車道→箔子寮彩繪村',
     gift: '四湖黑蒜／花生醬小禮（農會）', stock: '充足', guide: '「在黑森林單車道騎車迎著海風超舒服。」',
     mission: {
-      type: 'wind', title: '四湖海風風車發電 100%', how: '連續點擊風車加速旋轉，讓海口風力蓄電達到 100%！',
+      type: 'wind', title: '三條崙黑森林單車・海風發電 100%',
+      how: '沿著四湖三條崙黑森林單車道迎著海風踩踏！連點催動海口風車加速，蓄電達 100% 即完成。',
       doneText: '海風滿滿！已解鎖四湖農會小禮。'
     }
   },

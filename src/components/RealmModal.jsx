@@ -23,6 +23,7 @@ import {
   Leaf,
   TrainFront,
   Flame,
+  Landmark,
   Navigation,
   Car,
   Footprints,
@@ -384,6 +385,10 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const [pastryStep, setPastryStep] = useState(0);
   const [roastFlips, setRoastFlips] = useState(0);
   const [roastHeat, setRoastHeat] = useState(30);
+  const [heritageFound, setHeritageFound] = useState([false, false, false, false]);
+  const [heritageNote, setHeritageNote] = useState('');
+  const [butterflyGates, setButterflyGates] = useState([false, false, false, false, false]);
+  const [stirCount, setStirCount] = useState(0);
 
   const safeComplete = () => {
     if (completedRef.current) return;
@@ -1336,6 +1341,139 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           />
         </div>
         <p className="mt-2 text-xs font-bold text-[#5A6B69]">真實刮開進度：{scratchPct}%（需刮開一半以上）</p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'heritage') {
+    const spots = [
+      { label: '巴洛克山牆勳章', note: '日治昭和時期太平老街街屋頂部的雕花山牆與姓氏／商號勳章！' },
+      { label: '洗石子老商號立面', note: '工匠手工洗石子與幾何柱頭，見證百年老街商業繁華。' },
+      { label: '行啟紀念館紅磚拱窗', note: '1927 年興建的紅磚洋風公會堂，斗六重要的市民記憶地標。' },
+      { label: '雲中街日式木構雨淋板', note: '舊警察宿舍群保留檜木雨淋板與黑瓦，現為咖啡文創聚落。' }
+    ];
+    const foundCount = heritageFound.filter(Boolean).length;
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          {spots.map((sp, i) => {
+            const found = heritageFound[i];
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={found}
+                onClick={() => {
+                  if (found) return;
+                  try { navigator.vibrate?.(12); } catch {}
+                  setHeritageNote(sp.note);
+                  setHeritageFound((prev) => {
+                    const next = [...prev];
+                    next[i] = true;
+                    if (next.filter(Boolean).length >= spots.length) safeComplete();
+                    return next;
+                  });
+                }}
+                className={`flex flex-col items-center justify-center rounded-2xl border p-3 text-xs font-black transition cursor-pointer active:scale-95 ${
+                  found
+                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                    : 'bg-white border-[#DCE5E3] text-[#085A53] hover:border-[#085A53]'
+                }`}
+              >
+                <Landmark className={`h-5 w-5 mb-1 ${found ? 'text-[#E79A2E]' : 'text-[#085A53]'}`} />
+                <span>{found ? `✓ ${sp.label}` : `尋寶：${sp.label}`}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">
+          已尋獲洋樓細節：{foundCount} / {spots.length} 處
+        </p>
+        {heritageNote && (
+          <p className="rounded-xl bg-[#F3FAF8] border border-[#DCE5E3] px-3 py-2 text-[11px] font-bold text-[#16201F]">
+            {heritageNote}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (mission.type === 'butterfly') {
+    const target = mission.target || 5;
+    const openCount = butterflyGates.filter(Boolean).length;
+    const stages = ['觸口山谷', '林內坪頂', '國道導流網', '落羽松林', '北返飛越'];
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="grid grid-cols-5 gap-1.5">
+          {butterflyGates.map((opened, i) => (
+            <button
+              key={i}
+              type="button"
+              disabled={opened}
+              onClick={() => {
+                if (opened) return;
+                try { navigator.vibrate?.(10); } catch {}
+                setButterflyGates((prev) => {
+                  const next = [...prev];
+                  next[i] = true;
+                  if (next.filter(Boolean).length >= target) safeComplete();
+                  return next;
+                });
+              }}
+              className={`rounded-xl border py-2.5 px-1 text-[10px] font-black transition cursor-pointer active:scale-95 ${
+                opened
+                  ? 'bg-[#F3EEFB] border-[#6B4E9B] text-[#5B3E8C]'
+                  : 'bg-white border-[#DCE5E3] text-[#085A53] hover:border-[#6B4E9B]'
+              }`}
+            >
+              <div className={`text-base mb-0.5 ${opened ? 'scale-110' : 'opacity-60'}`}>🦋</div>
+              {opened ? `✓ ${stages[i]}` : stages[i]}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">
+          已展開生態護送走廊：{openCount} / {target} 段
+        </p>
+      </div>
+    );
+  }
+
+  if (mission.type === 'stir') {
+    const target = mission.target || 6;
+    const pct = Math.min(100, Math.round((stirCount / target) * 100));
+    const stageText =
+      stirCount === 0
+        ? '炭火預熱大鍋，準備拌炒麥芽與花生'
+        : stirCount < 3
+        ? '麥芽糖融化拉絲中，繼續翻炒！'
+        : stirCount < target
+        ? '花生均勻裹上琥珀糖衣，香氣飄出來了！'
+        : '香脆古早味花生糖起鍋！';
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div
+          className={`mx-auto grid h-24 w-24 place-items-center rounded-full border-4 border-[#085A53] bg-white transition-transform ${
+            stirCount % 2 ? 'rotate-6' : stirCount > 0 ? '-rotate-6' : ''
+          }`}
+          style={{ background: `conic-gradient(#E79A2E ${pct * 3.6}deg, #FFFFFF 0deg)` }}
+        >
+          <span className="grid h-[76px] w-[76px] place-items-center rounded-full bg-white text-sm font-black text-[#085A53]">
+            {pct}%
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            try { navigator.vibrate?.(12); } catch {}
+            const next = stirCount + 1;
+            setStirCount(next);
+            if (next >= target) safeComplete();
+          }}
+          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95 transition"
+        >
+          鍋鏟翻炒花生糖（{stirCount} / {target}）
+        </button>
+        <p className="text-xs font-bold text-[#5A6B69]">{stageText}</p>
       </div>
     );
   }
