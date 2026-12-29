@@ -22,6 +22,7 @@ import {
   Milk,
   Leaf,
   TrainFront,
+  Flame,
   Navigation,
   Car,
   Footprints,
@@ -342,9 +343,7 @@ export default function RealmModal({
 
 function MiniGame({ mission, townId, isDone, onComplete }) {
   const completedRef = useRef(false);
-  const [tapCount, setTapCount] = useState(0);
-  const [quizIdx, setQuizIdx] = useState(0);
-  const [quizMsg, setQuizMsg] = useState('');
+  const [litLanterns, setLitLanterns] = useState(() => Array(10).fill(false));
   const [holdPct, setHoldPct] = useState(0);
   const holdTimer = useRef(null);
   const scratchCanvas = useRef(null);
@@ -356,20 +355,35 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   const [timingHits, setTimingHits] = useState(0);
   const [timingMsg, setTimingMsg] = useState('');
 
-  // New unique games state
+  // Action & cultural mini-games state
   const [pourPct, setPourPct] = useState(0);
   const pourLastAtRef = useRef(0);
   const pourLastPosRef = useRef(null);
   const [sortScore, setSortScore] = useState(0);
   const [sortMsg, setSortMsg] = useState('');
+  const [sortWrongIdx, setSortWrongIdx] = useState(null);
   const [bloomSteps, setBloomSteps] = useState([0, 0, 0]);
   const [shakePct, setShakePct] = useState(0);
   const [pullProgress, setPullProgress] = useState([0, 0, 0, 0, 0]);
   const [rhythmSide, setRhythmSide] = useState('left');
   const [rhythmHits, setRhythmHits] = useState(0);
+  const [rhythmMsg, setRhythmMsg] = useState('');
   const [tideOpened, setTideOpened] = useState([]);
   const [windPct, setWindPct] = useState(0);
   const [focusVal, setFocusVal] = useState(15);
+
+  // 6 new cultural mini-games state
+  const [trackAligned, setTrackAligned] = useState(false);
+  const [whistleCount, setWhistleCount] = useState(0);
+  const [caneLoaded, setCaneLoaded] = useState([false, false, false, false, false, false]);
+  const [melonPicked, setMelonPicked] = useState([]);
+  const [melonMsg, setMelonMsg] = useState('');
+  const [blockTries, setBlockTries] = useState(0);
+  const [blockResult, setBlockResult] = useState(null);
+  const [blockSpinning, setBlockSpinning] = useState(false);
+  const [pastryStep, setPastryStep] = useState(0);
+  const [roastFlips, setRoastFlips] = useState(0);
+  const [roastHeat, setRoastHeat] = useState(30);
 
   const safeComplete = () => {
     if (completedRef.current) return;
@@ -421,17 +435,21 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     return deck;
   }, [mission, townId]);
 
-  const shuffledOpts = useMemo(() => {
-    if (mission.type !== 'quiz') return [];
-    const q = mission.questions[quizIdx];
-    if (!q) return [];
-    const items = q.opts.map((text, i) => ({ text, isCorrect: i === q.ans }));
-    for (let i = items.length - 1; i > 0; i--) {
+  const melonGrid = useMemo(() => {
+    if (mission.type !== 'melon') return [];
+    const arr = ['ripe', 'ripe', 'unripe', 'unripe'];
+    for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [items[i], items[j]] = [items[j], items[i]];
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-    return items;
-  }, [mission, quizIdx, townId]);
+    return arr;
+  }, [mission.type, townId]);
+
+  useEffect(() => {
+    if (mission.type !== 'roast' || isDone) return;
+    const t = setInterval(() => setRoastHeat((h) => Math.min(96, h + 4)), 220);
+    return () => clearInterval(t);
+  }, [mission.type, isDone, townId]);
 
   const tideGrid = useMemo(() => {
     if (mission.type !== 'tide') return [];
@@ -479,24 +497,30 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
 
   if (mission.type === 'tap') {
     const target = mission.target || 10;
+    const litCount = litLanterns.filter(Boolean).length;
     return (
       <div className="text-center">
         <div className="grid grid-cols-5 gap-2 max-w-xs mx-auto mb-3">
           {Array.from({ length: target }).map((_, i) => {
-            const lit = i < tapCount;
+            const lit = Boolean(litLanterns[i]);
             return (
               <button
                 key={i}
                 type="button"
                 disabled={lit}
                 onClick={() => {
-                  const next = tapCount + 1;
-                  setTapCount(next);
-                  if (next >= target) safeComplete();
+                  if (lit) return;
+                  try { navigator.vibrate?.(10); } catch {}
+                  setLitLanterns((prev) => {
+                    const next = [...prev];
+                    next[i] = true;
+                    if (next.filter(Boolean).length >= target) safeComplete();
+                    return next;
+                  });
                 }}
-                className={`grid place-items-center rounded-xl py-3 border transition cursor-pointer ${
+                className={`grid place-items-center rounded-xl py-3 border transition-all cursor-pointer active:scale-90 ${
                   lit
-                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16] shadow-xs scale-105'
                     : 'bg-white border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
                 }`}
               >
@@ -506,7 +530,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           })}
         </div>
         <p className="text-xs font-extrabold text-[#085A53]">
-          進度：{tapCount} / {target} {mission.unit}
+          進度：{litCount} / {target} {mission.unit}
         </p>
       </div>
     );
@@ -589,15 +613,23 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                 if (item === 'mustard') {
                   e.currentTarget.dataset.picked = '1';
                   e.currentTarget.disabled = true;
+                  try { navigator.vibrate?.(10); } catch {}
                   const next = sortScore + 1;
                   setSortScore(next);
                   setSortMsg('漂亮！收進一顆大芥菜');
                   if (next >= (mission.target || 6)) safeComplete();
                 } else {
+                  try { navigator.vibrate?.(25); } catch {}
+                  setSortWrongIdx(i);
                   setSortMsg('這是雜草，跳過它！');
+                  setTimeout(() => setSortWrongIdx((cur) => (cur === i ? null : cur)), 350);
                 }
               }}
-              className="flex flex-col items-center justify-center rounded-xl border border-[#DCE5E3] bg-white py-2.5 text-xs font-bold hover:border-[#085A53] disabled:bg-[#E9F3F1] disabled:border-[#085A53] cursor-pointer"
+              className={`flex flex-col items-center justify-center rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer active:scale-95 ${
+                sortWrongIdx === i
+                  ? 'border-[#B33A2B] bg-[#FDF2F1] text-[#B33A2B] scale-95'
+                  : 'border-[#DCE5E3] bg-white hover:border-[#085A53] disabled:bg-[#E9F3F1] disabled:border-[#085A53]'
+              }`}
             >
               {item === 'mustard' ? (
                 <>
@@ -689,16 +721,18 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
             onClick={() => {
               setPullProgress((prev) => {
                 const next = [...prev];
-                next[idx] = Math.min(2, next[idx] + 1);
+                const newLv = Math.min(2, next[idx] + 1);
+                next[idx] = newLv;
+                try { navigator.vibrate?.(newLv >= 2 ? [12, 20, 14] : 8); } catch {}
                 if (next.every((v) => v >= 2)) safeComplete();
                 return next;
               });
             }}
-            className={`flex flex-col items-center justify-center rounded-xl border py-3 transition cursor-pointer ${
+            className={`flex flex-col items-center justify-center rounded-xl border py-3 transition cursor-pointer active:scale-95 ${
               lv >= 2 ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]' : 'bg-white border-[#DCE5E3] text-[#085A53]'
             }`}
           >
-            <Carrot className={`h-6 w-6 transition-transform ${lv === 1 ? '-translate-y-1' : lv >= 2 ? '-translate-y-2' : ''}`} />
+            <Carrot className={`h-6 w-6 transition-transform ${lv === 1 ? '-rotate-12 -translate-y-1' : lv >= 2 ? '-translate-y-2 scale-110' : ''}`} />
             <span className="text-[10px] font-extrabold mt-1">{lv >= 2 ? '已拔起' : lv === 1 ? '再拉一下' : '點兩下'}</span>
           </button>
         ))}
@@ -709,7 +743,13 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   if (mission.type === 'rhythm') {
     const target = mission.target || 6;
     const hitDrum = (side) => {
-      if (side !== rhythmSide) return;
+      if (side !== rhythmSide) {
+        try { navigator.vibrate?.(20); } catch {}
+        setRhythmMsg(`請點擊亮起金邊的「${rhythmSide === 'left' ? '左花鼓' : '右花鼓'}」喔！`);
+        return;
+      }
+      try { navigator.vibrate?.(12); } catch {}
+      setRhythmMsg('');
       const next = rhythmHits + 1;
       setRhythmHits(next);
       setRhythmSide(side === 'left' ? 'right' : 'left');
@@ -725,7 +765,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                 key={side}
                 type="button"
                 onClick={() => hitDrum(side)}
-                className={`flex flex-col items-center justify-center h-24 w-28 rounded-2xl border-2 transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center h-24 w-28 rounded-2xl border-2 transition cursor-pointer active:scale-95 ${
                   active ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16] scale-105' : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
                 }`}
               >
@@ -736,6 +776,7 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
           })}
         </div>
         <p className="text-xs font-extrabold text-[#085A53]">擊鼓節拍：{rhythmHits} / {target}</p>
+        {rhythmMsg && <p className="mt-1 text-[11px] font-bold text-[#B33A2B]">{rhythmMsg}</p>}
       </div>
     );
   }
@@ -810,14 +851,19 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
   if (mission.type === 'focus') {
     const diff = Math.abs(focusVal - focusTarget);
     const blurPx = Math.max(0, (diff - 5) * 0.25);
+    const clarityPct = Math.max(15, Math.min(100, Math.round(100 - diff * 1.3)));
     const inFocus = diff <= 6;
     return (
       <div className="text-center max-w-sm mx-auto">
-        <div className="mb-3 rounded-2xl bg-[#1B4F6E] p-4 text-white">
+        <div className="relative mb-3 rounded-2xl bg-[#1B4F6E] p-4 text-white overflow-hidden">
+          <div className="pointer-events-none absolute inset-2 rounded-xl border border-white/25" />
           <div style={{ filter: `blur(${blurPx}px)` }} className="flex flex-col items-center transition-all">
             <Eye className="h-8 w-8 text-[#E79A2E] mb-1" />
             <span className="text-sm font-black">成龍濕地・黑面琵鷺現身</span>
           </div>
+          <span className="mt-1 inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold">
+            對焦清晰度：{clarityPct}%
+          </span>
         </div>
         <input
           type="range"
@@ -830,7 +876,10 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
         <button
           type="button"
           disabled={!inFocus}
-          onClick={safeComplete}
+          onClick={() => {
+            try { navigator.vibrate?.([12, 20, 15]); } catch {}
+            safeComplete();
+          }}
           className={`rounded-xl px-5 py-2 text-xs font-black transition cursor-pointer ${
             inFocus ? 'bg-[#E79A2E] text-white' : 'bg-[#DCE5E3] text-[#5A6B69] cursor-not-allowed'
           }`}
@@ -841,43 +890,249 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
     );
   }
 
-  if (mission.type === 'quiz') {
-    const q = mission.questions[quizIdx];
+  if (mission.type === 'train') {
+    const target = 2;
     return (
-      <div>
-        <div className="text-xs font-black text-[#085A53] mb-1">
-          第 {quizIdx + 1} / {mission.questions.length} 題
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="rounded-2xl bg-white border border-[#DCE5E3] p-4">
+          <TrainFront className={`h-9 w-9 mx-auto mb-1 transition-transform ${trackAligned ? 'text-[#085A53] scale-110' : 'text-[#9AA8A6]'}`} />
+          <p className="text-xs font-black text-[#16201F]">
+            {trackAligned ? '軌道已接通「他里霧文化園區」月台！' : '請先切換鐵道轉轍器，對準他里霧文化園區'}
+          </p>
         </div>
-        <div className="text-sm font-black text-[#16201F] mb-3">{q.q}</div>
-        <div className="grid gap-2">
-          {shuffledOpts.map((opt, idx) => (
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            disabled={trackAligned}
+            onClick={() => {
+              try { navigator.vibrate?.(12); } catch {}
+              setTrackAligned(true);
+            }}
+            className={`rounded-xl px-4 py-2 text-xs font-black transition cursor-pointer ${
+              trackAligned ? 'bg-[#E9F3F1] text-[#085A53]' : 'bg-[#085A53] text-white hover:bg-[#053F3A]'
+            }`}
+          >
+            {trackAligned ? '✓ 轉轍器已對準' : '1. 切換鐵道轉轍器'}
+          </button>
+          <button
+            type="button"
+            disabled={!trackAligned}
+            onClick={() => {
+              try { navigator.vibrate?.([15, 30, 15]); } catch {}
+              const next = whistleCount + 1;
+              setWhistleCount(next);
+              if (next >= target) safeComplete();
+            }}
+            className="rounded-xl bg-[#E79A2E] px-4 py-2 text-xs font-black text-white disabled:bg-[#DCE5E3] disabled:text-[#5A6B69] cursor-pointer active:scale-95 transition"
+          >
+            2. 蒸汽鳴笛發車（{whistleCount} / {target}）
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (mission.type === 'cane') {
+    const loadedCount = caneLoaded.filter(Boolean).length;
+    const target = mission.target || 6;
+    return (
+      <div className="text-center max-w-sm mx-auto">
+        <div className="mb-2.5 flex items-center justify-center gap-2 text-xs font-black text-[#085A53]">
+          <TrainFront className="h-5 w-5 text-[#E79A2E]" />
+          <span>虎尾糖廠五分車車廂（已裝載 {loadedCount} / {target} 捆）</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {caneLoaded.map((loaded, i) => (
             <button
-              key={`${quizIdx}-${idx}`}
+              key={i}
               type="button"
+              disabled={loaded}
               onClick={() => {
-                if (opt.isCorrect) {
-                  const next = quizIdx + 1;
-                  if (next >= mission.questions.length) {
-                    setQuizMsg('全部答對！');
-                    safeComplete();
-                  } else {
-                    setQuizMsg('答對了！');
-                    setTimeout(() => {
-                      setQuizMsg('');
-                      setQuizIdx(next);
-                    }, 300);
-                  }
-                } else {
-                  setQuizMsg('再想一下喔！');
-                }
+                try { navigator.vibrate?.(10); } catch {}
+                setCaneLoaded((prev) => {
+                  const next = [...prev];
+                  next[i] = true;
+                  if (next.filter(Boolean).length >= target) safeComplete();
+                  return next;
+                });
               }}
-              className="w-full text-left rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#085A53] transition cursor-pointer"
+              className={`rounded-xl border py-2.5 text-xs font-black transition cursor-pointer active:scale-95 ${
+                loaded
+                  ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                  : 'bg-white border-[#DCE5E3] text-[#085A53] hover:border-[#085A53]'
+              }`}
             >
-              {opt.text}
+              {loaded ? '✓ 已上五分車' : `甘蔗第 ${i + 1} 捆`}
             </button>
           ))}
         </div>
-        {quizMsg && <p className="mt-2 text-xs font-extrabold text-[#085A53]">{quizMsg}</p>}
+      </div>
+    );
+  }
+
+  if (mission.type === 'melon') {
+    const ripePicked = melonPicked.filter((idx) => melonGrid[idx] === 'ripe').length;
+    const target = mission.target || 2;
+    return (
+      <div className="text-center max-w-sm mx-auto">
+        <div className="grid grid-cols-2 gap-2.5 mb-2.5">
+          {melonGrid.map((state, idx) => {
+            const picked = melonPicked.includes(idx);
+            const isRipe = state === 'ripe';
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={picked}
+                onClick={() => {
+                  if (picked) return;
+                  const next = [...melonPicked, idx];
+                  setMelonPicked(next);
+                  if (isRipe) {
+                    try { navigator.vibrate?.(14); } catch {}
+                    setMelonMsg('咚咚！聲音低沉清脆，沙洲大西瓜熟透超甜！');
+                    const count = next.filter((i) => melonGrid[i] === 'ripe').length;
+                    if (count >= target) safeComplete();
+                  } else {
+                    try { navigator.vibrate?.(22); } catch {}
+                    setMelonMsg('噗噗…這顆還偏生，拍別顆聽看看！');
+                  }
+                }}
+                className={`rounded-2xl border py-3 px-2 text-xs font-black transition cursor-pointer active:scale-95 ${
+                  picked
+                    ? isRipe
+                      ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
+                      : 'bg-[#F5F7F6] border-[#DCE5E3] text-[#9AA8A6]'
+                    : 'bg-white border-[#DCE5E3] text-[#16201F] hover:border-[#085A53]'
+                }`}
+              >
+                {picked ? (isRipe ? '✓ 咚咚熟瓜' : '噗噗偏生') : `拍拍西瓜 #${idx + 1}`}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-extrabold text-[#085A53]">已挑好瓜：{ripePicked} / {target} 顆</p>
+        {melonMsg && <p className="mt-1 text-[11px] font-bold text-[#5A6B69]">{melonMsg}</p>}
+      </div>
+    );
+  }
+
+  if (mission.type === 'moonblock') {
+    const throwBlocks = () => {
+      if (blockSpinning || completedRef.current) return;
+      setBlockSpinning(true);
+      try { navigator.vibrate?.(12); } catch {}
+      setTimeout(() => {
+        const nextTries = blockTries + 1;
+        setBlockTries(nextTries);
+        const roll = Math.random();
+        const res = nextTries >= 3 || roll < 0.65 ? 'sheng' : roll < 0.85 ? 'xiao' : 'yin';
+        setBlockResult(res);
+        setBlockSpinning(false);
+        if (res === 'sheng') {
+          try { navigator.vibrate?.([15, 30, 20]); } catch {}
+          safeComplete();
+        }
+      }, 320);
+    };
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="flex justify-center gap-3">
+          {[0, 1].map((idx) => (
+            <span
+              key={idx}
+              className={`inline-flex h-14 w-10 items-center justify-center rounded-full border-2 border-[#B33A2B] text-xs font-black transition-transform ${
+                blockSpinning ? 'animate-spin bg-[#B33A2B] text-white' : blockResult === 'sheng' && idx === 1 ? 'bg-white text-[#B33A2B] rotate-12' : 'bg-[#B33A2B] text-white -rotate-12'
+              }`}
+            >
+              筊
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={blockSpinning || blockResult === 'sheng'}
+          onClick={throwBlocks}
+          className="rounded-xl bg-[#B33A2B] px-6 py-2.5 text-sm font-black text-white shadow-sm hover:bg-[#8E2A1E] cursor-pointer active:scale-95 transition"
+        >
+          {blockSpinning ? '擲筊中…' : blockResult === 'sheng' ? '聖筊！媽祖賜福' : '虔誠向媽祖擲筊'}
+        </button>
+        {blockResult && (
+          <p className="text-xs font-extrabold text-[#B33A2B]">
+            {blockResult === 'sheng'
+              ? '一正一反「聖筊」！拱範宮開山媽祖保佑平安！'
+              : blockResult === 'xiao'
+              ? '「笑筊」媽祖微笑點頭，再誠心擲一次！'
+              : '「陰筊」再調整心念虔誠擲一次吧！'}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (mission.type === 'pastry') {
+    const steps = ['1. 擀開傳統酥皮', '2. 包入綿密番薯餡', '3. 巧捏小鳥尾羽', '4. 入爐金黃烘烤'];
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="grid grid-cols-4 gap-1.5">
+          {steps.map((label, idx) => {
+            const done = idx < pastryStep;
+            const current = idx === pastryStep;
+            return (
+              <div
+                key={idx}
+                className={`rounded-xl border p-2 text-[11px] font-black transition ${
+                  done
+                    ? 'bg-[#FEF5E6] border-[#E79A2E] text-[#C97D16]'
+                    : current
+                    ? 'bg-[#E9F3F1] border-[#085A53] text-[#085A53]'
+                    : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
+                }`}
+              >
+                {done ? '✓ ' : ''}{label}
+              </div>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            try { navigator.vibrate?.(12); } catch {}
+            const next = pastryStep + 1;
+            setPastryStep(next);
+            if (next >= steps.length) safeComplete();
+          }}
+          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95 transition"
+        >
+          {pastryStep < steps.length ? `執行：${steps[pastryStep]}` : '鳥仔餅出爐！'}
+        </button>
+      </div>
+    );
+  }
+
+  if (mission.type === 'roast') {
+    const target = mission.target || 3;
+    return (
+      <div className="text-center max-w-sm mx-auto space-y-3">
+        <div className="rounded-2xl bg-[#FFF7E6] border border-[#E79A2E] p-4">
+          <Flame className={`h-8 w-8 mx-auto mb-1 transition-transform ${roastHeat > 70 ? 'text-[#B33A2B] scale-110' : 'text-[#E79A2E]'}`} />
+          <p className="text-xs font-black text-[#16201F]">
+            甕仔炭火溫度：{roastHeat}% ｜ 已翻面 {roastFlips} / {target} 次
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            try { navigator.vibrate?.(12); } catch {}
+            const next = roastFlips + 1;
+            setRoastFlips(next);
+            setRoastHeat((h) => Math.max(35, h - 22));
+            if (next >= target) safeComplete();
+          }}
+          className="rounded-xl bg-[#E79A2E] px-6 py-2.5 text-sm font-black text-white shadow-sm cursor-pointer active:scale-95 transition"
+        >
+          翻面均勻炭烤 57 號番薯（{roastFlips} / {target}）
+        </button>
       </div>
     );
   }
