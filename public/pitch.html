@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>六境雲林｜文化觀光數位策展合作提案</title>
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@600;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fbf7ee;
+        --ink: #16201f;
+        --muted: #5a6b69;
+        --teal: #085a53;
+        --teal-dark: #053f3a;
+        --gold: #e79a2e;
+        --red: #b33a2b;
+        --card: #ffffff;
+        --line: #e4ddd0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif {
+        font-family: 'Noto Serif TC', serif;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 20px 18px 64px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+        font-size: 14px;
+        color: var(--teal);
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        background: #fff3da;
+        border: 1.5px solid var(--gold);
+        object-fit: cover;
+      }
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(8, 90, 83, 0.08);
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        background: linear-gradient(145deg, #085a53 0%, #053f3a 100%);
+        color: #ffffff;
+        padding: 32px 24px;
+        box-shadow: 0 14px 32px rgba(8, 90, 83, 0.18);
+        margin-bottom: 24px;
+      }
+      @media (min-width: 640px) {
+        .hero {
+          padding: 42px 38px;
+        }
+      }
+      .hero-kicker {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(231, 154, 46, 0.2);
+        border: 1px solid rgba(231, 154, 46, 0.45);
+        color: #ffd79a;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 14px;
+      }
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 4.4vw, 36px);
+        line-height: 1.28;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+      }
+      .hero p {
+        margin: 0 0 22px;
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.88);
+        max-width: 660px;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 11px 20px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 900;
+        text-decoration: none;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(231, 154, 46, 0.35);
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+      }
+      .btn-teal {
+        background: var(--teal);
+        color: #ffffff;
+      }
+      .section {
+        margin-bottom: 26px;
+      }
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 0 14px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--ink);
+      }
+      .section-title span {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--teal);
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      @media (min-width: 720px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: 0 4px 14px rgba(22, 32, 31, 0.04);
+      }
+      .card-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 10px;
+        background: #eaf4f2;
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 900;
+        margin-bottom: 10px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 900;
+        color: var(--ink);
+      }
+      .card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .spotlight {
+        background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+        border: 1.5px solid #e7cfa3;
+        border-radius: 24px;
+        padding: 22px;
+      }
+      .realms-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+      @media (min-width: 720px) {
+        .realms-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .realm-chip {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 11px 13px;
+      }
+      .realm-chip strong {
+        display: block;
+        font-size: 13.5px;
+        color: var(--teal);
+        margin-bottom: 2px;
+      }
+      .realm-chip span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .toy-box {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .toy-img {
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        border: 1px solid #ece4d5;
+        display: block;
+        margin: 14px 0;
+      }
+      .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .pill {
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: #f5f0e4;
+        color: #5c4324;
+      }
+      .footer-cta {
+        text-align: center;
+        background: #f2ece0;
+        border: 1px solid #e1d5bf;
+        border-radius: 24px;
+        padding: 28px 20px;
+      }
+      .footer-cta h3 {
+        margin: 0 0 8px;
+        font-size: 19px;
+        font-weight: 900;
+      }
+      .footer-cta p {
+        margin: 0 0 18px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <img src="/yunlin-peanut-head.png" alt="雲林小堅果" />
+          <span>六境雲林｜文化觀光數位策展提案</span>
+        </div>
+        <span class="badge-pill">免下載 App・掃碼即遊</span>
+      </div>
+
+      <header class="hero">
+        <span class="hero-kicker">FOR 雲林縣政府文化觀光處・合作概念簡報</span>
+        <h1 class="serif">讓每個走進雲林的人，都成為替雲林說故事的人</h1>
+        <p>
+          以「六境雲林 2.5D 實境探索地圖」串聯全縣 20 鄉鎮市的歷史老屋、宗教民俗、自然生態與在地好物——免安裝任何 App，手機一掃即刻展開屬於雲林的常態型數位策展體驗。
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-gold" href="/" target="_blank" rel="noopener">立即體驗《六境雲林》實機網站 →</a>
+          <a class="btn btn-ghost" href="https://yunlin-peanut-webar.pages.dev/" target="_blank" rel="noopener">開啟小堅果 3D / WebAR 公仔</a>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>一、為何適合縣府文化觀光常態推動？</h2>
+          <span>三大核心價值</span>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>取代一次性活動網站</h3>
+            <p>
+              北港燈會、國際偶戲節、台灣咖啡節、草嶺櫻花季不必每年重做免洗網站，直接掛入《六境雲林》成為「季節限定任務與彩蛋徽章」，把節慶流量留存成全年回訪旅客。
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>老屋 × 古蹟 2.5D 實境導覽</h3>
+            <p>
+              呼應西螺延平老街老宅策展、北港水道頭文化園區、斗六太平老街洋樓與虎尾糖廠；支援手機 GPS 百公尺實境解鎖，將人潮真正導進地方展區與友善店家。
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>零門檻店家與展點共創後台</h3>
+            <p>
+              已內建「合作店家進駐申請」與「管理員即時 CRUD 後台」。未來串聯獨立書店、咖啡館、青農與臨時展演點，審核後 10 秒即時上架全縣地圖，大幅降低行政維運成本。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section spotlight">
+        <div class="section-title">
+          <h2>二、全縣 20 鄉鎮・100% 在地文化互動體驗</h2>
+          <span>全數去問答化・專屬小遊戲</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:#5a6b69;">
+          已依據雲林縣文化觀光主軸，將全縣 20 鄉鎮市設計為「20 款不重複的在地文化微體驗」，並於「雲林祈願文納所」實木繪馬架收集各地旅人祝福：
+        </p>
+        <div class="realms-grid">
+          <div class="realm-chip">
+            <strong>雲境｜山雲茶香（2 鄉鎮）</strong>
+            <span>古坑華山手沖咖啡・林內清明紫斑蝶生態護送</span>
+          </div>
+          <div class="realm-chip">
+            <strong>林境｜老街鐵道（2 鄉鎮）</strong>
+            <span>斗六太平老街洋樓尋寶・斗南他里霧鐵道鳴笛</span>
+          </div>
+          <div class="realm-chip">
+            <strong>溪境｜濁水客庄（3 鄉鎮）</strong>
+            <span>西螺日曝黑豆醬缸・二崙拍西瓜・崙背鮮乳奶酪</span>
+          </div>
+          <div class="realm-chip">
+            <strong>海境｜漁村濕地（4 鄉鎮）</strong>
+            <span>麥寮拱範宮擲筊・臺西摸文蛤・四湖黑森林風車・口湖成龍濕地賞鳥</span>
+          </div>
+          <div class="realm-chip">
+            <strong>田境｜平原工藝（8 鄉鎮）</strong>
+            <span>虎尾五分車載蔗・土庫大鍋炒花生糖・大埤酸菜・莿桐花海・東勢拔蘿蔔・褒忠花鼓・元長鳥仔餅・水林炭烤 57 號番薯</span>
+          </div>
+          <div class="realm-chip">
+            <strong>廟境｜藝鎮香路（1 鄉鎮）</strong>
+            <span>北港花燈原鄉點亮 10 盞工藝花燈（串聯北港水道頭文化園區）</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section toy-box">
+        <div class="section-title">
+          <h2>三、文創延伸：雲林小堅果 V3 模組化組裝公仔</h2>
+          <span>Designer Toy × 20 鄉鎮配件</span>
+        </div>
+        <p style="margin:0;font-size:13.5px;color:#5a6b69;">
+          結合當代潮流公仔語言與 3D 列印分色積木結構：公仔主體固定，頭頂預留標準插孔，可替換為 <strong>古坑迷你咖啡杯、北港小紅燈籠、西螺醬油瓶</strong> 等 20 鄉鎮限定配件——實現「線上集章解鎖 → 線下展場收藏」的完整閉環。
+        </p>
+        <img
+          src="/peanut-modular-v3.jpg"
+          alt="雲林小堅果 V3 真實組裝式公仔結構提案"
+          class="toy-img"
+        />
+        <div class="pill-list">
+          <span class="pill">頭身分件＋一體式套環圍巾</span>
+          <span class="pill">免塗裝分色 PLA 3D 列印</span>
+          <span class="pill">可換 20 鄉鎮頭飾盲盒概念</span>
+          <span class="pill">適用親子 DIY 工作坊／展覽紀念品</span>
+        </div>
+      </section>
+
+      <section class="footer-cta">
+        <h3 class="serif">歡迎實際體驗《六境雲林》線上成品</h3>
+        <p>
+          目前 20 鄉鎮 2.5D 實境地圖、雲林堅果證產生器（SSR 閃卡）、祈願繪馬架與合作據點管理後台皆已上線運作，隨時可安排 10 分鐘實機 Demo 與場域對接討論。
+        </p>
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn btn-teal" href="/" target="_blank" rel="noopener">開啟《六境雲林》主站體驗 →</a>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
