@@ -145,6 +145,25 @@ function pickRandomDraw(excludeNutId = null) {
   return { date: getTodayString(), nutId: nut.id, fortuneIdx };
 }
 
+export function getTodayLuckySummary() {
+  const today = getTodayString();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.date === today && parsed?.nutId && NUT_FORTUNES[parsed.nutId]) {
+        const nut = NUT_FAMILY.find((n) => n.id === parsed.nutId) || NUT_FAMILY[0];
+        const pool = NUT_FORTUNES[nut.id] || NUT_FORTUNES.peanut;
+        const fortune = pool[(parsed.fortuneIdx || 0) % pool.length] || pool[0];
+        return { drawn: true, nut, level: fortune.level };
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { drawn: false, nut: null, level: null };
+}
+
 function loadOrCreateTodayDraw() {
   const today = getTodayString();
   try {

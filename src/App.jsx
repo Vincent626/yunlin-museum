@@ -38,7 +38,7 @@ import AboutModal from './components/AboutModal';
 import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
-import LuckyNutModal from './components/LuckyNutModal';
+import LuckyNutModal, { getTodayLuckySummary } from './components/LuckyNutModal';
 import TransitTimelinePanel from './components/TransitTimelinePanel';
 import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
@@ -125,7 +125,16 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [luckyNutOpen, setLuckyNutOpen] = useState(false);
+  const [luckySummary, setLuckySummary] = useState(() => getTodayLuckySummary());
+  const [luckyNutOpen, setLuckyNutOpen] = useState(() => {
+    try {
+      const ackBeta = window.sessionStorage.getItem('yunlin_beta_notice_ack') === '1';
+      const doneGuide = window.localStorage.getItem('yunlin_onboarding_v1_done') === '1';
+      return ackBeta && doneGuide && !getTodayLuckySummary().drawn;
+    } catch {
+      return false;
+    }
+  });
   const [showSplash, setShowSplash] = useState(true);
   const [onboardingOpen, setOnboardingOpen] = useState(() => {
     try {
@@ -647,6 +656,22 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => setLuckyNutOpen(true)}
+                      className="relative inline-flex items-center gap-1.5 rounded-xl bg-[#FFF8E7] border border-[#F2D29B] px-4 py-2.5 text-xs sm:text-sm font-black text-[#8A4F09] shadow-sm hover:bg-[#FEF3C7] transition cursor-pointer"
+                    >
+                      {!luckySummary.drawn && (
+                        <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E79A2E] opacity-75" />
+                          <span className="relative inline-flex rounded-full h-3 w-3 bg-[#D97706]" />
+                        </span>
+                      )}
+                      <Sparkles className="h-4 w-4 text-[#D97706]" />
+                      {luckySummary.drawn
+                        ? `今日運勢：${luckySummary.nut?.name}（${luckySummary.level}）`
+                        : '今日幸運堅果（每日一抽）'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         document.getElementById('yunlin-ema-wall')?.scrollIntoView({ behavior: 'smooth' });
                       }}
@@ -729,7 +754,12 @@ export default function App() {
                       }`}
                     >
                       <TrainFront className="h-3.5 w-3.5" />
-                      {showTransitLayer ? '隱藏交通圖層' : '鐵道・好行圖層'}
+                      <span>{showTransitLayer ? '隱藏即時交通' : '即時交通・寶箱公車'}</span>
+                      {!showTransitLayer && (
+                        <span className="rounded-full bg-[#12703C] px-1.5 py-0.5 text-[9px] font-black text-white">
+                          LIVE
+                        </span>
+                      )}
                     </button>
                     <button
                       type="button"
@@ -1202,7 +1232,10 @@ export default function App() {
       {/* Lucky Nut Daily Oracle Modal */}
       {luckyNutOpen && (
         <LuckyNutModal
-          onClose={() => setLuckyNutOpen(false)}
+          onClose={() => {
+            setLuckyNutOpen(false);
+            setLuckySummary(getTodayLuckySummary());
+          }}
           onOpenRealm={(realmId) => {
             setInitialTownId(null);
             setActiveRealmId(realmId);
@@ -1224,6 +1257,8 @@ export default function App() {
             try {
               if (window.localStorage.getItem('yunlin_onboarding_v1_done') !== '1') {
                 setOnboardingOpen(true);
+              } else if (!getTodayLuckySummary().drawn) {
+                setLuckyNutOpen(true);
               }
             } catch {
               // ignore storage restriction
