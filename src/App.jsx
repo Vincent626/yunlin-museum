@@ -1289,7 +1289,7 @@ export default function App() {
             onClick={() => setSponsorOpen(true)}
             className="hover:underline text-[#9A5D12] font-extrabold cursor-pointer"
           >
-            ☕ 贊助開發團隊
+            ☕ 請團隊喝杯咖啡
           </button>
           {lineUser?.isAdmin && (
             <>
