@@ -263,8 +263,8 @@ export async function onRequestGet({ request, env }) {
               dest: t.EndingStationName?.Zh_tw || '',
               time: String(t.DepartureTime || '').slice(0, 5)
             };
-            if (t.Direction === 0 && thsrNorth.length < 3) thsrNorth.push(item);
-            if (t.Direction === 1 && thsrSouth.length < 3) thsrSouth.push(item);
+            if (t.Direction === 1 && thsrNorth.length < 3) thsrNorth.push(item);
+            if (t.Direction === 0 && thsrSouth.length < 3) thsrSouth.push(item);
           });
       }
     }
