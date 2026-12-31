@@ -274,6 +274,37 @@
         background: #f5f0e4;
         color: #5c4324;
       }
+      .swot-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (min-width: 680px) {
+        .swot-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .swot-card {
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        background: #fffcf5;
+      }
+      .swot-card h4 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        font-weight: 900;
+      }
+      .swot-card ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .swot-card li + li {
+        margin-top: 4px;
+      }
       .footer-cta {
         text-align: center;
         background: #f2ece0;
@@ -440,6 +471,80 @@
             <img src="/nuts/chestnut.png" alt="小栗子" style="width:92px;height:92px;object-fit:contain;margin:0 auto 6px;display:block;" />
             <strong>小栗子（林境）</strong>
             <span>溫暖・照顧・在地情</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>五、最新實裝進度：公共運輸真實站點 × 幸運占卜 × PWA 引導</h2>
+          <span>免下載即玩・已上線 Demo</span>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-num">TDX</div>
+            <h3>真實站點與移動寶箱公車</h3>
+            <p>
+              已串接交通部 TDX 即時 API：納入高鐵雲林站、臺鐵全縣 5 站（林內至石龜）未來 3 班電子看板，以及 201／Y01／Y02 公車真實站牌時間軸與車機即時 GPS「移動黃金寶箱公車」原型。
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-num">DAILY</div>
+            <h3>今日雲林幸運堅果占卜</h3>
+            <p>
+              以每日一抽的在地文化籤詩與可下載 PNG 分享卡取代傳統打卡簽到，降低作業感並帶動社群自發轉傳，點選推薦之境即可直達任務。
+            </p>
+          </article>
+          <article class="card">
+            <div class="card-num">PWA</div>
+            <h3>免下載開屏與 3 步新手導覽</h3>
+            <p>
+              採用免上架、免更新的 Web App（PWA）架構，搭配 1 秒手遊風品牌開屏與 10 秒 3 步驟小花生導覽，降低民眾第一次上手門檻。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section spotlight">
+        <div class="section-title">
+          <h2>六、三軌生態架構與 SWOT 策略評估</h2>
+          <span>門戶 PWA × RPG 手遊 × WebAR</span>
+        </div>
+        <p style="margin:0 0 12px;font-size:13.5px;color:#5a6b69;">
+          整體專案採「三軌解耦、資料互通」策略：由 <strong>《六境雲林》門戶 PWA</strong> 擔任免下載觀光入口與 TDX／據點 API 中台，導流深度玩家進入 <strong>《六堅果大冒險》Phaser 3 手遊</strong>，並於現場結合 <strong>WebAR 3D 公仔互動</strong>。
+        </p>
+        <div class="swot-grid">
+          <div class="swot-card" style="background:#f2fbf7;border-color:#bfe3d4;">
+            <h4 style="color:#085a53;">S｜優勢 Strengths</h4>
+            <ul>
+              <li>PWA 免下載零門檻，掃碼／NFC 一碰即玩，避開商店審查。</li>
+              <li>六堅果原創 IP 資產完整且嚴格合規，零外部 IP 侵權風險。</li>
+              <li>已跑通 TDX 即時軌道與公車 GPS 數據，不需空等授權即可展示。</li>
+            </ul>
+          </div>
+          <div class="swot-card" style="background:#fffaf0;border-color:#f2d29b;">
+            <h4 style="color:#9a5d12;">W｜劣勢 Weaknesses</h4>
+            <ul>
+              <li>門戶（LINE 登入／券）與手遊（本機存檔）點數尚未完全合流。</li>
+              <li>手遊正式手繪裝備需配合外包美術排程與素材檢核。</li>
+              <li>海線偏鄉（麥寮、台西、口湖）尚待納入公路客運／幸福巴士班表。</li>
+            </ul>
+          </div>
+          <div class="swot-card" style="background:#f0f7ff;border-color:#bfdbfe;">
+            <h4 style="color:#1d4ed8;">O｜機會 Opportunities</h4>
+            <ul>
+              <li>可串連計畫處「雲林幣扭一下 2.0」、農業處農會核銷與公家問路店／借閱站。</li>
+              <li>結合北港燈會／元宵「雲朵堅果燈」與 NFC 小立牌導流全縣 20 鄉鎮。</li>
+              <li>門戶 `/api/transit` 與 `/api/spots` 可直接共用給手遊小組加速落地。</li>
+            </ul>
+          </div>
+          <div class="swot-card" style="background:#fff5f5;border-color:#fecaca;">
+            <h4 style="color:#b33a2b;">T｜威脅 Threats</h4>
+            <ul>
+              <li>傳統每日簽到易造成疲乏（已透過幸運堅果占卜與分享卡緩解）。</li>
+              <li>店家代金券預算、請款核銷規則與 NFC 立牌維運需提前定案。</li>
+              <li>行進間 GPS 定位須落實個資保護與交通安全提醒規範。</li>
+            </ul>
           </div>
         </div>
       </section>
