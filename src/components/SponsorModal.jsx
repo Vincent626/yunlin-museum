@@ -1,8 +1,22 @@
-import { useState } from 'react';
-import { X, Coffee, QrCode, HeartHandshake, ShieldCheck, Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { X, Coffee, QrCode, HeartHandshake, ShieldCheck, ExternalLink, Download } from 'lucide-react';
+
+const JKO_TRANSFER_URL = 'https://service.jkopay.com/r/transfer?j=Transfer:901151163';
 
 export default function SponsorModal({ onClose }) {
-  const [showQr, setShowQr] = useState(false);
+  const [mode, setMode] = useState('jko'); // 'jko' | 'twqr'
+  const [jkoQrUrl, setJkoQrUrl] = useState('');
+
+  useEffect(() => {
+    QRCode.toDataURL(JKO_TRANSFER_URL, {
+      width: 240,
+      margin: 1,
+      color: { dark: '#B33A2B', light: '#FFFFFF' }
+    })
+      .then((url) => setJkoQrUrl(url))
+      .catch(() => {});
+  }, []);
 
   return (
     <div
@@ -35,22 +49,62 @@ export default function SponsorModal({ onClose }) {
         </div>
 
         <div className="p-5 text-center space-y-3.5">
-          {showQr ? (
+          {/* Mode Tabs */}
+          <div className="grid grid-cols-2 rounded-xl bg-[#EEF3F1] p-1 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setMode('jko')}
+              className={`rounded-lg py-1.5 transition cursor-pointer ${
+                mode === 'jko' ? 'bg-white text-[#B33A2B] shadow-xs' : 'text-[#5A6B69]'
+              }`}
+            >
+              街口支付（一鍵開啟）
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('twqr')}
+              className={`rounded-lg py-1.5 transition cursor-pointer ${
+                mode === 'twqr' ? 'bg-white text-[#085A53] shadow-xs' : 'text-[#5A6B69]'
+              }`}
+            >
+              台灣 Pay / 銀行 TWQR
+            </button>
+          </div>
+
+          {mode === 'jko' ? (
+            <div className="rounded-2xl bg-white border border-[#DCE5E3] p-4 shadow-xs space-y-3">
+              <a
+                href={JKO_TRANSFER_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D92B2B] hover:brightness-95 py-3 text-sm font-black text-white shadow-sm transition"
+              >
+                <ExternalLink className="h-4 w-4" />
+                手機一鍵開啟街口支付贊助
+              </a>
+
+              {jkoQrUrl && (
+                <div className="pt-1">
+                  <img
+                    src={jkoQrUrl}
+                    alt="街口支付收款 QR Code"
+                    className="mx-auto w-44 h-44 object-contain rounded-xl border border-[#F0EAE0] p-1"
+                  />
+                  <p className="mt-1.5 text-[11px] font-bold text-[#5A6B69]">
+                    電腦版可直接用街口 App 掃描（0 手續費）
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
             <div className="rounded-2xl bg-white border border-[#DCE5E3] p-4 shadow-xs space-y-2.5">
               <img
                 src="/sponsor-twqr.jpg"
                 alt="TWQR 掃碼贊助"
-                className="mx-auto w-56 h-56 object-contain rounded-xl"
+                className="mx-auto w-48 h-48 object-contain rounded-xl"
               />
-              <p className="text-[11px] font-bold text-[#085A53]">
-                💻 電腦版：用銀行 App／台灣 Pay 直接掃描（0 手續費）
-              </p>
               <div className="rounded-xl bg-[#F5F9F8] border border-[#DCE5E3] px-3 py-2 text-[11px] text-[#4A5E5B] text-left leading-relaxed">
-                <strong>📱 手機版怎麼掃？</strong>
-                <br />
-                1. <strong>長按上方圖片儲存</strong>（或點下方儲存鈕）
-                <br />
-                2. 打開 <strong>銀行 App／台灣 Pay／全支付</strong> → 點「掃碼」→ 選 <strong>「從相簿讀取」</strong> 即可！
+                <strong>📱 手機版：</strong>長按儲存圖片 → 打開銀行 App／台灣 Pay → 選「從相簿讀取」即可（0 手續費）。
               </div>
               <a
                 href="/sponsor-twqr.jpg"
@@ -60,23 +114,6 @@ export default function SponsorModal({ onClose }) {
                 <Download className="h-3.5 w-3.5" />
                 儲存 TWQR 圖片
               </a>
-            </div>
-          ) : (
-            <div className="rounded-2xl bg-white border border-[#DCE5E3] p-5 space-y-3 shadow-xs">
-              <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#FEF5E6] text-[#D97706]">
-                <Coffee className="h-7 w-7" />
-              </div>
-              <p className="text-xs font-semibold text-[#4A5E5B] leading-relaxed">
-                喜歡《六境雲林》的互動地圖、即時公車與幸運堅果占卜嗎？歡迎隨喜請開發團隊喝杯咖啡，幫伺服器加點油！
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowQr(true)}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#085A53] hover:bg-[#053F3A] py-2.5 text-xs font-black text-white shadow-sm transition cursor-pointer"
-              >
-                <QrCode className="h-4 w-4 text-[#FBBF24]" />
-                顯示 TWQR 掃碼贊助
-              </button>
             </div>
           )}
 
