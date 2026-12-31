@@ -10,7 +10,10 @@ export default function Yunlin2DMap({
   showTransit = false,
   showTowns = false,
   selectedStationId = null,
-  onSelectStation
+  onSelectStation,
+  liveBuses = [],
+  activeBusRoute = null,
+  onSelectBus
 }) {
   const [hoveredRealmId, setHoveredRealmId] = useState(null);
 
@@ -182,15 +185,25 @@ export default function Yunlin2DMap({
       {/* Optional Transit Layer: HSR + TRA + Taiwan Tourist Shuttle Y01/Y02 */}
       {showTransit && (
         <g aria-hidden="true">
+          {/* 201 HSR Express Corridor (Amber) */}
+          <path
+            id="transit-path-201"
+            d="M446,178 Q548,162 650,168"
+            fill="none"
+            stroke="#EA580C"
+            strokeWidth={activeBusRoute === '201' ? '4' : '2.6'}
+            strokeDasharray="6 4"
+            opacity={activeBusRoute === '201' ? '0.95' : '0.68'}
+          />
           {/* Y02 North-Port Huwei Coastal Shuttle Loop (Rose) */}
           <path
             id="transit-path-y02"
             d="M650,168 Q548,158 446,178 Q458,210 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q400,145 446,178"
             fill="none"
             stroke="#DB2777"
-            strokeWidth="2.8"
+            strokeWidth={activeBusRoute === 'Y02' ? '4' : '2.8'}
             strokeDasharray="5 5"
-            opacity="0.72"
+            opacity={activeBusRoute === 'Y02' ? '0.95' : '0.72'}
           />
           {/* Y01 Douliu-Gukeng Shuttle Route (Teal) */}
           <path
@@ -198,9 +211,9 @@ export default function Yunlin2DMap({
             d="M650,168 Q695,222 726,276"
             fill="none"
             stroke="#0D9488"
-            strokeWidth="3"
+            strokeWidth={activeBusRoute === 'Y01' ? '4.2' : '3'}
             strokeDasharray="6 4"
-            opacity="0.78"
+            opacity={activeBusRoute === 'Y01' ? '0.95' : '0.78'}
           />
           {/* HSR Corridor (Orange) */}
           <path
@@ -266,6 +279,68 @@ export default function Yunlin2DMap({
               <mpath href="#transit-path-y02" />
             </animateMotion>
           </g>
+          {/* Live TDX GPS Moving Golden Chest Bus Markers */}
+          {liveBuses
+            .filter((b) => b.lat != null && b.lon != null)
+            .map((b, idx) => {
+              const bx = Math.max(210, Math.min(810, 165 + (Number(b.lon) - 120.18) * 1300));
+              const by = Math.max(95, Math.min(365, 140 + (23.77 - Number(b.lat)) * 950));
+              const isActive = activeBusRoute === b.routeId;
+              const routeColor =
+                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+              const tag = `${b.routeId} ${b.plateNumb}`;
+              const tagW = Math.max(66, tag.length * 6.4 + 14);
+              return (
+                <g
+                  key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
+                  transform={`translate(${bx}, ${by})`}
+                  onClick={() => onSelectBus?.(b)}
+                  className="cursor-pointer outline-none"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`即時公車 ${b.routeId} 車號 ${b.plateNumb}`}
+                >
+                  <circle cx="0" cy="0" r="14" fill="#F59E0B" opacity="0.28">
+                    <animate attributeName="r" values="10;20;10" dur="2.2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.45;0.08;0.45" dur="2.2s" repeatCount="indefinite" />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r={isActive ? 9 : 7.5}
+                    fill="#F59E0B"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FFFFFF">
+                    車
+                  </text>
+                  <g transform={`translate(${-tagW / 2}, -25)`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={tagW}
+                      height="16"
+                      rx="8"
+                      fill={isActive ? routeColor : '#16201F'}
+                      stroke="#FDE68A"
+                      strokeWidth="1.2"
+                      opacity="0.94"
+                    />
+                    <text
+                      x={tagW / 2}
+                      y="11"
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      fill="#FFFFFF"
+                    >
+                      {tag}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
         </g>
       )}
 
@@ -388,6 +463,68 @@ export default function Yunlin2DMap({
               </g>
             );
           })}
+          {/* Live TDX GPS Moving Golden Chest Bus Markers */}
+          {liveBuses
+            .filter((b) => b.lat != null && b.lon != null)
+            .map((b, idx) => {
+              const bx = Math.max(210, Math.min(810, 165 + (Number(b.lon) - 120.18) * 1300));
+              const by = Math.max(95, Math.min(365, 140 + (23.77 - Number(b.lat)) * 950));
+              const isActive = activeBusRoute === b.routeId;
+              const routeColor =
+                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+              const tag = `${b.routeId} ${b.plateNumb}`;
+              const tagW = Math.max(66, tag.length * 6.4 + 14);
+              return (
+                <g
+                  key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
+                  transform={`translate(${bx}, ${by})`}
+                  onClick={() => onSelectBus?.(b)}
+                  className="cursor-pointer outline-none"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`即時公車 ${b.routeId} 車號 ${b.plateNumb}`}
+                >
+                  <circle cx="0" cy="0" r="14" fill="#F59E0B" opacity="0.28">
+                    <animate attributeName="r" values="10;20;10" dur="2.2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.45;0.08;0.45" dur="2.2s" repeatCount="indefinite" />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r={isActive ? 9 : 7.5}
+                    fill="#F59E0B"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FFFFFF">
+                    車
+                  </text>
+                  <g transform={`translate(${-tagW / 2}, -25)`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={tagW}
+                      height="16"
+                      rx="8"
+                      fill={isActive ? routeColor : '#16201F'}
+                      stroke="#FDE68A"
+                      strokeWidth="1.2"
+                      opacity="0.94"
+                    />
+                    <text
+                      x={tagW / 2}
+                      y="11"
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      fill="#FFFFFF"
+                    >
+                      {tag}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
         </g>
       )}
 
@@ -455,6 +592,68 @@ export default function Yunlin2DMap({
               </g>
             );
           })}
+          {/* Live TDX GPS Moving Golden Chest Bus Markers */}
+          {liveBuses
+            .filter((b) => b.lat != null && b.lon != null)
+            .map((b, idx) => {
+              const bx = Math.max(210, Math.min(810, 165 + (Number(b.lon) - 120.18) * 1300));
+              const by = Math.max(95, Math.min(365, 140 + (23.77 - Number(b.lat)) * 950));
+              const isActive = activeBusRoute === b.routeId;
+              const routeColor =
+                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+              const tag = `${b.routeId} ${b.plateNumb}`;
+              const tagW = Math.max(66, tag.length * 6.4 + 14);
+              return (
+                <g
+                  key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
+                  transform={`translate(${bx}, ${by})`}
+                  onClick={() => onSelectBus?.(b)}
+                  className="cursor-pointer outline-none"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`即時公車 ${b.routeId} 車號 ${b.plateNumb}`}
+                >
+                  <circle cx="0" cy="0" r="14" fill="#F59E0B" opacity="0.28">
+                    <animate attributeName="r" values="10;20;10" dur="2.2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.45;0.08;0.45" dur="2.2s" repeatCount="indefinite" />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r={isActive ? 9 : 7.5}
+                    fill="#F59E0B"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FFFFFF">
+                    車
+                  </text>
+                  <g transform={`translate(${-tagW / 2}, -25)`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={tagW}
+                      height="16"
+                      rx="8"
+                      fill={isActive ? routeColor : '#16201F'}
+                      stroke="#FDE68A"
+                      strokeWidth="1.2"
+                      opacity="0.94"
+                    />
+                    <text
+                      x={tagW / 2}
+                      y="11"
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      fill="#FFFFFF"
+                    >
+                      {tag}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
         </g>
       )}
 
@@ -482,6 +681,68 @@ export default function Yunlin2DMap({
           <text x="0" y="16.5" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">
             {hoveredRealm.char}境｜{hoveredRealm.subtitle}
           </text>
+          {/* Live TDX GPS Moving Golden Chest Bus Markers */}
+          {liveBuses
+            .filter((b) => b.lat != null && b.lon != null)
+            .map((b, idx) => {
+              const bx = Math.max(210, Math.min(810, 165 + (Number(b.lon) - 120.18) * 1300));
+              const by = Math.max(95, Math.min(365, 140 + (23.77 - Number(b.lat)) * 950));
+              const isActive = activeBusRoute === b.routeId;
+              const routeColor =
+                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+              const tag = `${b.routeId} ${b.plateNumb}`;
+              const tagW = Math.max(66, tag.length * 6.4 + 14);
+              return (
+                <g
+                  key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
+                  transform={`translate(${bx}, ${by})`}
+                  onClick={() => onSelectBus?.(b)}
+                  className="cursor-pointer outline-none"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`即時公車 ${b.routeId} 車號 ${b.plateNumb}`}
+                >
+                  <circle cx="0" cy="0" r="14" fill="#F59E0B" opacity="0.28">
+                    <animate attributeName="r" values="10;20;10" dur="2.2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.45;0.08;0.45" dur="2.2s" repeatCount="indefinite" />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r={isActive ? 9 : 7.5}
+                    fill="#F59E0B"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                  <text x="0" y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FFFFFF">
+                    車
+                  </text>
+                  <g transform={`translate(${-tagW / 2}, -25)`}>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={tagW}
+                      height="16"
+                      rx="8"
+                      fill={isActive ? routeColor : '#16201F'}
+                      stroke="#FDE68A"
+                      strokeWidth="1.2"
+                      opacity="0.94"
+                    />
+                    <text
+                      x={tagW / 2}
+                      y="11"
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fontWeight="800"
+                      fill="#FFFFFF"
+                    >
+                      {tag}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
         </g>
       )}
     </svg>

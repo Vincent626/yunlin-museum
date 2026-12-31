@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight } from 'lucide-react';
+import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
 
 const BUS_TABS = [
@@ -13,10 +12,15 @@ export default function TransitTimelinePanel({
   loading,
   selectedStation,
   onSelectStation,
-  onOpenTown
+  onOpenTown,
+  activeMode = 'rail',
+  onChangeMode,
+  busDir = 0,
+  onChangeBusDir,
+  onRefresh,
+  watchedStop = null,
+  onToggleWatchStop
 }) {
-  const [activeMode, setActiveMode] = useState('rail'); // 'rail' | '201' | 'Y01' | 'Y02'
-  const [busDir, setBusDir] = useState(0); // 0 | 1
 
   const busRoutes = transit?.busRoutes || {};
   const activeBusRoute = activeMode !== 'rail' ? busRoutes[activeMode] : null;
@@ -36,7 +40,7 @@ export default function TransitTimelinePanel({
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setActiveMode('rail')}
+            onClick={() => onChangeMode?.('rail')}
             className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition cursor-pointer ${
               activeMode === 'rail'
                 ? 'bg-[#085A53] text-white shadow-xs'
@@ -52,8 +56,8 @@ export default function TransitTimelinePanel({
               key={b.id}
               type="button"
               onClick={() => {
-                setActiveMode(b.id);
-                setBusDir(0);
+                onChangeMode?.(b.id);
+                onChangeBusDir?.(0);
               }}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition cursor-pointer ${
                 activeMode === b.id
@@ -67,16 +71,28 @@ export default function TransitTimelinePanel({
           ))}
         </div>
 
-        <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black ${
-            transit?.source === 'tdx_live'
-              ? 'bg-[#E4F4EA] text-[#12703C]'
-              : 'bg-[#FEF5E6] text-[#A85F00]'
-          }`}
-        >
-          <Sparkles className="h-3 w-3" />
-          {loading ? 'TDX 同步中…' : transit?.source === 'tdx_live' ? 'TDX 即時站點動態' : '轉乘參考'}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onRefresh?.()}
+            disabled={loading}
+            className="inline-flex items-center gap-1 rounded-full border border-[#DCE5E3] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#354B48] hover:border-[#085A53] disabled:opacity-60 transition cursor-pointer"
+            title="立即更新最新動態（系統每 30 秒自動同步）"
+          >
+            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+            更新
+          </button>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black ${
+              transit?.source === 'tdx_live'
+                ? 'bg-[#E4F4EA] text-[#12703C]'
+                : 'bg-[#FEF5E6] text-[#A85F00]'
+            }`}
+          >
+            <Sparkles className="h-3 w-3" />
+            {loading ? 'TDX 同步中…' : transit?.source === 'tdx_live' ? '30s 自動同步' : '轉乘參考'}
+          </span>
+        </div>
       </div>
 
       {/* RAIL BOARD VIEW */}
@@ -206,7 +222,7 @@ export default function TransitTimelinePanel({
                   <button
                     key={dir}
                     type="button"
-                    onClick={() => setBusDir(dir)}
+                    onClick={() => onChangeBusDir?.(dir)}
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold transition cursor-pointer ${
                       active ? 'bg-[#085A53] text-white' : 'text-[#435654] hover:text-[#085A53]'
                     }`}
@@ -296,7 +312,7 @@ export default function TransitTimelinePanel({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
                           isImminent
@@ -309,6 +325,31 @@ export default function TransitTimelinePanel({
                         {stop.statusText}
                         {!isLive && stop.nextSchedule ? `（下班 ${stop.nextSchedule}）` : ''}
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onToggleWatchStop?.({
+                            routeId: activeMode,
+                            dir: busDir,
+                            stopUid: stop.stopUid,
+                            name: stop.name
+                          })
+                        }
+                        title="設定此站到站提醒（剩 3 分鐘內通知）"
+                        className={`inline-flex items-center gap-0.5 rounded-lg border px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                          watchedStop?.stopUid === stop.stopUid && watchedStop?.dir === busDir
+                            ? 'border-[#D97706] bg-[#FEF3C7] text-[#9A5D12]'
+                            : 'border-[#DCE5E3] text-[#5A6B69] hover:border-[#085A53]'
+                        }`}
+                      >
+                        {watchedStop?.stopUid === stop.stopUid && watchedStop?.dir === busDir ? (
+                          <BellRing className="h-3 w-3 text-[#D97706]" />
+                        ) : (
+                          <Bell className="h-3 w-3" />
+                        )}
+                        提醒
+                      </button>
 
                       <a
                         href={navHref}

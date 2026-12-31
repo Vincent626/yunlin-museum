@@ -166,6 +166,10 @@ export default function App() {
   const [selectedStation, setSelectedStation] = useState(null);
   const [mapTransit, setMapTransit] = useState(null);
   const [mapTransitLoading, setMapTransitLoading] = useState(false);
+  const [activeTransitMode, setActiveTransitMode] = useState('rail');
+  const [activeBusDir, setActiveBusDir] = useState(0);
+  const [watchedStop, setWatchedStop] = useState(null);
+  const [transitTick, setTransitTick] = useState(0);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -209,7 +213,7 @@ export default function App() {
     const stKey = rawId.startsWith('tra-') ? rawId.replace('tra-', '') : 'douliu';
     let active = true;
     setMapTransitLoading(true);
-    fetch(`/api/transit?station=${encodeURIComponent(stKey)}`)
+    fetch(`/api/transit?station=${encodeURIComponent(stKey)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (active && d) setMapTransit(d);
@@ -221,7 +225,30 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [showTransitLayer, selectedStation?.id]);
+  }, [showTransitLayer, selectedStation, transitTick]);
+
+  useEffect(() => {
+    if (!showTransitLayer) return;
+    const timer = window.setInterval(() => setTransitTick((t) => t + 1), 30000);
+    return () => window.clearInterval(timer);
+  }, [showTransitLayer]);
+
+  useEffect(() => {
+    if (!watchedStop || !mapTransit?.busRoutes) return;
+    const stops = mapTransit.busRoutes?.[watchedStop.routeId]?.directions?.[watchedStop.dir]?.stops || [];
+    const match = stops.find((s) => s.stopUid === watchedStop.stopUid);
+    if (match && match.status === 'live' && match.mins != null && match.mins <= 3) {
+      const msg = `🔔 到站提醒：${watchedStop.routeId} 即將於 ${match.mins <= 1 ? '1 分鐘內' : `${match.mins} 分鐘後`} 抵達「${watchedStop.name}」！`;
+      showToast(msg);
+      if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
+        try {
+          new window.Notification('六境雲林｜公車到站提醒', { body: msg });
+        } catch {
+          // ignore notification failure
+        }
+      }
+    }
+  }, [mapTransit, watchedStop]);
 
   function scrollSlider(dir) {
     const el = sliderRef.current;
@@ -830,7 +857,22 @@ export default function App() {
                       showTransit={showTransitLayer}
                       showTowns={showTownsLayer}
                       selectedStationId={selectedStation?.id || null}
-                      onSelectStation={(st) => setSelectedStation(st)}
+                      onSelectStation={(st) => {
+                        setSelectedStation(st);
+                        setActiveTransitMode('rail');
+                      }}
+                      activeBusRoute={activeTransitMode}
+                      liveBuses={['201', 'Y01', 'Y02'].flatMap((rid) =>
+                        (mapTransit?.busRoutes?.[rid]?.activeBuses || []).map((b) => ({
+                          ...b,
+                          routeId: rid
+                        }))
+                      )}
+                      onSelectBus={(bus) => {
+                        setActiveTransitMode(bus.routeId);
+                        setActiveBusDir(bus.direction);
+                        showToast(`🚌 已鎖定 ${bus.routeId} 移動寶箱公車（${bus.plateNumb}）`);
+                      }}
                     />
                   </div>
                 </div>
@@ -929,6 +971,31 @@ export default function App() {
                       onOpenTown={(realmId, townId) => {
                         setInitialTownId(townId);
                         setActiveRealmId(realmId);
+                      }}
+                      activeMode={activeTransitMode}
+                      onChangeMode={setActiveTransitMode}
+                      busDir={activeBusDir}
+                      onChangeBusDir={setActiveBusDir}
+                      onRefresh={() => setTransitTick((t) => t + 1)}
+                      watchedStop={watchedStop}
+                      onToggleWatchStop={(stopInfo) => {
+                        if (
+                          watchedStop?.stopUid === stopInfo.stopUid &&
+                          watchedStop?.dir === stopInfo.dir
+                        ) {
+                          setWatchedStop(null);
+                          showToast(`已取消「${stopInfo.name}」到站提醒`);
+                          return;
+                        }
+                        if (
+                          typeof window !== 'undefined' &&
+                          'Notification' in window &&
+                          window.Notification.permission === 'default'
+                        ) {
+                          window.Notification.requestPermission().catch(() => {});
+                        }
+                        setWatchedStop(stopInfo);
+                        showToast(`🔔 已設定「${stopInfo.name}」到站提醒（剩 ≤3 分鐘通知）`);
                       }}
                     />
                   </div>
