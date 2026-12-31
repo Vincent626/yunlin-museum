@@ -325,7 +325,7 @@ export async function onRequestGet({ request, env }) {
   const today = getTaipeiDate();
 
   try {
-    const [traLiveRes, traDayRes, busRes, thsrRes, busStatic] = await Promise.allSettled([
+    const [traLiveRes, traDayRes, busRes, thsrRes, busStatic, busGpsRes] = await Promise.allSettled([
       fetch(
         `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
         { headers }
@@ -342,7 +342,11 @@ export async function onRequestGet({ request, env }) {
         `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
         { headers }
       ),
-      fetchBusStaticData(headers)
+      fetchBusStaticData(headers),
+      fetch(
+        `https://tdx.transportdata.tw/api/basic/v2/Bus/RealTimeByFrequency/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
+        { headers }
+      )
     ]);
 
     // 1. Parse TRA (prefer LiveBoard delays, supplement with DailyTimetable upcoming)
@@ -421,10 +425,32 @@ export async function onRequestGet({ request, env }) {
       y02Next = formatBusEta(y02Pick);
     }
 
+    const gpsRaw = busGpsRes.status === 'fulfilled' && busGpsRes.value.ok ? await busGpsRes.value.json().catch(() => []) : [];
+    const safeGps = Array.isArray(gpsRaw) ? gpsRaw : [];
+    const activeBusesByRoute = (routeId) =>
+      safeGps
+        .filter((b) => b.RouteName?.Zh_tw === routeId && Number(b.DutyStatus) !== 2)
+        .map((b) => ({
+          plateNumb: b.PlateNumb || '',
+          direction: Number(b.Direction || 0),
+          lat: b.BusPosition?.PositionLat ?? null,
+          lon: b.BusPosition?.PositionLon ?? null,
+          speed: Number(b.Speed || 0)
+        }));
+
     const busRoutes = {
-      '201': buildRouteDirections('201', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
-      Y01: buildRouteDirections('Y01', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
-      Y02: buildRouteDirections('Y02', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM)
+      '201': {
+        ...buildRouteDirections('201', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
+        activeBuses: activeBusesByRoute('201')
+      },
+      Y01: {
+        ...buildRouteDirections('Y01', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
+        activeBuses: activeBusesByRoute('Y01')
+      },
+      Y02: {
+        ...buildRouteDirections('Y02', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
+        activeBuses: activeBusesByRoute('Y02')
+      }
     };
 
     // 3. Parse THSR Yunlin

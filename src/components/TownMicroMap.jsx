@@ -472,8 +472,8 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
       {/* Interactive Map / Radar Canvas */}
       <div className="relative overflow-hidden rounded-2xl border border-[#DCE5E3] bg-gradient-to-b from-[#EAF5F1] to-[#F6FAF8] mb-3">
         {isRadar ? (
-          /* Dragon Radar SVG View */
-          <svg viewBox="0 0 540 280" className="w-full h-auto block select-none bg-[#09231B]" aria-label={`${townName}龍珠雷達`}>
+          /* Exploration Radar SVG View */
+          <svg viewBox="0 0 540 280" className="w-full h-auto block select-none bg-[#09231B]" aria-label={`${townName}探索雷達`}>
             <defs>
               <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#1A6E4E" stopOpacity="0.45" />

@@ -22,6 +22,8 @@ export default function TransitTimelinePanel({
   const activeBusRoute = activeMode !== 'rail' ? busRoutes[activeMode] : null;
   const activeDirData = activeBusRoute?.directions?.[busDir] || activeBusRoute?.directions?.[0] || null;
   const stops = activeDirData?.stops || [];
+  const activeBuses = (activeBusRoute?.activeBuses || []).filter((b) => b.direction === busDir);
+  const allRouteBuses = activeBusRoute?.activeBuses || [];
 
   const isHsr = selectedStation?.type === 'hsr';
   const railNorth = isHsr ? transit?.thsr?.north || [] : transit?.tra?.north || [];
@@ -215,6 +217,42 @@ export default function TransitTimelinePanel({
                 );
               })}
             </div>
+          </div>
+
+          {/* Moving Golden Chest Bus Live GPS Banner */}
+          <div
+            className={`rounded-xl border px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
+              activeBuses.length > 0 || allRouteBuses.length > 0
+                ? 'bg-gradient-to-r from-[#FFF8E7] to-[#FEF3C7] border-[#F2D29B] text-[#7A4704]'
+                : 'bg-[#F8FAF9] border-[#E6ECEA] text-[#5A6B69]'
+            }`}
+          >
+            {activeBuses.length > 0 ? (
+              <>
+                <span className="font-extrabold">
+                  ✨ 移動黃金寶箱公車出沒中！車號 {activeBuses.map((b) => b.plateNumb).join('、')}
+                  {activeBuses[0]?.speed > 0 ? `（時速 ${activeBuses[0].speed} km/h）` : '（進站靠停中）'}
+                </span>
+                {activeBuses[0]?.lat && activeBuses[0]?.lon && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${activeBuses[0].lat},${activeBuses[0].lon}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#D97706] text-white px-2.5 py-0.5 font-extrabold hover:bg-[#B45309] transition"
+                  >
+                    查看寶箱車即時位置
+                  </a>
+                )}
+              </>
+            ) : allRouteBuses.length > 0 ? (
+              <span className="font-bold">
+                🚌 目前對向有 {allRouteBuses.length} 班「移動黃金寶箱公車」行駛中（車號 {allRouteBuses.map((b) => b.plateNumb).join('、')}），可切換方向查看！
+              </span>
+            ) : (
+              <span className="font-semibold">
+                🪙 本路線為「移動黃金寶箱公車」合作路線；目前車輛尚未出車，可先看下方各站表定下一班時間。
+              </span>
+            )}
           </div>
 
           {stops.length > 0 ? (
