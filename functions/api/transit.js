@@ -124,6 +124,33 @@ async function getTdxToken(env) {
   return data.access_token;
 }
 
+async function fetchBikeStations(headers) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request('https://tdx-bike-static.internal/yunlin-v1');
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) {
+      const parsed = await hit.json().catch(() => null);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  }
+  const res = await fetchTdx(
+    'https://tdx.transportdata.tw/api/basic/v2/Bike/Station/City/YunlinCounty?%24format=JSON',
+    headers
+  );
+  const list = res.ok ? await res.json().catch(() => []) : [];
+  const safe = Array.isArray(list) ? list : [];
+  if (cache && safe.length > 0) {
+    await cache.put(
+      key,
+      new Response(JSON.stringify(safe), {
+        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=43200' }
+      })
+    );
+  }
+  return safe;
+}
+
 async function fetchBusStaticData(headers) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const staticKey = new Request('https://tdx-bus-static.internal/yunlin-v2');
@@ -319,7 +346,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v4?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v5?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
@@ -351,8 +378,8 @@ export async function onRequestGet({ request, env }) {
 
     await sleep(180);
 
-    // Wave 2: Rail live board & daily timetables
-    const [traLiveRes, traDayRes, thsrRes] = await Promise.allSettled([
+    // Wave 2: Rail live board, daily timetables & YouBike 2.0
+    const [traLiveRes, traDayRes, thsrRes, bikeStations, bikeAvailRes] = await Promise.allSettled([
       fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
         headers
@@ -363,6 +390,11 @@ export async function onRequestGet({ request, env }) {
       ),
       fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
+        headers
+      ),
+      fetchBikeStations(headers),
+      fetchTdx(
+        'https://tdx.transportdata.tw/api/basic/v2/Bike/Availability/City/YunlinCounty?%24format=JSON',
         headers
       )
     ]);
@@ -492,6 +524,30 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
+    // 4. Parse YouBike 2.0 Yunlin
+    const rawBikeStations = bikeStations.status === 'fulfilled' && Array.isArray(bikeStations.value) ? bikeStations.value : [];
+    const rawBikeAvail =
+      bikeAvailRes.status === 'fulfilled' && bikeAvailRes.value.ok
+        ? await bikeAvailRes.value.json().catch(() => [])
+        : [];
+    const availByUid = Object.fromEntries(
+      (Array.isArray(rawBikeAvail) ? rawBikeAvail : []).map((a) => [a.StationUID, a])
+    );
+    const youbike = rawBikeStations
+      .map((st) => {
+        const av = availByUid[st.StationUID];
+        return {
+          uid: st.StationUID,
+          name: (st.StationName?.Zh_tw || '').replace(/^YouBike2\.0_/, ''),
+          lat: st.StationPosition?.PositionLat ?? null,
+          lon: st.StationPosition?.PositionLon ?? null,
+          rent: av?.AvailableRentBikes ?? null,
+          return: av?.AvailableReturnBikes ?? null,
+          status: av?.ServiceStatus ?? 1
+        };
+      })
+      .filter((x) => x.name && x.lat != null && x.lon != null);
+
     const payload = {
       ok: true,
       source: 'tdx_live',
@@ -514,6 +570,7 @@ export async function onRequestGet({ request, env }) {
         { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: y02Next }
       ],
       busRoutes,
+      youbike,
       thsr: {
         stationName: '高鐵雲林站',
         north: thsrNorth,

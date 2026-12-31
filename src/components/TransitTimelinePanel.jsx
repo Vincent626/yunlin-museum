@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck } from 'lucide-react';
+import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
@@ -71,6 +71,9 @@ export default function TransitTimelinePanel({
   const [nutCoins, setNutCoins] = useState(() => loadNutCoins());
   const [locating, setLocating] = useState(false);
   const [nearestResult, setNearestResult] = useState(null);
+  const [bikeFilter, setBikeFilter] = useState('');
+
+  const youbikeList = transit?.youbike || [];
 
   const handleFindNearestStops = () => {
     if (!navigator.geolocation) {
@@ -232,6 +235,19 @@ export default function TransitTimelinePanel({
               {b.label}
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={() => onChangeMode?.('youbike')}
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold transition cursor-pointer ${
+              activeMode === 'youbike'
+                ? 'bg-[#D97706] text-white shadow-xs'
+                : 'bg-white border border-[#DCE5E3] text-[#354B48] hover:border-[#D97706]'
+            }`}
+          >
+            <Bike className="h-3.5 w-3.5" />
+            YouBike 2.0
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -409,8 +425,65 @@ export default function TransitTimelinePanel({
         </div>
       )}
 
+      {/* YOUBIKE 2.0 LIVE STATIONS VIEW */}
+      {activeMode === 'youbike' && (
+        <div className="rounded-xl bg-white border border-[#DCE5E3] p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-black text-[#16201F]">
+                🚲 雲林 YouBike 2.0 即時可借／可還車位（共 {youbikeList.length} 站）
+              </div>
+              <p className="text-[11px] text-[#5A6B69]">
+                支援斗六、虎尾、西螺、斗南等觀光站點最後一哩路接駁
+              </p>
+            </div>
+            <input
+              type="text"
+              value={bikeFilter}
+              onChange={(e) => setBikeFilter(e.target.value)}
+              placeholder="搜尋站名（如：斗六、虎尾）"
+              className="rounded-lg border border-[#DCE5E3] px-2.5 py-1 text-xs text-[#16201F] focus:border-[#085A53] focus:outline-none"
+            />
+          </div>
+
+          {youbikeList.length > 0 ? (
+            <div className="max-h-60 overflow-y-auto pr-1 divide-y divide-[#EEF3F1]">
+              {youbikeList
+                .filter((yb) => !bikeFilter.trim() || yb.name.includes(bikeFilter.trim()))
+                .slice(0, 30)
+                .map((yb) => (
+                  <div key={yb.uid} className="py-2 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-extrabold text-[#16201F] truncate">{yb.name}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="rounded-lg bg-[#E4F4EA] px-2 py-0.5 text-[11px] font-extrabold text-[#12703C]">
+                        可借 {yb.rent ?? '-'}
+                      </span>
+                      <span className="rounded-lg bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-extrabold text-[#1D4ED8]">
+                        可還 {yb.return ?? '-'}
+                      </span>
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${yb.lat},${yb.lon}&travelmode=walking`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 rounded-lg border border-[#DCE5E3] px-2 py-0.5 text-[10px] font-bold text-[#354B48] hover:border-[#085A53]"
+                      >
+                        <Navigation className="h-3 w-3 text-[#E79A2E]" />
+                        前往
+                      </a>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#5A6B69] py-2">
+              {loading ? '正在從 TDX 載入 YouBike 2.0 即時車位…' : '暫無 YouBike 站點資料'}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* BUS REAL STOPS TIMELINE VIEW */}
-      {activeMode !== 'rail' && (
+      {activeMode !== 'rail' && activeMode !== 'youbike' && (
         <div className="rounded-xl bg-white border border-[#DCE5E3] p-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>

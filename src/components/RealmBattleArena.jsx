@@ -3,8 +3,29 @@ import { Flame, Crown, Zap, RefreshCw, Radio } from 'lucide-react';
 import { REALMS, NUT_FAMILY } from '../data/yunlin';
 
 const FACTION_KEY = 'yunlin_my_faction_v1';
+const FACTION_LOCK_KEY = 'yunlin_my_faction_lock_v1';
+
+function getTodayDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadFactionLock() {
+  const today = getTodayDateStr();
+  try {
+    const raw = JSON.parse(localStorage.getItem(FACTION_LOCK_KEY) || '{}');
+    if (raw?.date === today && raw?.realmId && REALMS.some((r) => r.id === raw.realmId)) {
+      return raw.realmId;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
 
 function getSavedFaction() {
+  const locked = loadFactionLock();
+  if (locked) return locked;
   try {
     const val = localStorage.getItem(FACTION_KEY);
     if (val && REALMS.some((r) => r.id === val)) return val;
@@ -15,6 +36,7 @@ function getSavedFaction() {
 }
 
 export default function RealmBattleArena({ onOpenRealm }) {
+  const [lockedRealmId, setLockedRealmId] = useState(() => loadFactionLock());
   const [myRealmId, setMyRealmId] = useState(() => getSavedFaction());
   const [battle, setBattle] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -74,6 +96,10 @@ export default function RealmBattleArena({ onOpenRealm }) {
   }, []);
 
   const handleSelectFaction = (realmId) => {
+    if (lockedRealmId && lockedRealmId !== realmId) {
+      window.alert?.('今日已鎖定陣營出戰（防止跳槽刷分），明日 00:00 可重新選擇陣營！');
+      return;
+    }
     if (pendingRef.current > 0) {
       flushCheers(myRealmId);
     }
@@ -100,6 +126,17 @@ export default function RealmBattleArena({ onOpenRealm }) {
   const myNut = nutByRealm[myRealmId] || NUT_FAMILY[0];
 
   const handleCheerTap = () => {
+    if (!lockedRealmId) {
+      setLockedRealmId(myRealmId);
+      try {
+        localStorage.setItem(
+          FACTION_LOCK_KEY,
+          JSON.stringify({ date: getTodayDateStr(), realmId: myRealmId })
+        );
+      } catch {
+        // ignore
+      }
+    }
     const nextPending = Math.min(25, pendingRef.current + 1);
     pendingRef.current = nextPending;
     setPendingTaps(nextPending);
@@ -304,7 +341,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
               <img src={myNut.img} alt={myNut.name} className="h-14 w-14 object-contain drop-shadow-sm" />
               <div className="text-left">
                 <div className="text-[11px] font-extrabold text-[#5A6B69]">
-                  目前支持陣營（第 {myEntry?.rank || '-'} 名）
+                  目前支持陣營（第 {myEntry?.rank || '-'} 名{lockedRealmId ? '・今日已鎖定' : ''}）
                 </div>
                 <div className="text-base font-black text-[#085A53]">
                   {myRealm.name}・{myNut.name}
