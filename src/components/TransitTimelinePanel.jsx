@@ -1,6 +1,22 @@
 import { useState } from 'react';
-import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins } from 'lucide-react';
+import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) return `約 ${meters} 公尺`;
+  return `約 ${(meters / 1000).toFixed(1)} 公里`;
+}
 
 const STOP_SUPPLY_KEY = 'yunlin_stop_supplies_v1';
 const NUT_COINS_KEY = 'yunlin_nut_coins_v1';
@@ -53,6 +69,55 @@ export default function TransitTimelinePanel({
 }) {
   const [supplyState, setSupplyState] = useState(() => loadTodayStopSupplies());
   const [nutCoins, setNutCoins] = useState(() => loadNutCoins());
+  const [locating, setLocating] = useState(false);
+  const [nearestResult, setNearestResult] = useState(null);
+
+  const handleFindNearestStops = () => {
+    if (!navigator.geolocation) {
+      onToast?.('您的瀏覽器不支援 GPS 定位');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        let bestRail = null;
+        for (const st of RAIL_STATIONS) {
+          if (st.lat == null || st.lon == null) continue;
+          const dist = haversineMeters(latitude, longitude, st.lat, st.lon);
+          if (!bestRail || dist < bestRail.dist) bestRail = { ...st, dist };
+        }
+
+        let bestBus = null;
+        for (const rid of ['201', 'Y01', 'Y02']) {
+          const dirs = transit?.busRoutes?.[rid]?.directions || {};
+          for (const dKey of ['0', '1']) {
+            const stopsList = dirs[dKey]?.stops || [];
+            for (const s of stopsList) {
+              if (s.lat == null || s.lon == null) continue;
+              const dist = haversineMeters(latitude, longitude, s.lat, s.lon);
+              if (!bestBus || dist < bestBus.dist) {
+                bestBus = {
+                  routeId: rid,
+                  dir: Number(dKey),
+                  stop: s,
+                  dist
+                };
+              }
+            }
+          }
+        }
+        setNearestResult({ rail: bestRail, bus: bestBus });
+        setLocating(false);
+        onToast?.('📍 已完成本機定位比對（座標不上傳伺服器）');
+      },
+      () => {
+        setLocating(false);
+        onToast?.('無法取得 GPS 定位，請確認瀏覽器定位權限');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
 
   const handleClaimStopSupply = (stop) => {
     const today = getTodayStr();
@@ -169,7 +234,17 @@ export default function TransitTimelinePanel({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleFindNearestStops}
+            disabled={locating}
+            className="inline-flex items-center gap-1 rounded-full border border-[#F2D29B] bg-[#FFF8E7] px-2.5 py-0.5 text-[11px] font-extrabold text-[#9A5D12] hover:bg-[#FEF3C7] disabled:opacity-60 transition cursor-pointer"
+            title="用本機 GPS 找出離你最近的車站與公車站牌"
+          >
+            <LocateFixed className={`h-3 w-3 ${locating ? 'animate-pulse' : ''}`} />
+            {locating ? '定位中…' : '最近站牌'}
+          </button>
           <button
             type="button"
             onClick={() => onRefresh?.()}
@@ -192,6 +267,46 @@ export default function TransitTimelinePanel({
           </span>
         </div>
       </div>
+
+      {/* Nearest Stop GPS Result Card */}
+      {nearestResult && (
+        <div className="rounded-xl bg-[#FFFDF7] border border-[#F2D29B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-black text-[#9A5D12]">📍 離你最近：</span>
+            {nearestResult.rail && (
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectStation?.(nearestResult.rail);
+                  onChangeMode?.('rail');
+                }}
+                className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#1D4ED8] hover:border-[#1D4ED8] cursor-pointer"
+              >
+                {nearestResult.rail.name}（{formatDistance(nearestResult.rail.dist)}）
+              </button>
+            )}
+            {nearestResult.bus && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeMode?.(nearestResult.bus.routeId);
+                  onChangeBusDir?.(nearestResult.bus.dir);
+                }}
+                className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#085A53] hover:border-[#085A53] cursor-pointer"
+              >
+                {nearestResult.bus.routeId} {nearestResult.bus.stop.name}（{formatDistance(nearestResult.bus.dist)}｜{nearestResult.bus.stop.statusText}）
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setNearestResult(null)}
+            className="text-[11px] font-bold text-[#5A6B69] hover:text-[#16201F] cursor-pointer"
+          >
+            收起
+          </button>
+        </div>
+      )}
 
       {/* RAIL BOARD VIEW */}
       {activeMode === 'rail' && (
@@ -495,6 +610,14 @@ export default function TransitTimelinePanel({
           )}
         </div>
       )}
+
+      {/* GPS Privacy & Travel Safety Notice */}
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#5A6B69] pt-1">
+        <ShieldCheck className="h-3.5 w-3.5 text-[#085A53] shrink-0" />
+        <span>
+          安全與隱私提醒：GPS 僅於本機瀏覽器計算站牌距離，不會上傳個人軌跡；行進或騎乘時請勿操作手機，請於安全處停妥後再行探索。
+        </span>
+      </div>
     </div>
   );
 }
