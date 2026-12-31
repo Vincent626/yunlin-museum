@@ -869,8 +869,8 @@ export default function App() {
                     className="w-full h-full transition-transform duration-500 ease-out origin-center"
                     style={
                       mapPerspective === '2.5d'
-                        ? { transform: 'rotateX(20deg) scale(1.1)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
-                        : { transform: 'rotateX(0deg) scale(1.03)' }
+                        ? { transform: 'rotateX(18deg) scale(1.02)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
+                        : { transform: 'rotateX(0deg) scale(1)' }
                     }
                   >
                     <Yunlin2DMap

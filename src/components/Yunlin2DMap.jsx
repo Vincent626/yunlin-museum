@@ -672,7 +672,7 @@ export default function Yunlin2DMap({
       )}
 
       {/* Mini Progress HUD (Bottom-Left) */}
-      <g transform="translate(18, 420)" aria-hidden="true">
+      <g transform="translate(52, 404)" aria-hidden="true">
         <rect x="0" y="0" width="174" height="26" rx="13" fill="rgba(7,75,69,0.88)" />
         <text x="87" y="16.5" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">
           探索進度 {totalRealmsDone}/6 境・{totalTownsDone}/20 鄉鎮
