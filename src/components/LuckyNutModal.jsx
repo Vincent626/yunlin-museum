@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import {
   X,
   Sparkles,
@@ -7,7 +8,8 @@ import {
   RefreshCw,
   Share2,
   Copy,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Crown
 } from 'lucide-react';
 import { NUT_FAMILY, REALMS } from '../data/yunlin';
 
@@ -149,6 +151,42 @@ const NUT_FORTUNES = {
   ]
 };
 
+function getPairCompatibility(myId, friendId) {
+  if (!friendId) return null;
+  if (myId === friendId) {
+    return {
+      score: '99%',
+      title: '同頻雙倍默契旅伴',
+      desc: '你們抽到同一位守護堅果！最懂彼此步調，適合一起慢逛雲林老街喝下午茶。'
+    };
+  }
+  const combo = [myId, friendId].sort().join('+');
+  const map = {
+    'peanut+pistachio': {
+      score: '98%',
+      title: '虎尾 × 北港吃貨神隊友',
+      desc: '一個找糖廠黑糖、一個帶路吃北港大餅，整趟雲林行程絕不踩雷！'
+    },
+    'almond+walnut': {
+      score: '96%',
+      title: '山海跨界探險拍檔',
+      desc: '早上古坑喝手沖看雲海，下午直奔三條崙追海風夕陽，動靜皆宜！'
+    },
+    'cashew+chestnut': {
+      score: '95%',
+      title: '老街暖心散步雙人組',
+      desc: '從西螺延平老街聊到斗六太平老街，邊走邊拍老屋最療癒。'
+    }
+  };
+  return (
+    map[combo] || {
+      score: '94%',
+      title: '互補系雲林探險搭檔',
+      desc: '一個負責帶路找美景、一個負責發現巷弄好料，快把結果截圖傳給對方！'
+    }
+  );
+}
+
 function getTodayString() {
   const now = new Date();
   const y = now.getFullYear();
@@ -193,13 +231,17 @@ function loadOrCreateTodayDraw() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed?.date === today && parsed?.nutId && NUT_FORTUNES[parsed.nutId]) {
-        return parsed;
+        return {
+          ...parsed,
+          unlockedNuts: Array.isArray(parsed.unlockedNuts) ? parsed.unlockedNuts : [parsed.nutId]
+        };
       }
     }
   } catch {
     // ignore storage errors
   }
-  const fresh = pickRandomDraw();
+  const picked = pickRandomDraw();
+  const fresh = { ...picked, drawsUsed: 1, unlockedNuts: [picked.nutId] };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
   } catch {
@@ -235,7 +277,13 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInviter = false }) {
+export default function LuckyNutModal({
+  onClose,
+  onOpenRealm,
+  onToast,
+  helpedInviter = false,
+  inviterNutId = ''
+}) {
   const [draw, setDraw] = useState(() => loadOrCreateTodayDraw());
   const [generating, setGenerating] = useState(false);
   const [cardDataUrl, setCardDataUrl] = useState('');
@@ -285,6 +333,16 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
     [draw.nutId]
   );
 
+  const inviterNut = useMemo(
+    () => (inviterNutId ? NUT_FAMILY.find((n) => n.id === inviterNutId) || null : null),
+    [inviterNutId]
+  );
+
+  const pairMatch = useMemo(
+    () => (inviterNut ? getPairCompatibility(nut.id, inviterNut.id) : null),
+    [nut.id, inviterNut]
+  );
+
   const fortune = useMemo(() => {
     const pool = NUT_FORTUNES[nut.id] || NUT_FORTUNES.peanut;
     return pool[draw.fortuneIdx % pool.length] || pool[0];
@@ -295,8 +353,10 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
     [nut.realmId]
   );
 
-  const inviteUrl = `https://yunlin-museum.pages.dev/?invite=${encodeURIComponent(visitorId)}`;
-  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n點進連結幫我集氣＋1抽，你也能免費抽一張 👉 ${inviteUrl} #六境雲林 #雲林堅果證`;
+  const isSsrUnlocked = friendCount >= 3;
+  const unlockedNuts = Array.isArray(draw.unlockedNuts) ? draw.unlockedNuts : [nut.id];
+  const inviteUrl = `https://yunlin-museum.pages.dev/?invite=${encodeURIComponent(visitorId)}&nut=${encodeURIComponent(nut.id)}`;
+  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n點進連結測我們兩個的雲林旅伴契合度，還能幫我集氣 +1 抽 👉 ${inviteUrl} #六境雲林 #雲林堅果證`;
 
   const maxDraws = 1 + (draw.shareBonus ? 1 : 0) + friendBonus;
   const drawsUsed = Number(draw.drawsUsed || 1);
@@ -321,17 +381,19 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
       if (!draw.shareBonus) {
         onToast?.('請先點下方「分享」即可解鎖 +1 次重抽，或邀請好友點連結集氣！');
       } else if (friendBonus < 3) {
-        onToast?.('今日免費與分享次數已用完！把連結傳給好友點擊可再拿集氣重抽（最多 +3 次）');
+        onToast?.('今日次數已用完！把連結傳給好友點開測配對，可再拿 +1 抽（滿 3 人解鎖 SSR 金卡）');
       } else {
-        onToast?.('今日所有抽獎與集氣次數已達上限，明天 00:00 再來試手氣！');
+        onToast?.('你已解鎖全部 SSR 權限，直接點上方任一堅果頭像就能切換看籤！');
       }
       return;
     }
     const picked = pickRandomDraw(nut.id);
+    const nextUnlocked = Array.from(new Set([...unlockedNuts, picked.nutId]));
     const next = {
       ...draw,
       ...picked,
-      drawsUsed: drawsUsed + 1
+      drawsUsed: drawsUsed + 1,
+      unlockedNuts: nextUnlocked
     };
     setDraw(next);
     setCardDataUrl('');
@@ -342,41 +404,66 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
     }
   };
 
+  const handleSelectNutDirect = (targetNutId) => {
+    if (!isSsrUnlocked && !unlockedNuts.includes(targetNutId)) {
+      onToast?.('邀請滿 3 位好友點連結集氣，即可解鎖自選指定任意堅果看籤！');
+      return;
+    }
+    const next = { ...draw, nutId: targetNutId, fortuneIdx: 0 };
+    setDraw(next);
+    setCardDataUrl('');
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
   const buildShareCardDataUrl = async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 900;
     canvas.height = 1200;
     const ctx = canvas.getContext('2d');
 
-    // Warm museum paper gradient background
+    // Background (SSR Gold tint vs Warm Museum Paper)
     const grad = ctx.createLinearGradient(0, 0, 900, 1200);
-    grad.addColorStop(0, '#FFFDF7');
-    grad.addColorStop(0.55, '#F6F3E8');
-    grad.addColorStop(1, '#E8F2EC');
+    if (isSsrUnlocked) {
+      grad.addColorStop(0, '#FFFDF2');
+      grad.addColorStop(0.5, '#FEF3C7');
+      grad.addColorStop(1, '#FDE68A');
+    } else {
+      grad.addColorStop(0, '#FFFDF7');
+      grad.addColorStop(0.55, '#F6F3E8');
+      grad.addColorStop(1, '#E8F2EC');
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 900, 1200);
 
-    // Decorative double frame
-    ctx.strokeStyle = '#C9B99B';
-    ctx.lineWidth = 3;
+    // Decorative double frame (Gold for SSR)
+    ctx.strokeStyle = isSsrUnlocked ? '#D97706' : '#C9B99B';
+    ctx.lineWidth = isSsrUnlocked ? 5 : 3;
     drawRoundedRect(ctx, 36, 36, 828, 1128, 36);
     ctx.stroke();
 
-    ctx.strokeStyle = '#0F4C3A';
-    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = isSsrUnlocked ? '#B45309' : '#0F4C3A';
+    ctx.globalAlpha = isSsrUnlocked ? 0.32 : 0.16;
     ctx.lineWidth = 2;
     drawRoundedRect(ctx, 50, 50, 800, 1100, 28);
     ctx.stroke();
     ctx.globalAlpha = 1;
 
     // Top badge
-    ctx.fillStyle = '#0F4C3A';
-    drawRoundedRect(ctx, 250, 84, 400, 48, 24);
+    ctx.fillStyle = isSsrUnlocked ? '#B45309' : '#0F4C3A';
+    drawRoundedRect(ctx, 225, 84, 450, 48, 24);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+    ctx.font = 'bold 21px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`雲林文化行旅 · ${draw.date}`, 450, 116);
+    ctx.fillText(
+      isSsrUnlocked ? `★ SSR 滿載金卡 · ${draw.date} ★` : `雲林文化行旅 · ${draw.date}`,
+      450,
+      116
+    );
 
     // Title
     ctx.fillStyle = '#1C2B22';
@@ -386,7 +473,7 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
     // Soft aura circle behind nut
     ctx.fillStyle = fortune.bgTint;
     ctx.beginPath();
-    ctx.arc(450, 395, 168, 0, Math.PI * 2);
+    ctx.arc(450, 390, 164, 0, Math.PI * 2);
     ctx.fill();
 
     // Load and draw nut image
@@ -394,7 +481,7 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        ctx.drawImage(img, 290, 235, 320, 320);
+        ctx.drawImage(img, 294, 234, 312, 312);
         resolve();
       };
       img.onerror = () => resolve();
@@ -403,60 +490,89 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
 
     // Fortune level pill
     ctx.fillStyle = fortune.accent;
-    drawRoundedRect(ctx, 375, 578, 150, 48, 24);
+    drawRoundedRect(ctx, 375, 570, 150, 46, 23);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
-    ctx.fillText(`運勢 · ${fortune.level}`, 450, 611);
+    ctx.font = 'bold 25px "Noto Sans TC", sans-serif';
+    ctx.fillText(`運勢 · ${fortune.level}`, 450, 602);
 
     // Nut name & trait
     ctx.fillStyle = '#1C2B22';
     ctx.font = 'bold 38px "Noto Sans TC", sans-serif';
-    ctx.fillText(`${nut.name}（${nut.trait}）`, 450, 678);
+    ctx.fillText(`${nut.name}（${nut.trait}）`, 450, 668);
 
     // Verse card
     ctx.fillStyle = '#FFFFFF';
-    drawRoundedRect(ctx, 90, 712, 720, 128, 24);
+    drawRoundedRect(ctx, 90, 700, 720, 122, 24);
     ctx.fill();
-    ctx.strokeStyle = '#E5DEC9';
+    ctx.strokeStyle = isSsrUnlocked ? '#F59E0B' : '#E5DEC9';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = '#2D3A33';
-    ctx.font = 'bold 28px "Noto Serif TC", "Noto Sans TC", serif';
+    ctx.font = 'bold 27px "Noto Serif TC", "Noto Sans TC", serif';
     const verseLines = wrapText(ctx, `「${fortune.verse}」`, 640);
     verseLines.slice(0, 2).forEach((line, idx) => {
-      ctx.fillText(line, 450, 768 + idx * 42);
+      ctx.fillText(line, 450, 754 + idx * 40);
     });
 
     // Yi / Ji boxes
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ECFDF5';
-    drawRoundedRect(ctx, 90, 868, 720, 76, 18);
+    drawRoundedRect(ctx, 90, 848, 720, 70, 18);
     ctx.fill();
     ctx.fillStyle = '#065F46';
-    ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
-    ctx.fillText(`宜｜${fortune.yi}`, 120, 915);
+    ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
+    ctx.fillText(`宜｜${fortune.yi}`, 118, 891);
 
     ctx.fillStyle = '#FFF1F2';
-    drawRoundedRect(ctx, 90, 960, 720, 76, 18);
+    drawRoundedRect(ctx, 90, 932, 720, 70, 18);
     ctx.fill();
     ctx.fillStyle = '#9F1239';
-    ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
-    ctx.fillText(`忌｜${fortune.ji}`, 120, 1007);
+    ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
+    ctx.fillText(`忌｜${fortune.ji}`, 118, 975);
 
-    // Footer recommendation
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#5C6B63';
-    ctx.font = '22px "Noto Sans TC", sans-serif';
-    ctx.fillText(
-      `推薦路線：${realm.name}（${realm.subtitle}） · 幸運小物：${fortune.luckyItem}`,
-      450,
-      1088
-    );
+    // Bottom info + Embedded QR Code
+    ctx.fillStyle = '#FFFFFF';
+    drawRoundedRect(ctx, 90, 1022, 570, 112, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#E5DEC9';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     ctx.fillStyle = '#0F4C3A';
-    ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-    ctx.fillText('yunlin-museum.pages.dev · 雲林縣 20 鄉鎮無圍牆美術館', 450, 1130);
+    ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+    ctx.fillText(`推薦路線：${realm.name}（${realm.subtitle}）`, 114, 1064);
+    ctx.fillStyle = '#5C6B63';
+    ctx.font = '20px "Noto Sans TC", sans-serif';
+    ctx.fillText(`幸運小物：${fortune.luckyItem}`, 114, 1102);
+
+    // Generate & draw QR Code on bottom-right
+    try {
+      const qrUrl = await QRCode.toDataURL(inviteUrl, {
+        width: 120,
+        margin: 1,
+        color: { dark: '#0F4C3A', light: '#FFFFFF' }
+      });
+      await new Promise((resolve) => {
+        const qImg = new Image();
+        qImg.onload = () => {
+          ctx.fillStyle = '#FFFFFF';
+          drawRoundedRect(ctx, 684, 1018, 126, 126, 16);
+          ctx.fill();
+          ctx.drawImage(qImg, 691, 1025, 112, 112);
+          resolve();
+        };
+        qImg.onerror = () => resolve();
+        qImg.src = qrUrl;
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6B5B3E';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('掃碼測配對＋抽籤', 747, 1154);
+    } catch {
+      // ignore QR fallback
+    }
 
     return canvas.toDataURL('image/png');
   };
@@ -465,7 +581,7 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
     if (generating) return;
     setGenerating(true);
     try {
-      const url = cardDataUrl || (await buildShareCardDataUrl());
+      const url = await buildShareCardDataUrl();
       setCardDataUrl(url);
     } catch {
       onToast?.('產生圖卡失敗，請再試一次');
@@ -495,7 +611,7 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
         await navigator.share({
           title: `今日雲林幸運堅果｜${nut.name}（${fortune.level}）`,
           text: shareText,
-          url: 'https://yunlin-museum.pages.dev/'
+          url: inviteUrl
         });
         return;
       }
@@ -513,7 +629,7 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
   const handleCopyText = async () => {
     try {
       await navigator.clipboard.writeText(shareText);
-      onToast?.('已複製占卜文案與連結！');
+      onToast?.('已複製邀請配對文案與連結！');
     } catch {
       onToast?.('無法自動複製，請截圖或點 LINE／Threads 分享');
     }
@@ -532,12 +648,24 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#0F4C3A] to-[#1D6B53] text-white">
+        <div
+          className={`flex items-center justify-between px-5 py-3.5 text-white ${
+            isSsrUnlocked
+              ? 'bg-gradient-to-r from-[#B45309] to-[#D97706]'
+              : 'bg-gradient-to-r from-[#0F4C3A] to-[#1D6B53]'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-5 h-5 text-amber-300 shrink-0" />
+            {isSsrUnlocked ? (
+              <Crown className="w-5 h-5 text-yellow-200 shrink-0" />
+            ) : (
+              <Sparkles className="w-5 h-5 text-amber-300 shrink-0" />
+            )}
             <div className="min-w-0">
-              <h3 className="font-bold text-base leading-tight truncate">今日雲林幸運堅果占卜</h3>
-              <p className="text-[11px] text-emerald-100/85 truncate">
+              <h3 className="font-bold text-base leading-tight truncate">
+                {isSsrUnlocked ? 'SSR 滿載金卡・今日雲林幸運占卜' : '今日雲林幸運堅果占卜'}
+              </h3>
+              <p className="text-[11px] text-white/85 truncate">
                 {draw.date} · 每日一籤，為你的雲林小旅行指路
               </p>
             </div>
@@ -556,15 +684,16 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
         <div className="p-5 sm:p-6 space-y-4">
           {helpedInviter && (
             <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-emerald-200 px-4 py-2.5 text-xs font-extrabold text-[#0F4C3A] text-center">
-              🎁 你已成功幫好友集氣 +1 抽！現在也來看看你的今日雲林幸運堅果
+              🎁 你已成功幫好友集氣 +1 抽！底下還有你們的「雲林旅伴契合度」
             </div>
           )}
+
           {cardDataUrl ? (
-            /* Card Preview Mode (WebView-safe long-press to save) */
+            /* Card Preview Mode (WebView-safe long-press to save + QR inside) */
             <div className="space-y-3 text-center">
               <div className="rounded-2xl bg-[#EEF3F1] border border-[#D8CEB8] p-3">
                 <p className="text-xs font-extrabold text-[#0F4C3A] mb-2">
-                  📱 手機版請直接「長按圖片」儲存或轉傳 LINE／IG
+                  📱 手機版請直接「長按圖片」儲存或轉傳（右下角已內嵌你的專屬邀請 QR）
                 </p>
                 <img
                   src={cardDataUrl}
@@ -593,10 +722,12 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
             </div>
           ) : (
             <>
-              {/* Character Hero (Centered cleanly inside aura circle) */}
+              {/* Character Hero */}
               <div className="flex flex-col items-center text-center">
                 <div
-                  className="relative w-32 h-32 rounded-full flex items-center justify-center shadow-inner border border-white/80"
+                  className={`relative w-32 h-32 rounded-full flex items-center justify-center shadow-inner border-2 ${
+                    isSsrUnlocked ? 'border-[#F59E0B] ring-4 ring-[#FDE68A]/60' : 'border-white/80'
+                  }`}
                   style={{ backgroundColor: fortune.bgTint }}
                 >
                   <img
@@ -619,6 +750,32 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
                   </span>
                 </div>
               </div>
+
+              {/* Dual Travel Partner Match (when visiting via friend's ?invite=&nut= link) */}
+              {pairMatch && inviterNut && (
+                <div className="rounded-2xl bg-gradient-to-r from-[#FFF8E7] to-[#F3FAF6] border border-[#F2D29B] p-3.5 flex items-center gap-3">
+                  <div className="flex -space-x-2 shrink-0">
+                    <img
+                      src={inviterNut.img}
+                      alt={inviterNut.name}
+                      className="w-10 h-10 rounded-full bg-white border border-[#E5DEC9] object-contain p-0.5"
+                    />
+                    <img
+                      src={nut.img}
+                      alt={nut.name}
+                      className="w-10 h-10 rounded-full bg-white border border-[#0F4C3A] object-contain p-0.5"
+                    />
+                  </div>
+                  <div className="min-w-0 text-left">
+                    <div className="text-xs font-black text-[#9A5D12]">
+                      🤝 與好友旅伴契合度 {pairMatch.score}｜{pairMatch.title}
+                    </div>
+                    <p className="text-[11px] font-semibold text-[#4A4031] leading-snug mt-0.5">
+                      {pairMatch.desc}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Verse */}
               <div className="rounded-2xl bg-white border border-[#E5DEC9] px-4 py-3.5 text-center shadow-xs">
@@ -653,6 +810,43 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
                   <strong className="text-[#0F4C3A]">
                     {realm.name}（{realm.subtitle}）
                   </strong>
+                </div>
+              </div>
+
+              {/* 6-Nut Collection Strip + SSR 3-Invite Unlock */}
+              <div className="rounded-2xl bg-white border border-[#E5DEC9] px-3.5 py-2.5 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#5C4E38]">
+                  <span>今日六堅果圖鑑（{unlockedNuts.length}/6）</span>
+                  <span className={isSsrUnlocked ? 'text-[#B45309] font-black' : 'text-[#8B7D65]'}>
+                    {isSsrUnlocked ? '👑 已解鎖 SSR 自選＆金卡' : `集氣 ${Math.min(3, friendCount)}/3 人解鎖自選＋金卡`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-6 gap-1.5">
+                  {NUT_FAMILY.map((item) => {
+                    const isActive = item.id === nut.id;
+                    const isKnown = isSsrUnlocked || unlockedNuts.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectNutDirect(item.id)}
+                        title={isKnown ? `切換查看 ${item.name}` : `${item.name}（集氣或重抽解鎖）`}
+                        className={`rounded-xl p-1 flex flex-col items-center transition cursor-pointer ${
+                          isActive
+                            ? 'bg-[#FEF3C7] ring-2 ring-[#D97706]'
+                            : isKnown
+                            ? 'bg-[#F5F9F8] hover:bg-[#E9F3F1]'
+                            : 'bg-[#F4F4F4] opacity-55'
+                        }`}
+                      >
+                        <img
+                          src={item.img}
+                          alt={item.name}
+                          className={`w-8 h-8 object-contain ${isKnown ? '' : 'grayscale'}`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -691,7 +885,6 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
                       ? 'bg-white hover:bg-[#F3EFE4] border-[#D8CEB8] text-[#4A4031] font-semibold'
                       : 'bg-[#F5F2EB] border-[#E2D8C0] text-[#8B7D65] font-semibold'
                   }`}
-                  title={remainingDraws > 0 ? `還可重抽 ${remainingDraws} 次` : '分享或邀請好友解鎖重抽'}
                 >
                   <RefreshCw className="w-4 h-4" />
                   {remainingDraws > 0 ? `再抽 (${remainingDraws})` : '已用完'}
@@ -704,15 +897,15 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInv
                   🎟️ 今日剩餘重抽：<strong className="text-[#0F4C3A]">{remainingDraws} 次</strong>
                 </span>
                 <span>
-                  分享首抽 {draw.shareBonus ? '✅ +1' : '⬜ +1'} ・ 好友點擊集氣{' '}
+                  分享首抽 {draw.shareBonus ? '✅ +1' : '⬜ +1'} ・ 好友集氣{' '}
                   <strong className="text-[#B45309]">{Math.min(3, friendCount)}/3 位</strong>
                 </span>
               </div>
 
-              {/* Zero-Blob Social Share Strip (LINE / Threads / Copy / Native Share) */}
+              {/* Zero-Blob Social Share Strip */}
               <div className="pt-2 border-t border-[#EAE2CE] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold text-[#6B5B3E]">
-                  邀請好友點連結集氣（+1 抽）：
+                  邀請好友測契合度（幫你 +1 抽）：
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <a

@@ -126,6 +126,7 @@ export default function App() {
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [helpedInviter, setHelpedInviter] = useState(false);
+  const [inviterNutId, setInviterNutId] = useState('');
   const [luckySummary, setLuckySummary] = useState(() => getTodayLuckySummary());
   const [luckyNutOpen, setLuckyNutOpen] = useState(() => {
     try {
@@ -172,9 +173,11 @@ export default function App() {
     try {
       const params = new URLSearchParams(window.location.search);
       const inviterId = (params.get('invite') || '').trim();
+      const invNut = (params.get('nut') || '').trim();
       if (!inviterId) return;
       const helperId = getOrCreateVisitorId();
       params.delete('invite');
+      params.delete('nut');
       const cleanSearch = params.toString();
       const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
       window.history.replaceState({}, '', nextUrl);
@@ -189,6 +192,7 @@ export default function App() {
         .then((data) => {
           if (data?.ok) {
             setHelpedInviter(true);
+            if (invNut) setInviterNutId(invNut);
             setLuckyNutOpen(true);
             showToast('🎁 你已成功幫好友集氣 +1 抽！');
           }
@@ -1265,9 +1269,11 @@ export default function App() {
       {luckyNutOpen && (
         <LuckyNutModal
           helpedInviter={helpedInviter}
+          inviterNutId={inviterNutId}
           onClose={() => {
             setLuckyNutOpen(false);
             setHelpedInviter(false);
+            setInviterNutId('');
             setLuckySummary(getTodayLuckySummary());
           }}
           onOpenRealm={(realmId) => {
