@@ -14,7 +14,13 @@ import {
   ChevronRight,
   TrainFront,
   Navigation,
-  MapPin
+  MapPin,
+  Coffee,
+  Lightbulb,
+  ShieldAlert,
+  Copyright,
+  Lock,
+  Store
 } from 'lucide-react';
 import { REALMS, TOWNS_20, NUT_FAMILY } from './data/yunlin';
 import { REALM_ICONS } from './utils/realmIcons';
@@ -1247,49 +1253,57 @@ export default function App() {
           </a>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-[#085A53]">
-          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
-            設計發想與開發致敬
+          <button type="button" onClick={() => setAboutOpen(true)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
+            <Lightbulb className="h-3.5 w-3.5 text-[#E79A2E]" />
+            <span>雲林堅果研究院・設計發想與開發致敬</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
-          <button type="button" onClick={() => setOnboardingOpen(true)} className="hover:underline text-[#085A53] font-black cursor-pointer">
-            新手玩法導覽
+          <button type="button" onClick={() => setOnboardingOpen(true)} className="inline-flex items-center gap-1 hover:underline text-[#085A53] font-black cursor-pointer">
+            <Compass className="h-3.5 w-3.5 text-[#085A53]" />
+            <span>新手玩法導覽</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
-          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
-            免責聲明
+          <button type="button" onClick={() => setAboutOpen(true)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
+            <ShieldAlert className="h-3.5 w-3.5 text-[#E79A2E]" />
+            <span>免責聲明</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
-          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
-            版權宣告
+          <button type="button" onClick={() => setAboutOpen(true)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
+            <Copyright className="h-3.5 w-3.5 text-[#5A6B69]" />
+            <span>版權宣告</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
-          <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
-            隱私權宣告
+          <button type="button" onClick={() => setAboutOpen(true)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
+            <Lock className="h-3.5 w-3.5 text-[#5A6B69]" />
+            <span>隱私權宣告</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
           <a
             href="https://www.threads.com/@momocai0626/post/DhZsCKoEmcV?hl=zh-tw"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline text-[#C97D16]"
+            className="inline-flex items-center gap-1 hover:underline text-[#C97D16]"
           >
-            建議與回饋串文 (Threads)
+            <MessageSquareHeart className="h-3.5 w-3.5" />
+            <span>建議與回饋串文 (Threads)</span>
           </a>
           <span className="text-[#DCE5E3]">|</span>
           <button
             type="button"
             onClick={() => setSpotApplyOpen(true)}
-            className="hover:underline text-[#12703C] cursor-pointer"
+            className="inline-flex items-center gap-1 hover:underline text-[#12703C] cursor-pointer"
           >
-            合作店家進駐申請
+            <Store className="h-3.5 w-3.5" />
+            <span>合作店家進駐申請</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
           <button
             type="button"
             onClick={() => setSponsorOpen(true)}
-            className="hover:underline text-[#9A5D12] font-extrabold cursor-pointer"
+            className="inline-flex items-center gap-1 hover:underline text-[#9A5D12] font-extrabold cursor-pointer"
           >
-            ☕ 請團隊喝杯咖啡
+            <Coffee className="h-3.5 w-3.5 text-[#D97706]" />
+            <span>請團隊喝杯咖啡</span>
           </button>
           {lineUser?.isAdmin && (
             <>

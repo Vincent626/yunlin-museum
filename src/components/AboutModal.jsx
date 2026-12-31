@@ -28,10 +28,10 @@ export default function AboutModal({ onClose }) {
 
         <section className="rounded-2xl bg-[#F5F7F6] border border-[#E0E8E6] p-4 space-y-1.5">
           <h3 className="inline-flex items-center gap-1.5 text-sm font-black text-[#085A53]">
-            <Lightbulb className="h-4 w-4 text-[#E79A2E]" /> 設計發想
+            <Lightbulb className="h-4 w-4 text-[#E79A2E]" /> 設計發想｜雲林堅果研究院
           </h3>
           <p className="text-xs text-[#5A6B69] leading-relaxed">
-            以「雲、林、溪、海、田、廟」地景六境串聯雲林縣 20 個鄉鎮市、20 條文化徑與農會／合作店家城市禮物，透過「免下載 App、掃碼即玩、行動任務換體驗」的低門檻設計，邀請旅人用雙腳走讀雲林山海平原，點亮專屬的六星雲林堅果證。
+            由 <strong className="text-[#16201F]">雲林堅果研究院</strong> 共同發想策劃，以「雲、林、溪、海、田、廟」地景六境串聯雲林縣 20 個鄉鎮市、20 條文化徑與農會／合作店家城市禮物，透過「免下載 App、掃碼即玩、行動任務換體驗」的低門檻設計，邀請旅人用雙腳走讀雲林山海平原，點亮專屬的六星雲林堅果證。
           </p>
         </section>
 
@@ -40,7 +40,7 @@ export default function AboutModal({ onClose }) {
             <HeartHandshake className="h-4 w-4 text-[#E79A2E]" /> 開發致敬
           </h3>
           <p className="text-xs text-[#5A6B69] leading-relaxed">
-            本專案互動架構、海圖探索體驗與數位證件產製靈感，誠摯致敬{' '}
+            本專案由 <strong className="text-[#16201F]">雲林堅果研究院</strong> 製作推動；互動架構、海圖探索體驗與數位證件產製靈感，誠摯致敬{' '}
             <strong className="text-[#16201F]">城市行動展｜台北大洋流（current.puma.taipei）</strong> 與{' '}
             <strong className="text-[#16201F]">戒慎恐懼協會會員證產生器（jieshenkongju.netlify.app）</strong>{' '}
             之數位策展精神，並轉化為雲林在地觀光與地方創生實驗原型。

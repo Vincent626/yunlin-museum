@@ -34,7 +34,7 @@ export default function SponsorModal({ onClose }) {
           <div className="flex items-center gap-2">
             <Coffee className="h-5 w-5 text-[#FBBF24]" />
             <div>
-              <h3 className="font-bold text-base leading-tight">請團隊喝杯古坑咖啡</h3>
+              <h3 className="font-bold text-base leading-tight">請雲林堅果研究院喝杯咖啡</h3>
               <p className="text-[11px] text-emerald-100/85">支持《六境雲林》圖資與伺服器維運</p>
             </div>
           </div>
