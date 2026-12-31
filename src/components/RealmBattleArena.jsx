@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, Crown, Zap, RefreshCw, Radio } from 'lucide-react';
+import { Flame, Crown, Zap, RefreshCw, Radio, Lock, X } from 'lucide-react';
 import { REALMS, NUT_FAMILY } from '../data/yunlin';
 
 const FACTION_KEY = 'yunlin_my_faction_v1';
@@ -42,6 +42,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
   const [loading, setLoading] = useState(true);
   const [pendingTaps, setPendingTaps] = useState(0);
   const [pops, setPops] = useState([]);
+  const [lockNoticeOpen, setLockNoticeOpen] = useState(false);
   const pendingRef = useRef(0);
   const flushTimerRef = useRef(null);
   const popIdRef = useRef(0);
@@ -97,7 +98,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
 
   const handleSelectFaction = (realmId) => {
     if (lockedRealmId && lockedRealmId !== realmId) {
-      window.alert?.('今日已鎖定陣營出戰（防止跳槽刷分），明日 00:00 可重新選擇陣營！');
+      setLockNoticeOpen(true);
       return;
     }
     if (pendingRef.current > 0) {
@@ -404,6 +405,58 @@ export default function RealmBattleArena({ onOpenRealm }) {
           </div>
         </div>
       </div>
+
+      {/* Custom MsgBox for Daily Faction Lock */}
+      {lockNoticeOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          onClick={() => setLockNoticeOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="今日陣營已鎖定"
+        >
+          <div
+            className="relative w-full max-w-sm rounded-3xl bg-[#FDFBF5] border border-[#DCE5E3] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#085A53] to-[#0D7A6E] text-white">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-[#FBBF24]" />
+                <h3 className="font-bold text-sm">陣營鎖定提醒</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLockNoticeOpen(false)}
+                className="h-7 w-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer"
+                aria-label="關閉"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 text-center space-y-3.5">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#FEF5E6] text-[#D97706]">
+                <Lock className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-black text-[#16201F]">
+                  今日已鎖定「{myRealm.name}」出戰
+                </p>
+                <p className="text-xs font-semibold text-[#5A6B69] leading-relaxed">
+                  為防止跳槽刷分，每日開戰後不可更換陣營；明日 <strong className="text-[#085A53]">00:00</strong> 重置後即可重新選擇支持陣營！
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLockNoticeOpen(false)}
+                className="w-full rounded-xl bg-[#085A53] hover:bg-[#053F3A] py-2.5 text-xs font-black text-white shadow-sm transition cursor-pointer"
+              >
+                我知道了，繼續為本陣營應援
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
