@@ -122,7 +122,26 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
   const [showCivicTags, setShowCivicTags] = useState(false);
   const [selectedId, setSelectedId] = useState(() => spots.find((s) => s.kind === 'quest')?.id || spots[0]?.id || '');
   const [gpsStatus, setGpsStatus] = useState('idle'); // 'idle' | 'watching' | 'denied' | 'unsupported'
-  const [userPos, setUserPos] = useState(null); // { lat, lng, accuracy, speed, simulated }
+  const [userPos, setUserPos] = useState(() => {
+    try {
+      const raw = window.sessionStorage.getItem('yunlin_last_gps_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.ts && Date.now() - parsed.ts < 180000 && parsed.lat && parsed.lng) {
+          return {
+            lat: parsed.lat,
+            lng: parsed.lng,
+            accuracy: parsed.accuracy || 50,
+            speed: null,
+            simulated: false
+          };
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
   const [heading, setHeading] = useState(null); // 0..360 deg from North
   const [followHeading, setFollowHeading] = useState(true);
   const [guidingId, setGuidingId] = useState(null);
@@ -237,20 +256,42 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
       navigator.geolocation.clearWatch(watchIdRef.current);
     }
     setGpsStatus('watching');
+
+    const savePos = (pos) => {
+      const next = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: Math.round(pos.coords.accuracy || 0),
+        speed: typeof pos.coords.speed === 'number' ? pos.coords.speed : null,
+        simulated: false
+      };
+      setUserPos(next);
+      try {
+        window.sessionStorage.setItem(
+          'yunlin_last_gps_v1',
+          JSON.stringify({ lat: next.lat, lng: next.lng, accuracy: next.accuracy, ts: Date.now() })
+        );
+      } catch {
+        // ignore
+      }
+    };
+
+    // Stage 1: Fast coarse fix (Wi-Fi / cell) so modal renders distance in <1s
+    navigator.geolocation.getCurrentPosition(
+      (pos) => savePos(pos),
+      () => {},
+      { enableHighAccuracy: false, maximumAge: 60000, timeout: 3500 }
+    );
+
+    // Stage 2: High-accuracy continuous watch in background
     watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        setUserPos({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: Math.round(pos.coords.accuracy || 0),
-          speed: typeof pos.coords.speed === 'number' ? pos.coords.speed : null,
-          simulated: false
-        });
+      (pos) => savePos(pos),
+      (err) => {
+        if (err?.code === 1) {
+          setGpsStatus('denied');
+        }
       },
-      () => {
-        setGpsStatus('denied');
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 }
     );
   }
 

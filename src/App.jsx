@@ -44,6 +44,7 @@ import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
 import SpotCheckinModal from './components/SpotCheckinModal';
 import RealmBattleArena from './components/RealmBattleArena';
+import SponsorModal from './components/SponsorModal';
 import { PUBLIC_SUPPLY_HUBS } from './data/supplyHubs';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
@@ -128,6 +129,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [sponsorOpen, setSponsorOpen] = useState(false);
   const [supplyHubOpen, setSupplyHubOpen] = useState(false);
   const [activeSupplySpot, setActiveSupplySpot] = useState(null);
   const [helpedInviter, setHelpedInviter] = useState(false);
@@ -1281,6 +1283,14 @@ export default function App() {
           >
             合作店家進駐申請
           </button>
+          <span className="text-[#DCE5E3]">|</span>
+          <button
+            type="button"
+            onClick={() => setSponsorOpen(true)}
+            className="hover:underline text-[#9A5D12] font-extrabold cursor-pointer"
+          >
+            ☕ 贊助開發團隊
+          </button>
           {lineUser?.isAdmin && (
             <>
               <span className="text-[#DCE5E3]">|</span>
@@ -1399,6 +1409,14 @@ export default function App() {
             setInitialTownId(townId);
             setActiveRealmId(realmId);
           }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Sponsor TWQR Modal */}
+      {sponsorOpen && (
+        <SponsorModal
+          onClose={() => setSponsorOpen(false)}
           onToast={showToast}
         />
       )}
