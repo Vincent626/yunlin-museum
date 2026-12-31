@@ -1296,15 +1296,6 @@ export default function App() {
             <Store className="h-3.5 w-3.5" />
             <span>合作店家進駐申請</span>
           </button>
-          <span className="text-[#DCE5E3]">|</span>
-          <button
-            type="button"
-            onClick={() => setSponsorOpen(true)}
-            className="inline-flex items-center gap-1 hover:underline text-[#9A5D12] font-extrabold cursor-pointer"
-          >
-            <Coffee className="h-3.5 w-3.5 text-[#D97706]" />
-            <span>請團隊喝杯咖啡</span>
-          </button>
           {lineUser?.isAdmin && (
             <>
               <span className="text-[#DCE5E3]">|</span>
