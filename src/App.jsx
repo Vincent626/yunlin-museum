@@ -40,6 +40,8 @@ import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
 import LuckyNutModal from './components/LuckyNutModal';
 import TransitTimelinePanel from './components/TransitTimelinePanel';
+import SplashLoader from './components/SplashLoader';
+import OnboardingModal from './components/OnboardingModal';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
 
@@ -124,6 +126,16 @@ export default function App() {
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [luckyNutOpen, setLuckyNutOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [onboardingOpen, setOnboardingOpen] = useState(() => {
+    try {
+      const ackBeta = window.sessionStorage.getItem('yunlin_beta_notice_ack') === '1';
+      const doneGuide = window.localStorage.getItem('yunlin_onboarding_v1_done') === '1';
+      return ackBeta && !doneGuide;
+    } catch {
+      return false;
+    }
+  });
   const [spotApplyOpen, setSpotApplyOpen] = useState(false);
   const [adminSpotsOpen, setAdminSpotsOpen] = useState(false);
   const [heroNutId, setHeroNutId] = useState('peanut');
@@ -493,6 +505,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh flex flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 overflow-x-clip">
+      {showSplash && <SplashLoader onDone={() => setShowSplash(false)} />}
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-md border-b border-[#E0E8E6]">
         <div className="mx-auto max-w-6xl px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
@@ -1068,6 +1081,10 @@ export default function App() {
             設計發想與開發致敬
           </button>
           <span className="text-[#DCE5E3]">|</span>
+          <button type="button" onClick={() => setOnboardingOpen(true)} className="hover:underline text-[#085A53] font-black cursor-pointer">
+            新手玩法導覽
+          </button>
+          <span className="text-[#DCE5E3]">|</span>
           <button type="button" onClick={() => setAboutOpen(true)} className="hover:underline cursor-pointer">
             免責聲明
           </button>
@@ -1204,6 +1221,13 @@ export default function App() {
               // ignore storage restriction
             }
             setBetaNoticeOpen(false);
+            try {
+              if (window.localStorage.getItem('yunlin_onboarding_v1_done') !== '1') {
+                setOnboardingOpen(true);
+              }
+            } catch {
+              // ignore storage restriction
+            }
           }}
           onOpenAbout={() => {
             try {
@@ -1213,6 +1237,20 @@ export default function App() {
             }
             setBetaNoticeOpen(false);
             setAboutOpen(true);
+          }}
+        />
+      )}
+
+      {/* First-Time 3-Step Onboarding Guide */}
+      {onboardingOpen && (
+        <OnboardingModal
+          onClose={() => {
+            try {
+              window.localStorage.setItem('yunlin_onboarding_v1_done', '1');
+            } catch {
+              // ignore storage restriction
+            }
+            setOnboardingOpen(false);
           }}
         />
       )}
