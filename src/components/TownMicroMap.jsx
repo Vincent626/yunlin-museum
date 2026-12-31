@@ -126,10 +126,30 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
   const [heading, setHeading] = useState(null); // 0..360 deg from North
   const [followHeading, setFollowHeading] = useState(true);
   const [guidingId, setGuidingId] = useState(null);
+  const [liveTransitHint, setLiveTransitHint] = useState('');
   const watchIdRef = useRef(null);
   const vibratedSpotsRef = useRef({});
-
   const selected = spots.find((s) => s.id === selectedId) || spots[0];
+
+  useEffect(() => {
+    if (selected?.kind !== 'transit') {
+      setLiveTransitHint('');
+      return;
+    }
+    const stKey = ['douliu', 'dounan', 'linnei'].includes(townId) ? townId : 'douliu';
+    fetch(`/api/transit?station=${stKey}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        const parts = [];
+        if (d.bus201?.toThsr?.statusText) parts.push(`201往高鐵：${d.bus201.toThsr.statusText}`);
+        if (d.tra?.north?.[0]) parts.push(`臺鐵北上：${d.tra.north[0].time}`);
+        if (d.tra?.south?.[0]) parts.push(`臺鐵南下：${d.tra.south[0].time}`);
+        if (d.thsr?.north?.[0]) parts.push(`高鐵北上：${d.thsr.north[0].time}`);
+        if (parts.length > 0) setLiveTransitHint(parts.join(' ｜ '));
+      })
+      .catch(() => {});
+  }, [selected?.id, selected?.kind, townId]);
   const is25d = mode === '2.5d';
   const isRadar = mode === 'radar';
 
@@ -595,6 +615,12 @@ export default function TownMicroMap({ townId = 'douliu', townName, approvedSpot
             {showCivicTags && selected.civicName ? selected.civicName : selected.name}
           </div>
           <p className="text-xs text-[#5A6B69] leading-relaxed mt-0.5">{selected.desc}</p>
+          {selected.kind === 'transit' && liveTransitHint && (
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] px-2.5 py-1 text-[11px] font-black text-[#1D4ED8]">
+              <TrainFront className="h-3.5 w-3.5 shrink-0" />
+              <span>{liveTransitHint}</span>
+            </div>
+          )}
 
           {guidingId === selected.id && (
             <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-3 py-2">

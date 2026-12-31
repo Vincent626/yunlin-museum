@@ -191,6 +191,33 @@ export default function PeanutAgentWidget({
       { role: 'agent', text: reply.text, actions: reply.actions }
     ]);
     setInput('');
+
+    if (/高鐵|台鐵|火車|201|時刻|幾點|接駁|公車|好行/.test(clean)) {
+      const st = clean.includes('斗南') ? 'dounan' : clean.includes('林內') ? 'linnei' : 'douliu';
+      fetch(`/api/transit?station=${st}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d) return;
+          const lines = [`【即時轉乘快報｜${d.tra?.stationName || '斗六車站'}】`];
+          if (d.bus201?.toDouliu?.statusText) lines.push(`• 201 快捷往斗六／雲科大：${d.bus201.toDouliu.statusText}`);
+          if (d.bus201?.toThsr?.statusText) lines.push(`• 201 快捷往高鐵雲林站：${d.bus201.toThsr.statusText}`);
+          if (d.tra?.north?.[0]) lines.push(`• 臺鐵北上：${d.tra.north[0].time} ${d.tra.north[0].type}（往${d.tra.north[0].dest}）`);
+          if (d.tra?.south?.[0]) lines.push(`• 臺鐵南下：${d.tra.south[0].time} ${d.tra.south[0].type}（往${d.tra.south[0].dest}）`);
+          if (d.thsr?.north?.[0]) lines.push(`• 高鐵雲林北上：${d.thsr.north[0].time}（${d.thsr.north[0].trainNo}）`);
+          if (d.thsr?.south?.[0]) lines.push(`• 高鐵雲林南下：${d.thsr.south[0].time}（${d.thsr.south[0].trainNo}）`);
+          if (lines.length > 1) {
+            setMessages((prev) => [
+              ...prev,
+              {
+                role: 'agent',
+                text: lines.join('\n'),
+                actions: [{ label: '看完整即時轉乘看板', type: 'goTab', tab: 'douliu' }]
+              }
+            ]);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   function handleAction(act) {

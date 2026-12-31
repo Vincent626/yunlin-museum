@@ -17,6 +17,7 @@ import {
 import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN, PUBLIC_TRANSIT_ROUTES } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 import TownMicroMap from './TownMicroMap';
+import LiveTransitPanel from './LiveTransitPanel';
 
 const STOP_ICONS = {
   landmark: Landmark,
@@ -168,6 +169,7 @@ export default function DouliuMvpView({
           {activeTransitRoute && (
             <p className="text-[11px] font-semibold text-[#1E40AF]">{activeTransitRoute.summary}</p>
           )}
+          <LiveTransitPanel defaultStation={town.id} />
         </div>
 
         {/* Township Pills */}
