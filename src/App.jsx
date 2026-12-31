@@ -43,6 +43,7 @@ import TransitTimelinePanel from './components/TransitTimelinePanel';
 import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
 import SpotCheckinModal from './components/SpotCheckinModal';
+import RealmBattleArena from './components/RealmBattleArena';
 import { PUBLIC_SUPPLY_HUBS } from './data/supplyHubs';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
@@ -1153,6 +1154,13 @@ export default function App() {
                 ))}
               </div>
             </main>
+
+            <RealmBattleArena
+              onOpenRealm={(realmId) => {
+                setInitialTownId(null);
+                setActiveRealmId(realmId);
+              }}
+            />
 
             <BlessingEmaSection
               sharedBlessings={sharedBlessings}

@@ -1,0 +1,307 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Flame, Crown, Zap, RefreshCw, Radio } from 'lucide-react';
+import { REALMS, NUT_FAMILY } from '../data/yunlin';
+
+const FACTION_KEY = 'yunlin_my_faction_v1';
+
+function getSavedFaction() {
+  try {
+    const val = localStorage.getItem(FACTION_KEY);
+    if (val && REALMS.some((r) => r.id === val)) return val;
+  } catch {
+    // ignore storage errors
+  }
+  return 'tian';
+}
+
+export default function RealmBattleArena({ onOpenRealm }) {
+  const [myRealmId, setMyRealmId] = useState(() => getSavedFaction());
+  const [battle, setBattle] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pendingTaps, setPendingTaps] = useState(0);
+  const [pops, setPops] = useState([]);
+  const pendingRef = useRef(0);
+  const flushTimerRef = useRef(null);
+  const popIdRef = useRef(0);
+
+  const realmById = useMemo(() => Object.fromEntries(REALMS.map((r) => [r.id, r])), []);
+  const nutByRealm = useMemo(() => Object.fromEntries(NUT_FAMILY.map((n) => [n.realmId, n])), []);
+
+  const fetchBattle = useCallback(async () => {
+    try {
+      const r = await fetch('/api/realm-battle', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.ok) setBattle(d);
+      }
+    } catch {
+      // ignore network error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBattle();
+    const timer = window.setInterval(fetchBattle, 12000);
+    return () => window.clearInterval(timer);
+  }, [fetchBattle]);
+
+  const flushCheers = useCallback(async (targetRealmId) => {
+    const taps = pendingRef.current;
+    if (taps <= 0) return;
+    pendingRef.current = 0;
+    setPendingTaps(0);
+
+    try {
+      const r = await fetch('/api/realm-battle', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          realmId: targetRealmId,
+          delta: taps,
+          taps,
+          sourceLabel: '場外線上應援'
+        })
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.ok) setBattle(d);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleSelectFaction = (realmId) => {
+    if (pendingRef.current > 0) {
+      flushCheers(myRealmId);
+    }
+    setMyRealmId(realmId);
+    try {
+      localStorage.setItem(FACTION_KEY, realmId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const leaderboard = battle?.leaderboard || REALMS.map((r, i) => ({
+    realmId: r.id,
+    score: 0,
+    cheersCount: 0,
+    rank: i + 1,
+    underdogBonus: i >= 3
+  }));
+
+  const myEntry = leaderboard.find((e) => e.realmId === myRealmId) || leaderboard[0];
+  const isUnderdog = Boolean(myEntry?.underdogBonus);
+  const topScore = Math.max(1, leaderboard[0]?.score || 1);
+  const myRealm = realmById[myRealmId] || REALMS[0];
+  const myNut = nutByRealm[myRealmId] || NUT_FAMILY[0];
+
+  const handleCheerTap = () => {
+    const nextPending = Math.min(25, pendingRef.current + 1);
+    pendingRef.current = nextPending;
+    setPendingTaps(nextPending);
+
+    const id = ++popIdRef.current;
+    const pts = isUnderdog ? 2 : 1;
+    const offsetX = Math.round((Math.random() - 0.5) * 90);
+    setPops((prev) => [...prev.slice(-6), { id, text: isUnderdog ? `🔥 +${pts}` : `+${pts}`, x: offsetX }]);
+    window.setTimeout(() => {
+      setPops((prev) => prev.filter((p) => p.id !== id));
+    }, 750);
+
+    if (flushTimerRef.current) window.clearTimeout(flushTimerRef.current);
+    if (nextPending >= 20) {
+      flushCheers(myRealmId);
+    } else {
+      flushTimerRef.current = window.setTimeout(() => flushCheers(myRealmId), 650);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-6xl px-5 pb-7">
+      <div className="rounded-3xl bg-gradient-to-br from-[#FFFDF7] via-white to-[#F2F9F7] border border-[#DCE5E3] shadow-sm overflow-hidden">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-gradient-to-r from-[#085A53] to-[#0D7A6E] text-white">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 shrink-0">
+              <Flame className="h-5 w-5 text-[#FBBF24]" />
+            </span>
+            <div>
+              <h2 className="text-base sm:text-lg font-black leading-tight flex items-center gap-2">
+                <span>六境線上應援戰況台</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B] px-2 py-0.5 text-[10px] font-black text-white">
+                  <Radio className="h-3 w-3 animate-pulse" /> 場外直播中
+                </span>
+              </h2>
+              <p className="text-[11px] text-emerald-100/85">
+                外縣市也能一起應援！第 4–6 名自動開啟「×2 逆襲加倍」，每天重新計分拼輸贏
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-black/25 px-3 py-1 text-xs font-extrabold text-[#FFD79A]">
+              今日全服總熱度：{((battle?.totalScore || 0) + pendingTaps * (isUnderdog ? 2 : 1)).toLocaleString()}
+            </span>
+            <button
+              type="button"
+              onClick={fetchBattle}
+              className="grid h-8 w-8 place-items-center rounded-full bg-white/15 hover:bg-white/25 transition cursor-pointer"
+              title="刷新戰況"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* Main Grid: Left Live Standings, Right Tap-to-Cheer Arena */}
+        <div className="p-5 grid grid-cols-1 lg:grid-cols-[1.25fr_0.95fr] gap-5 items-center">
+          {/* Left: Live 6-Realm Standings */}
+          <div className="space-y-2.5">
+            {leaderboard.map((item) => {
+              const r = realmById[item.realmId];
+              const nut = nutByRealm[item.realmId];
+              if (!r) return null;
+              const isMine = item.realmId === myRealmId;
+              const displayScore = item.score + (isMine ? pendingTaps * (item.underdogBonus ? 2 : 1) : 0);
+              const pct = Math.max(6, Math.round((displayScore / Math.max(1, topScore)) * 100));
+
+              return (
+                <button
+                  key={item.realmId}
+                  type="button"
+                  onClick={() => handleSelectFaction(item.realmId)}
+                  className={`w-full text-left rounded-2xl border p-2.5 transition cursor-pointer ${
+                    isMine
+                      ? 'bg-[#FFF9EB] border-[#E79A2E] shadow-xs'
+                      : 'bg-white border-[#E4ECEA] hover:border-[#085A53]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-black ${
+                          item.rank === 1
+                            ? 'bg-[#F59E0B] text-white'
+                            : item.rank <= 3
+                            ? 'bg-[#E9F3F1] text-[#085A53]'
+                            : 'bg-[#F3F4F6] text-[#5A6B69]'
+                        }`}
+                      >
+                        {item.rank === 1 ? <Crown className="h-3.5 w-3.5" /> : item.rank}
+                      </span>
+                      {nut && (
+                        <img
+                          src={nut.img}
+                          alt={nut.name}
+                          className="h-7 w-7 object-contain shrink-0"
+                        />
+                      )}
+                      <span className="text-xs sm:text-sm font-black text-[#16201F] truncate">
+                        {r.name}
+                      </span>
+                      {item.underdogBonus && (
+                        <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-black text-[#B33A2B] shrink-0">
+                          ×2 逆襲中
+                        </span>
+                      )}
+                      {isMine && (
+                        <span className="rounded-full bg-[#085A53] px-2 py-0.5 text-[10px] font-black text-white shrink-0">
+                          我方陣營
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs font-black text-[#16201F] tabular-nums shrink-0">
+                      {displayScore.toLocaleString()} 分
+                    </span>
+                  </div>
+
+                  <div className="h-2 w-full rounded-full bg-[#EEF3F1] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${displayScore === 0 ? 4 : pct}%`,
+                        backgroundColor: r.color || '#085A53'
+                      }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Tap-to-Cheer Console */}
+          <div className="rounded-2xl bg-[#F5F9F8] border border-[#DCE5E3] p-5 flex flex-col items-center text-center space-y-3.5">
+            <div className="flex items-center gap-2">
+              <img src={myNut.img} alt={myNut.name} className="h-14 w-14 object-contain drop-shadow-sm" />
+              <div className="text-left">
+                <div className="text-[11px] font-extrabold text-[#5A6B69]">
+                  目前支持陣營（第 {myEntry?.rank || '-'} 名）
+                </div>
+                <div className="text-base font-black text-[#085A53]">
+                  {myRealm.name}・{myNut.name}
+                </div>
+              </div>
+            </div>
+
+            <div className="relative w-full flex justify-center pt-1">
+              {pops.map((p) => (
+                <span
+                  key={p.id}
+                  className="pointer-events-none absolute -top-6 text-sm font-black text-[#D97706] animate-bounce"
+                  style={{ transform: `translateX(${p.x}px)` }}
+                >
+                  {p.text}
+                </span>
+              ))}
+
+              <button
+                type="button"
+                onClick={handleCheerTap}
+                className={`w-full max-w-xs inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-black text-white shadow-md active:scale-95 transition cursor-pointer ${
+                  isUnderdog
+                    ? 'bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:brightness-105'
+                    : 'bg-gradient-to-r from-[#085A53] to-[#12703C] hover:brightness-105'
+                }`}
+              >
+                <Zap className="h-5 w-5 text-[#FEF08A]" />
+                {isUnderdog ? '🔥 連點逆襲應援（每次 +2）' : '⚡ 連點線上應援（每次 +1）'}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenRealm?.(myRealmId)}
+              className="text-xs font-extrabold text-[#085A53] hover:underline cursor-pointer"
+            >
+              順便去逛「{myRealm.name}」線上任務 →
+            </button>
+
+            {/* Live Cheering Feed */}
+            <div className="w-full rounded-xl bg-white border border-[#E4ECEA] px-3 py-2 text-left text-[11px] text-[#4A5E5B] space-y-1">
+              <div className="font-black text-[#085A53]">📣 即時場外應援動態</div>
+              {(battle?.feed || []).length > 0 ? (
+                <div className="space-y-0.5 max-h-20 overflow-y-auto">
+                  {battle.feed.slice(0, 3).map((f) => (
+                    <div key={f.id} className="truncate">
+                      • {f.source_label}為{' '}
+                      <strong className="text-[#16201F]">
+                        {realmById[f.realm_id]?.name || f.realm_id}
+                      </strong>{' '}
+                      送出 <span className="font-black text-[#D97706]">+{f.points}</span> 應援
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-[#889996]">快點擊上方按鈕，送出今天第一波場外應援！</div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
