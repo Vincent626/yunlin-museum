@@ -5,7 +5,7 @@ const STEPS = [
   {
     badge: 'STEP 1 / 3 · 地圖與交通',
     title: '選一境出發 × 搭好行追寶箱公車',
-    desc: '點擊地圖上的「雲、林、溪、海、田、廟」任一境即可開啟文化任務；打開「顯示交通圖層」，還能即時查看台鐵 5 站、高鐵雲林站與 201／Y01／Y02 移動黃金寶箱公車位置！',
+    desc: '點擊地圖上的「雲、林、溪、海、田、廟」任一境即可開啟文化任務；打開「即時交通・寶箱公車」，還能即時查看台鐵 5 站、高鐵雲林站與 201／Y01／Y02 移動黃金寶箱公車位置！',
     img: '/nuts/peanut.png',
     icon: TrainFront,
     accent: '#085A53',
@@ -84,11 +84,11 @@ export default function OnboardingModal({ onClose }) {
               className="h-24 w-24 object-contain drop-shadow-md"
             />
             <span
-              className="absolute -bottom-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black text-white shadow"
+              className="absolute left-1/2 -translate-x-1/2 -bottom-3 whitespace-nowrap inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-black text-white shadow-sm"
               style={{ backgroundColor: current.accent }}
             >
-              <Icon className="h-3 w-3" />
-              {current.badge}
+              <Icon className="h-3 w-3 shrink-0" />
+              <span>{current.badge}</span>
             </span>
           </div>
 
