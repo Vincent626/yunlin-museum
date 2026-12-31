@@ -771,6 +771,32 @@ export default function App() {
                               <span className="text-sm font-black text-[#16201F]">{selectedStation.name}</span>
                             </div>
                             <p className="text-xs font-semibold text-[#5A6B69]">{selectedStation.tip}</p>
+                            {(() => {
+                              const stRealm = REALMS.find((r) => r.id === selectedStation.realmId);
+                              const stNut = stRealm?.nut || NUT_FAMILY[0];
+                              const nextLabel =
+                                selectedStation.type === 'hsr'
+                                  ? mapTransit?.thsr?.north?.[0]
+                                    ? `下一班高鐵北上 ${mapTransit.thsr.north[0].time}，出站可接 201 快捷進斗六或 Y02 玩海線！`
+                                    : '出高鐵雲林站可搭 201 快捷直達斗六，或 Y02 暢遊虎尾北港！'
+                                  : mapTransit?.tra?.south?.[0] || mapTransit?.tra?.north?.[0]
+                                  ? `${selectedStation.name}最近列車：${[
+                                      mapTransit?.tra?.north?.[0] ? `北上 ${mapTransit.tra.north[0].time}` : '',
+                                      mapTransit?.tra?.south?.[0] ? `南下 ${mapTransit.tra.south[0].time}` : ''
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' ／ ')}，下車就能開始解任務！`
+                                  : `歡迎從${selectedStation.name}出發，陪你散步探索雲林！`;
+                              return (
+                                <div className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-2.5 py-1.5 text-[11px] font-bold text-[#7A4704]">
+                                  <img src={stNut.img} alt={stNut.name} className="h-6 w-6 object-contain shrink-0" />
+                                  <span>
+                                    <strong className="text-[#085A53]">{stNut.name}播報：</strong>
+                                    {nextLabel}
+                                  </span>
+                                </div>
+                              );
+                            })()}
                           </div>
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <button

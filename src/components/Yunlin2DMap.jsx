@@ -184,6 +184,7 @@ export default function Yunlin2DMap({
         <g aria-hidden="true">
           {/* Y02 North-Port Huwei Coastal Shuttle Loop (Rose) */}
           <path
+            id="transit-path-y02"
             d="M650,168 Q548,158 446,178 Q458,210 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q400,145 446,178"
             fill="none"
             stroke="#DB2777"
@@ -193,6 +194,7 @@ export default function Yunlin2DMap({
           />
           {/* Y01 Douliu-Gukeng Shuttle Route (Teal) */}
           <path
+            id="transit-path-y01"
             d="M650,168 Q695,222 726,276"
             fill="none"
             stroke="#0D9488"
@@ -202,6 +204,7 @@ export default function Yunlin2DMap({
           />
           {/* HSR Corridor (Orange) */}
           <path
+            id="transit-path-hsr"
             d="M468 68 Q454 122 446 178 Q450 280 462 368"
             fill="none"
             stroke="#D97706"
@@ -210,8 +213,9 @@ export default function Yunlin2DMap({
             opacity="0.78"
           />
           {/* TRA Corridor (Blue) */}
-          <polyline
-            points={`764,104 ${traPoints} 546,374`}
+          <path
+            id="transit-path-tra"
+            d={`M764,104 L${traPoints.split(' ').join(' L')} L546,374`}
             fill="none"
             stroke="#1D4ED8"
             strokeWidth="3"
@@ -227,6 +231,41 @@ export default function Yunlin2DMap({
             strokeDasharray="6 6"
             opacity="0.85"
           />
+
+          {/* Animated Mini HSR Bullet Train */}
+          <g>
+            <rect x="-10" y="-4" width="20" height="8" rx="4" fill="#EA580C" stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="5" cy="0" r="1.6" fill="#FEF08A" />
+            <animateMotion dur="6.5s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#transit-path-hsr" />
+            </animateMotion>
+          </g>
+
+          {/* Animated Mini TRA Local Train */}
+          <g>
+            <rect x="-9" y="-4" width="18" height="8" rx="2.5" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="1.3" />
+            <rect x="-5" y="-2" width="4" height="4" rx="0.8" fill="#DBEAFE" />
+            <rect x="1" y="-2" width="4" height="4" rx="0.8" fill="#DBEAFE" />
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#transit-path-tra" />
+            </animateMotion>
+          </g>
+
+          {/* Animated Mini Y01 Shuttle Bus */}
+          <g>
+            <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#0D9488" stroke="#FFFFFF" strokeWidth="1.2" />
+            <animateMotion dur="8.5s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#transit-path-y01" />
+            </animateMotion>
+          </g>
+
+          {/* Animated Mini Y02 Coastal Shuttle Bus */}
+          <g>
+            <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#DB2777" stroke="#FFFFFF" strokeWidth="1.2" />
+            <animateMotion dur="17s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#transit-path-y02" />
+            </animateMotion>
+          </g>
         </g>
       )}
 
