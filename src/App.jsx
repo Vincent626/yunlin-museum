@@ -870,7 +870,7 @@ export default function App() {
                 </div>
 
                 <div
-                  className="relative w-full aspect-[4/3] sm:aspect-[16/10] min-h-[280px] sm:min-h-[420px] max-h-[680px] overflow-hidden bg-gradient-to-b from-[#D7EAE6] to-[#EDF4F3]"
+                  className="relative w-full aspect-[4/3] sm:aspect-[16/9] min-h-[260px] sm:min-h-[400px] max-h-[600px] overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
                   style={{ perspective: '1080px' }}
                 >
                   <div
