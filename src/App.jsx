@@ -138,8 +138,30 @@ export default function App() {
   const [showTownsLayer, setShowTownsLayer] = useState(false);
   const [mapPerspective, setMapPerspective] = useState('2.5d');
   const [selectedStation, setSelectedStation] = useState(null);
+  const [mapTransit, setMapTransit] = useState(null);
+  const [mapTransitLoading, setMapTransitLoading] = useState(false);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    if (!showTransitLayer) return;
+    const rawId = selectedStation?.id || '';
+    const stKey = rawId.startsWith('tra-') ? rawId.replace('tra-', '') : 'douliu';
+    let active = true;
+    setMapTransitLoading(true);
+    fetch(`/api/transit?station=${encodeURIComponent(stKey)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d) setMapTransit(d);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setMapTransitLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showTransitLayer, selectedStation?.id]);
 
   function scrollSlider(dir) {
     const el = sliderRef.current;
@@ -732,61 +754,131 @@ export default function App() {
                 </div>
 
                 {showTransitLayer && (
-                  <div className="border-t border-[#E0E8E6] bg-[#F8FBFA] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-                    {selectedStation ? (
-                      <>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black text-white ${
-                                selectedStation.type === 'hsr' ? 'bg-[#D97706]' : 'bg-[#1D4ED8]'
-                              }`}
-                            >
-                              <TrainFront className="h-3 w-3" />
-                              {selectedStation.type === 'hsr' ? '高鐵' : '台鐵'}
-                            </span>
-                            <span className="text-sm font-black text-[#16201F]">{selectedStation.name}</span>
+                  <div className="border-t border-[#E0E8E6] bg-[#F8FBFA] px-4 sm:px-5 py-3 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      {selectedStation ? (
+                        <>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black text-white ${
+                                  selectedStation.type === 'hsr' ? 'bg-[#D97706]' : 'bg-[#1D4ED8]'
+                                }`}
+                              >
+                                <TrainFront className="h-3 w-3" />
+                                {selectedStation.type === 'hsr' ? '高鐵' : '台鐵'}
+                              </span>
+                              <span className="text-sm font-black text-[#16201F]">{selectedStation.name}</span>
+                            </div>
+                            <p className="text-xs font-semibold text-[#5A6B69]">{selectedStation.tip}</p>
                           </div>
-                          <p className="text-xs font-semibold text-[#5A6B69]">{selectedStation.tip}</p>
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInitialTownId(selectedStation.townId);
+                                setActiveRealmId(selectedStation.realmId);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#085A53] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-[#053F3A] transition cursor-pointer"
+                            >
+                              探索鄰近任務 <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                            <a
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedStation.query)}&travelmode=transit`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#16201F] hover:border-[#085A53] transition"
+                            >
+                              <Navigation className="h-3.5 w-3.5 text-[#E79A2E]" /> 導航到此站
+                            </a>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#5A6B69]">
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#D97706]">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> 高鐵雲林站
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" /> 台鐵縱貫線（5 站）
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0D9488]">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" /> 好行 Y01 斗六古坑
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DB2777]">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#DB2777]" /> 好行 Y02 北港虎尾
+                          </span>
+                          <span>點選車站可查看即時時刻</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setInitialTownId(selectedStation.townId);
-                              setActiveRealmId(selectedStation.realmId);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-xl bg-[#085A53] px-3 py-1.5 text-xs font-extrabold text-white hover:bg-[#053F3A] transition cursor-pointer"
-                          >
-                            探索鄰近任務 <ArrowRight className="h-3.5 w-3.5" />
-                          </button>
-                          <a
-                            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedStation.query)}&travelmode=transit`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#16201F] hover:border-[#085A53] transition"
-                          >
-                            <Navigation className="h-3.5 w-3.5 text-[#E79A2E]" /> 導航到此站
-                          </a>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#5A6B69]">
-                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#D97706]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> 高鐵雲林站
+                      )}
+                    </div>
+
+                    {/* Live TDX Dynamic Feed Strip */}
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6ECEA] text-[11px]">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-black ${
+                          mapTransit?.source === 'tdx_live'
+                            ? 'bg-[#E4F4EA] text-[#12703C]'
+                            : 'bg-[#FEF5E6] text-[#A85F00]'
+                        }`}
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        {mapTransitLoading ? 'TDX 同步中…' : mapTransit?.source === 'tdx_live' ? 'TDX 即時動態' : '轉乘參考'}
+                      </span>
+
+                      {selectedStation?.type === 'hsr' ? (
+                        <>
+                          {mapTransit?.thsr?.north?.[0] && (
+                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
+                              高鐵北上：{mapTransit.thsr.north[0].time}（{mapTransit.thsr.north[0].trainNo} 往{mapTransit.thsr.north[0].dest}）
+                            </span>
+                          )}
+                          {mapTransit?.thsr?.south?.[0] && (
+                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
+                              高鐵南下：{mapTransit.thsr.south[0].time}（{mapTransit.thsr.south[0].trainNo} 往{mapTransit.thsr.south[0].dest}）
+                            </span>
+                          )}
+                          {mapTransit?.bus201?.toDouliu?.statusText && (
+                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
+                              201 快捷往斗六：{mapTransit.bus201.toDouliu.statusText}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {mapTransit?.tra?.north?.[0] && (
+                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
+                              {mapTransit.tra.stationName}北上：{mapTransit.tra.north[0].time} {mapTransit.tra.north[0].type}
+                              {mapTransit.tra.north[0].delay > 0 ? ` (+${mapTransit.tra.north[0].delay}分)` : ''}
+                            </span>
+                          )}
+                          {mapTransit?.tra?.south?.[0] && (
+                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
+                              {mapTransit.tra.stationName}南下：{mapTransit.tra.south[0].time} {mapTransit.tra.south[0].type}
+                              {mapTransit.tra.south[0].delay > 0 ? ` (+${mapTransit.tra.south[0].delay}分)` : ''}
+                            </span>
+                          )}
+                          {(!selectedStation || selectedStation.id === 'tra-douliu') && mapTransit?.bus201?.toThsr?.statusText && (
+                            <span className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#085A53]">
+                              201 往高鐵：{mapTransit.bus201.toThsr.statusText}
+                            </span>
+                          )}
+                          {!selectedStation && mapTransit?.thsr?.north?.[0] && (
+                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
+                              高鐵雲林北上：{mapTransit.thsr.north[0].time}
+                            </span>
+                          )}
+                        </>
+                      )}
+
+                      {(mapTransit?.shuttles || []).map((sh) => (
+                        <span
+                          key={sh.id}
+                          className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#16201F]"
+                        >
+                          {sh.id}：{sh.next?.statusText || '每日行駛'}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#1D4ED8]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#1D4ED8]" /> 台鐵縱貫線（5 站）
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0D9488]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" /> 好行 Y01 斗六古坑
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DB2777]">
-                          <span className="h-2.5 w-2.5 rounded-full bg-[#DB2777]" /> 好行 Y02 北港虎尾
-                        </span>
-                        <span>點選車站可查看轉乘建議</span>
-                      </div>
-                    )}
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
