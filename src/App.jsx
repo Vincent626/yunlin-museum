@@ -862,15 +862,15 @@ export default function App() {
                 </div>
 
                 <div
-                  className="relative w-full aspect-[16/10] sm:aspect-16/9 min-h-[220px] max-h-[460px] overflow-hidden bg-gradient-to-b from-[#D7EAE6] to-[#EDF4F3]"
-                  style={{ perspective: '960px' }}
+                  className="relative w-full aspect-[4/3] sm:aspect-[16/10] min-h-[280px] sm:min-h-[420px] max-h-[680px] overflow-hidden bg-gradient-to-b from-[#D7EAE6] to-[#EDF4F3]"
+                  style={{ perspective: '1080px' }}
                 >
                   <div
                     className="w-full h-full transition-transform duration-500 ease-out origin-center"
                     style={
                       mapPerspective === '2.5d'
-                        ? { transform: 'rotateX(22deg) scale(1.06)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
-                        : { transform: 'rotateX(0deg) scale(1)' }
+                        ? { transform: 'rotateX(20deg) scale(1.1)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
+                        : { transform: 'rotateX(0deg) scale(1.03)' }
                     }
                   >
                     <Yunlin2DMap
