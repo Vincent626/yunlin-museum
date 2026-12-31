@@ -12,6 +12,19 @@ import {
 import { NUT_FAMILY, REALMS } from '../data/yunlin';
 
 const STORAGE_KEY = 'yunlin_lucky_nut_v1';
+const VISITOR_KEY = 'yunlin_visitor_id_v1';
+
+export function getOrCreateVisitorId() {
+  try {
+    const existing = localStorage.getItem(VISITOR_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{6,48}$/.test(existing)) return existing;
+    const created = `yn_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
+    localStorage.setItem(VISITOR_KEY, created);
+    return created;
+  } catch {
+    return 'yn_guest';
+  }
+}
 
 const NUT_FORTUNES = {
   peanut: [
@@ -222,10 +235,13 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
+export default function LuckyNutModal({ onClose, onOpenRealm, onToast, helpedInviter = false }) {
   const [draw, setDraw] = useState(() => loadOrCreateTodayDraw());
   const [generating, setGenerating] = useState(false);
   const [cardDataUrl, setCardDataUrl] = useState('');
+  const [friendCount, setFriendCount] = useState(0);
+  const [friendBonus, setFriendBonus] = useState(0);
+  const visitorId = useMemo(() => getOrCreateVisitorId(), []);
 
   useEffect(() => {
     const handleKey = (e) => {
@@ -234,6 +250,35 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/lucky-invite?inviterId=${encodeURIComponent(visitorId)}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.ok) return;
+        const cnt = Number(data.count || 0);
+        const bonus = Number(data.bonusDraws || 0);
+        setFriendCount(cnt);
+        setFriendBonus(bonus);
+        if (cnt > 0 && cnt > Number(draw.seenFriendCount || 0)) {
+          onToast?.(`🎉 已有 ${cnt} 位好友點擊你的連結幫忙集氣，獲得 +${bonus} 次重抽！`);
+          setDraw((prev) => {
+            const updated = { ...prev, seenFriendCount: cnt };
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            } catch {
+              // ignore
+            }
+            return updated;
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [visitorId]);
 
   const nut = useMemo(
     () => NUT_FAMILY.find((n) => n.id === draw.nutId) || NUT_FAMILY[0],
@@ -250,10 +295,44 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
     [nut.realmId]
   );
 
-  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n推薦路線：${realm.name}（${realm.subtitle}）\n快來抽你的雲林幸運籤 👉 https://yunlin-museum.pages.dev/ #六境雲林 #雲林堅果證`;
+  const inviteUrl = `https://yunlin-museum.pages.dev/?invite=${encodeURIComponent(visitorId)}`;
+  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n點進連結幫我集氣＋1抽，你也能免費抽一張 👉 ${inviteUrl} #六境雲林 #雲林堅果證`;
+
+  const maxDraws = 1 + (draw.shareBonus ? 1 : 0) + friendBonus;
+  const drawsUsed = Number(draw.drawsUsed || 1);
+  const remainingDraws = Math.max(0, maxDraws - drawsUsed);
+
+  const unlockShareBonus = () => {
+    if (draw.shareBonus) return;
+    setDraw((prev) => {
+      const updated = { ...prev, shareBonus: true, drawsUsed: prev.drawsUsed || 1 };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+    onToast?.('🎉 感謝分享！已為你解鎖今日加碼 +1 次重抽');
+  };
 
   const handleRedraw = () => {
-    const next = pickRandomDraw(nut.id);
+    if (remainingDraws <= 0) {
+      if (!draw.shareBonus) {
+        onToast?.('請先點下方「分享」即可解鎖 +1 次重抽，或邀請好友點連結集氣！');
+      } else if (friendBonus < 3) {
+        onToast?.('今日免費與分享次數已用完！把連結傳給好友點擊可再拿集氣重抽（最多 +3 次）');
+      } else {
+        onToast?.('今日所有抽獎與集氣次數已達上限，明天 00:00 再來試手氣！');
+      }
+      return;
+    }
+    const picked = pickRandomDraw(nut.id);
+    const next = {
+      ...draw,
+      ...picked,
+      drawsUsed: drawsUsed + 1
+    };
     setDraw(next);
     setCardDataUrl('');
     try {
@@ -475,6 +554,11 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
 
         {/* Body */}
         <div className="p-5 sm:p-6 space-y-4">
+          {helpedInviter && (
+            <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-emerald-200 px-4 py-2.5 text-xs font-extrabold text-[#0F4C3A] text-center">
+              🎁 你已成功幫好友集氣 +1 抽！現在也來看看你的今日雲林幸運堅果
+            </div>
+          )}
           {cardDataUrl ? (
             /* Card Preview Mode (WebView-safe long-press to save) */
             <div className="space-y-3 text-center">
@@ -588,7 +672,10 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
 
                 <button
                   type="button"
-                  onClick={handleOpenCardPreview}
+                  onClick={() => {
+                    handleOpenCardPreview();
+                    unlockShareBonus();
+                  }}
                   disabled={generating}
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white font-bold text-sm shadow-sm transition cursor-pointer"
                 >
@@ -599,22 +686,40 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
                 <button
                   type="button"
                   onClick={handleRedraw}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F3EFE4] border border-[#D8CEB8] text-[#4A4031] font-semibold text-sm transition cursor-pointer"
-                  title="再抽一次"
+                  className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-sm transition cursor-pointer ${
+                    remainingDraws > 0
+                      ? 'bg-white hover:bg-[#F3EFE4] border-[#D8CEB8] text-[#4A4031] font-semibold'
+                      : 'bg-[#F5F2EB] border-[#E2D8C0] text-[#8B7D65] font-semibold'
+                  }`}
+                  title={remainingDraws > 0 ? `還可重抽 ${remainingDraws} 次` : '分享或邀請好友解鎖重抽'}
                 >
                   <RefreshCw className="w-4 h-4" />
-                  再抽
+                  {remainingDraws > 0 ? `再抽 (${remainingDraws})` : '已用完'}
                 </button>
+              </div>
+
+              {/* Draw Quota & Friend Invite Feedback Strip */}
+              <div className="rounded-xl bg-[#F8F4EA] border border-[#E5DEC9] px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#5C4E38]">
+                <span className="font-bold">
+                  🎟️ 今日剩餘重抽：<strong className="text-[#0F4C3A]">{remainingDraws} 次</strong>
+                </span>
+                <span>
+                  分享首抽 {draw.shareBonus ? '✅ +1' : '⬜ +1'} ・ 好友點擊集氣{' '}
+                  <strong className="text-[#B45309]">{Math.min(3, friendCount)}/3 位</strong>
+                </span>
               </div>
 
               {/* Zero-Blob Social Share Strip (LINE / Threads / Copy / Native Share) */}
               <div className="pt-2 border-t border-[#EAE2CE] flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#6B5B3E]">一鍵分享今日運勢：</span>
+                <span className="text-[11px] font-bold text-[#6B5B3E]">
+                  邀請好友點連結集氣（+1 抽）：
+                </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <a
                     href={`https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={unlockShareBonus}
                     className="inline-flex items-center gap-1 rounded-lg bg-[#06C755] hover:brightness-95 px-2.5 py-1 text-[11px] font-black text-white transition"
                   >
                     LINE
@@ -623,21 +728,28 @@ export default function LuckyNutModal({ onClose, onOpenRealm, onToast }) {
                     href={`https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={unlockShareBonus}
                     className="inline-flex items-center gap-1 rounded-lg bg-[#16201F] hover:opacity-90 px-2.5 py-1 text-[11px] font-black text-white transition"
                   >
                     Threads
                   </a>
                   <button
                     type="button"
-                    onClick={handleCopyText}
+                    onClick={() => {
+                      handleCopyText();
+                      unlockShareBonus();
+                    }}
                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D8CEB8] hover:bg-[#F3EFE4] px-2.5 py-1 text-[11px] font-bold text-[#4A4031] transition cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
-                    複製文案
+                    複製邀請連結
                   </button>
                   <button
                     type="button"
-                    onClick={handleNativeShare}
+                    onClick={() => {
+                      handleNativeShare();
+                      unlockShareBonus();
+                    }}
                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D8CEB8] hover:bg-[#F3EFE4] px-2.5 py-1 text-[11px] font-bold text-[#4A4031] transition cursor-pointer"
                   >
                     <Share2 className="w-3 h-3" />

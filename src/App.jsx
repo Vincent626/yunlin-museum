@@ -38,7 +38,7 @@ import AboutModal from './components/AboutModal';
 import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
-import LuckyNutModal, { getTodayLuckySummary } from './components/LuckyNutModal';
+import LuckyNutModal, { getTodayLuckySummary, getOrCreateVisitorId } from './components/LuckyNutModal';
 import TransitTimelinePanel from './components/TransitTimelinePanel';
 import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
@@ -125,6 +125,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [helpedInviter, setHelpedInviter] = useState(false);
   const [luckySummary, setLuckySummary] = useState(() => getTodayLuckySummary());
   const [luckyNutOpen, setLuckyNutOpen] = useState(() => {
     try {
@@ -166,6 +167,37 @@ export default function App() {
   const [mapTransitLoading, setMapTransitLoading] = useState(false);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const inviterId = (params.get('invite') || '').trim();
+      if (!inviterId) return;
+      const helperId = getOrCreateVisitorId();
+      params.delete('invite');
+      const cleanSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+      if (inviterId === helperId) return;
+
+      fetch('/api/lucky-invite', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ inviterId, helperId })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.ok) {
+            setHelpedInviter(true);
+            setLuckyNutOpen(true);
+            showToast('🎁 你已成功幫好友集氣 +1 抽！');
+          }
+        })
+        .catch(() => {});
+    } catch {
+      // ignore invalid URL
+    }
+  }, []);
 
   useEffect(() => {
     if (!showTransitLayer) return;
@@ -1232,8 +1264,10 @@ export default function App() {
       {/* Lucky Nut Daily Oracle Modal */}
       {luckyNutOpen && (
         <LuckyNutModal
+          helpedInviter={helpedInviter}
           onClose={() => {
             setLuckyNutOpen(false);
+            setHelpedInviter(false);
             setLuckySummary(getTodayLuckySummary());
           }}
           onOpenRealm={(realmId) => {
