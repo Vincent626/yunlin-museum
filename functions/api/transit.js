@@ -302,13 +302,24 @@ function buildFallbackPayload(stationKey) {
   };
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchTdx(url, headers) {
+  let res = await fetch(url, { headers });
+  if (res.status === 429) {
+    await sleep(320);
+    res = await fetch(url, { headers });
+  }
+  return res;
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const rawStation = (url.searchParams.get('station') || 'douliu').toLowerCase();
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v3?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v4?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
@@ -325,27 +336,34 @@ export async function onRequestGet({ request, env }) {
   const today = getTaipeiDate();
 
   try {
-    const [traLiveRes, traDayRes, busRes, thsrRes, busStatic, busGpsRes] = await Promise.allSettled([
-      fetch(
-        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
-        { headers }
-      ),
-      fetch(
-        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/DailyTrainTimetable/Station/${traInfo.id}/${today}?%24format=JSON`,
-        { headers }
-      ),
-      fetch(
+    // Wave 1: Bus live ETA + Bus live GPS + cached static route stops
+    const [busRes, busGpsRes, busStatic] = await Promise.allSettled([
+      fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v2/Bus/EstimatedTimeOfArrival/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
-        { headers }
+        headers
       ),
-      fetch(
-        `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
-        { headers }
-      ),
-      fetchBusStaticData(headers),
-      fetch(
+      fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v2/Bus/RealTimeByFrequency/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
-        { headers }
+        headers
+      ),
+      fetchBusStaticData(headers)
+    ]);
+
+    await sleep(180);
+
+    // Wave 2: Rail live board & daily timetables
+    const [traLiveRes, traDayRes, thsrRes] = await Promise.allSettled([
+      fetchTdx(
+        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
+        headers
+      ),
+      fetchTdx(
+        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/DailyTrainTimetable/Station/${traInfo.id}/${today}?%24format=JSON`,
+        headers
+      ),
+      fetchTdx(
+        `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
+        headers
       )
     ]);
 
