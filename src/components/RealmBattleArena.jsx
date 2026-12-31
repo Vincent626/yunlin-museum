@@ -131,13 +131,13 @@ export default function RealmBattleArena({ onOpenRealm }) {
             </span>
             <div>
               <h2 className="text-base sm:text-lg font-black leading-tight flex items-center gap-2">
-                <span>六境線上應援戰況台</span>
+                <span>雲東・雲中・雲西｜線上應援戰況台</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B] px-2 py-0.5 text-[10px] font-black text-white">
                   <Radio className="h-3 w-3 animate-pulse" /> 場外直播中
                 </span>
               </h2>
               <p className="text-[11px] text-emerald-100/85">
-                外縣市也能一起應援！第 4–6 名自動開啟「×2 逆襲加倍」，每天重新計分拼輸贏
+                文化維持六境、對戰採三大聯軍！外縣市也能連點應援，落後隊自動開啟「×2 逆襲加倍」
               </p>
             </div>
           </div>
@@ -156,6 +156,71 @@ export default function RealmBattleArena({ onOpenRealm }) {
             </button>
           </div>
         </div>
+
+        {/* Top 3-Alliance GVG Standings Strip */}
+        {(() => {
+          const defaultAlliances = [
+            { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'], score: 0, rank: 1, underdogBonus: false },
+            { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'], score: 0, rank: 2, underdogBonus: false },
+            { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'], score: 0, rank: 3, underdogBonus: true }
+          ];
+          const alliances = Array.isArray(battle?.alliances) && battle.alliances.length > 0 ? battle.alliances : defaultAlliances;
+          const pendingPts = pendingTaps * (isUnderdog ? 2 : 1);
+          return (
+            <div className="px-5 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {alliances.map((a) => {
+                const isMyAlliance = a.realms.includes(myRealmId);
+                const total = a.score + (isMyAlliance ? pendingPts : 0);
+                const icon = a.id === 'yundong' ? '⛰️' : a.id === 'yunzhong' ? '🌾' : '🌊';
+                return (
+                  <div
+                    key={a.id}
+                    className={`rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                      isMyAlliance
+                        ? 'bg-[#FFF8E7] border-[#E79A2E]'
+                        : 'bg-white border-[#DCE5E3]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-black text-[#16201F]">
+                          {a.rank === 1 ? '👑 ' : `#${a.rank} `}
+                          {icon} {a.name}
+                        </span>
+                        {a.underdogBonus && (
+                          <span className="rounded-full bg-[#FEE2E2] px-1.5 py-0.5 text-[9px] font-black text-[#B33A2B]">
+                            ×2
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] font-semibold text-[#5A6B69] truncate">
+                        {a.subtitle}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex -space-x-2">
+                        {a.realms.map((rid) => {
+                          const nut = nutByRealm[rid];
+                          return nut ? (
+                            <img
+                              key={rid}
+                              src={nut.img}
+                              alt={nut.name}
+                              className="h-7 w-7 rounded-full bg-[#F5F9F8] border border-white object-contain"
+                            />
+                          ) : null;
+                        })}
+                      </div>
+                      <span className="text-xs font-black text-[#085A53] tabular-nums">
+                        {total.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* Main Grid: Left Live Standings, Right Tap-to-Cheer Arena */}
         <div className="p-5 grid grid-cols-1 lg:grid-cols-[1.25fr_0.95fr] gap-5 items-center">

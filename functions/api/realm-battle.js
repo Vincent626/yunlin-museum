@@ -2,6 +2,12 @@ import { json } from './_lib/auth.js';
 
 const REALM_IDS = ['yun', 'lin', 'xi', 'hai', 'tian', 'miao'];
 
+const ALLIANCES = [
+  { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'] },
+  { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'] },
+  { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'] }
+];
+
 function getTaipeiDate() {
   const fmt = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Taipei',
@@ -71,10 +77,23 @@ async function loadLeaderboard(db, date) {
     item.underdogBonus = idx >= 3; // Ranks 4-6 get 2x comeback buff
   });
 
+  const alliances = ALLIANCES.map((a) => {
+    const score = a.realms.reduce((s, rid) => s + (byId[rid]?.score || 0), 0);
+    const cheersCount = a.realms.reduce((s, rid) => s + (byId[rid]?.cheersCount || 0), 0);
+    return { ...a, score, cheersCount };
+  })
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .map((a, idx) => ({
+      ...a,
+      rank: idx + 1,
+      underdogBonus: idx === 2 // 3rd place alliance gets 2x comeback buff
+    }));
+
   return {
     ok: true,
     date,
     totalScore: ranked.reduce((sum, r) => sum + r.score, 0),
+    alliances,
     leaderboard: ranked,
     feed: feedRes?.results || []
   };
