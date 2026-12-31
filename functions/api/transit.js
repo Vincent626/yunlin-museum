@@ -37,10 +37,10 @@ const BUS_ROUTES_META = {
 // Map real bus stop keywords to 6 Realms & 20 Towns so riders can jump straight to missions
 const STOP_REALM_HINTS = [
   { keywords: ['高鐵雲林', '雲林高鐵'], realmId: 'tian', townId: 'huwei', label: '田境・高鐵門戶' },
-  { keywords: ['布袋戲', '虎尾', '糖廠', '農博', '毛巾'], realmId: 'tian', townId: 'huwei', label: '田境・虎尾任務' },
+  { keywords: ['持法媽祖', '頂溪', '布袋戲', '虎尾', '糖廠', '農博', '毛巾'], realmId: 'tian', townId: 'huwei', label: '田境・虎尾任務' },
   { keywords: ['斗六火車站', '斗六車站', '斗六轉運', '雲林科技大學', '雲科大', '行啟', '太平老街'], realmId: 'lin', townId: 'douliu', label: '林境・斗六任務' },
   { keywords: ['綠色隧道', '古坑', '劍湖山', '華山', '荷苞', '草嶺'], realmId: 'yun', townId: 'gukeng', label: '雲境・古坑任務' },
-  { keywords: ['北港', '朝天宮', '媽祖'], realmId: 'miao', townId: 'beigang', label: '廟境・北港任務' },
+  { keywords: ['北港', '朝天宮'], realmId: 'miao', townId: 'beigang', label: '廟境・北港任務' },
   { keywords: ['西螺'], realmId: 'xi', townId: 'xiluo', label: '溪境・西螺任務' },
   { keywords: ['三條崙', '四湖', '海清宮', '台西', '口湖', '麥寮'], realmId: 'hai', townId: 'sihu', label: '海境・海線任務' },
   { keywords: ['斗南', '他里霧'], realmId: 'tian', townId: 'dounan', label: '田境・斗南任務' },
@@ -308,7 +308,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v2?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v3?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
