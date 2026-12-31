@@ -38,6 +38,7 @@ import AboutModal from './components/AboutModal';
 import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
+import LuckyNutModal from './components/LuckyNutModal';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
 
@@ -121,6 +122,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [luckyNutOpen, setLuckyNutOpen] = useState(false);
   const [spotApplyOpen, setSpotApplyOpen] = useState(false);
   const [adminSpotsOpen, setAdminSpotsOpen] = useState(false);
   const [heroNutId, setHeroNutId] = useState('peanut');
@@ -925,6 +927,14 @@ export default function App() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={() => setLuckyNutOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F2D29B] bg-gradient-to-r from-[#FFF8E7] to-[#FEF3C7] px-3.5 py-1.5 text-xs font-extrabold text-[#9A5D12] shadow-xs hover:brightness-95 transition cursor-pointer mr-1"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
+                    <span>今日幸運堅果</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => scrollSlider(-1)}
                     aria-label="上一張"
                     className="grid h-9 w-9 place-items-center rounded-full border border-[#DCE5E3] bg-white text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
@@ -1222,6 +1232,18 @@ export default function App() {
                 if (Array.isArray(data?.mapSpots)) setMapSpots(data.mapSpots);
               })
               .catch(() => {});
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Lucky Nut Daily Oracle Modal */}
+      {luckyNutOpen && (
+        <LuckyNutModal
+          onClose={() => setLuckyNutOpen(false)}
+          onOpenRealm={(realmId) => {
+            setInitialTownId(null);
+            setActiveRealmId(realmId);
           }}
           onToast={showToast}
         />
