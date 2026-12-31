@@ -16,6 +16,7 @@ export default function Yunlin2DMap({
   onSelectBus
 }) {
   const [hoveredRealmId, setHoveredRealmId] = useState(null);
+  const [hoveredBusKey, setHoveredBusKey] = useState(null);
 
   const routes = [
     ['hai', 'miao'],
@@ -264,80 +265,93 @@ export default function Yunlin2DMap({
             </animateMotion>
           </g>
 
-          {/* Animated Mini Y01 Shuttle Bus */}
-          <g>
-            <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#0D9488" stroke="#FFFFFF" strokeWidth="1.2" />
-            <animateMotion dur="8.5s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#transit-path-y01" />
-            </animateMotion>
-          </g>
+          {/* Animated Mini Y01 Shuttle Bus (only when no live Y01 GPS buses) */}
+          {!liveBuses.some((b) => b.routeId === 'Y01') && (
+            <g>
+              <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#0D9488" stroke="#FFFFFF" strokeWidth="1.2" />
+              <animateMotion dur="8.5s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#transit-path-y01" />
+              </animateMotion>
+            </g>
+          )}
 
-          {/* Animated Mini Y02 Coastal Shuttle Bus */}
-          <g>
-            <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#DB2777" stroke="#FFFFFF" strokeWidth="1.2" />
-            <animateMotion dur="17s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#transit-path-y02" />
-            </animateMotion>
-          </g>
-          {/* Live TDX GPS Moving Golden Chest Bus Markers */}
+          {/* Animated Mini Y02 Coastal Shuttle Bus (only when no live Y02 GPS buses) */}
+          {!liveBuses.some((b) => b.routeId === 'Y02') && (
+            <g>
+              <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#DB2777" stroke="#FFFFFF" strokeWidth="1.2" />
+              <animateMotion dur="17s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#transit-path-y02" />
+              </animateMotion>
+            </g>
+          )}
+
+          {/* Live TDX GPS Moving Golden Chest Bus Markers (compact dots; plate tag shown on hover) */}
           {liveBuses
-            .filter((b) => b.lat != null && b.lon != null)
+            .filter(
+              (b) =>
+                b.lat != null &&
+                b.lon != null &&
+                (!activeBusRoute || activeBusRoute === 'rail' || activeBusRoute === b.routeId)
+            )
             .map((b, idx) => {
               const bx = Math.max(210, Math.min(810, 165 + (Number(b.lon) - 120.18) * 1300));
               const by = Math.max(95, Math.min(365, 140 + (23.77 - Number(b.lat)) * 950));
+              const busKey = `${b.routeId}-${b.plateNumb}-${idx}`;
               const isActive = activeBusRoute === b.routeId;
+              const isHovered = hoveredBusKey === busKey;
               const routeColor =
                 b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
               const tag = `${b.routeId} ${b.plateNumb}`;
               const tagW = Math.max(66, tag.length * 6.4 + 14);
               return (
                 <g
-                  key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
+                  key={`live-bus-${busKey}`}
                   transform={`translate(${bx}, ${by})`}
                   onClick={() => onSelectBus?.(b)}
+                  onMouseEnter={() => setHoveredBusKey(busKey)}
+                  onMouseLeave={() => setHoveredBusKey((cur) => (cur === busKey ? null : cur))}
                   className="cursor-pointer outline-none"
                   role="button"
                   tabIndex={0}
                   aria-label={`即時公車 ${b.routeId} 車號 ${b.plateNumb}`}
                 >
-                  <circle cx="0" cy="0" r="14" fill="#F59E0B" opacity="0.28">
-                    <animate attributeName="r" values="10;20;10" dur="2.2s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.45;0.08;0.45" dur="2.2s" repeatCount="indefinite" />
+                  <circle cx="0" cy="0" r="11" fill="#F59E0B" opacity="0.24">
+                    <animate attributeName="r" values="8;15;8" dur="2.4s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.38;0.06;0.38" dur="2.4s" repeatCount="indefinite" />
                   </circle>
                   <circle
                     cx="0"
                     cy="0"
-                    r={isActive ? 9 : 7.5}
-                    fill="#F59E0B"
-                    stroke="#FFFFFF"
+                    r={isActive || isHovered ? 7.5 : 6}
+                    fill={routeColor}
+                    stroke="#FEF08A"
                     strokeWidth="2"
                   />
-                  <text x="0" y="3.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#FFFFFF">
-                    車
-                  </text>
-                  <g transform={`translate(${-tagW / 2}, -25)`}>
-                    <rect
-                      x="0"
-                      y="0"
-                      width={tagW}
-                      height="16"
-                      rx="8"
-                      fill={isActive ? routeColor : '#16201F'}
-                      stroke="#FDE68A"
-                      strokeWidth="1.2"
-                      opacity="0.94"
-                    />
-                    <text
-                      x={tagW / 2}
-                      y="11"
-                      textAnchor="middle"
-                      fontSize="8.5"
-                      fontWeight="800"
-                      fill="#FFFFFF"
-                    >
-                      {tag}
-                    </text>
-                  </g>
+                  {isHovered && (
+                    <g transform={`translate(${-tagW / 2}, -24)`} className="pointer-events-none">
+                      <rect
+                        x="0"
+                        y="0"
+                        width={tagW}
+                        height="16"
+                        rx="8"
+                        fill="#16201F"
+                        stroke="#FDE68A"
+                        strokeWidth="1.2"
+                        opacity="0.96"
+                      />
+                      <text
+                        x={tagW / 2}
+                        y="11"
+                        textAnchor="middle"
+                        fontSize="8.5"
+                        fontWeight="800"
+                        fill="#FFFFFF"
+                      >
+                        {tag}
+                      </text>
+                    </g>
+                  )}
                 </g>
               );
             })}
