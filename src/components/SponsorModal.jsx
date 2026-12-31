@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Coffee, QrCode, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { X, Coffee, QrCode, HeartHandshake, ShieldCheck, Download } from 'lucide-react';
 
 export default function SponsorModal({ onClose }) {
   const [showQr, setShowQr] = useState(false);
@@ -36,15 +36,30 @@ export default function SponsorModal({ onClose }) {
 
         <div className="p-5 text-center space-y-3.5">
           {showQr ? (
-            <div className="rounded-2xl bg-white border border-[#DCE5E3] p-4 shadow-xs space-y-2">
+            <div className="rounded-2xl bg-white border border-[#DCE5E3] p-4 shadow-xs space-y-2.5">
               <img
                 src="/sponsor-twqr.jpg"
                 alt="TWQR 掃碼贊助"
                 className="mx-auto w-56 h-56 object-contain rounded-xl"
               />
-              <p className="text-[11px] font-bold text-[#4A5E5B]">
-                請使用銀行 App 或台灣 Pay 掃描 TWQR（免手續費）
+              <p className="text-[11px] font-bold text-[#085A53]">
+                💻 電腦版：用銀行 App／台灣 Pay 直接掃描（0 手續費）
               </p>
+              <div className="rounded-xl bg-[#F5F9F8] border border-[#DCE5E3] px-3 py-2 text-[11px] text-[#4A5E5B] text-left leading-relaxed">
+                <strong>📱 手機版怎麼掃？</strong>
+                <br />
+                1. <strong>長按上方圖片儲存</strong>（或點下方儲存鈕）
+                <br />
+                2. 打開 <strong>銀行 App／台灣 Pay／全支付</strong> → 點「掃碼」→ 選 <strong>「從相簿讀取」</strong> 即可！
+              </div>
+              <a
+                href="/sponsor-twqr.jpg"
+                download="yunlin-museum-twqr.jpg"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#085A53] hover:bg-[#053F3A] py-2 text-xs font-black text-white transition"
+              >
+                <Download className="h-3.5 w-3.5" />
+                儲存 TWQR 圖片
+              </a>
             </div>
           ) : (
             <div className="rounded-2xl bg-white border border-[#DCE5E3] p-5 space-y-3 shadow-xs">
