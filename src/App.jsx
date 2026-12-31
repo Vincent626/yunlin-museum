@@ -39,6 +39,7 @@ import BlessingEmaSection from './components/BlessingEmaSection';
 import BetaNoticeModal from './components/BetaNoticeModal';
 import PeanutAgentWidget from './components/PeanutAgentWidget';
 import LuckyNutModal from './components/LuckyNutModal';
+import TransitTimelinePanel from './components/TransitTimelinePanel';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
 
@@ -840,73 +841,17 @@ export default function App() {
                       )}
                     </div>
 
-                    {/* Live TDX Dynamic Feed Strip */}
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6ECEA] text-[11px]">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-black ${
-                          mapTransit?.source === 'tdx_live'
-                            ? 'bg-[#E4F4EA] text-[#12703C]'
-                            : 'bg-[#FEF5E6] text-[#A85F00]'
-                        }`}
-                      >
-                        <Sparkles className="h-3 w-3" />
-                        {mapTransitLoading ? 'TDX 同步中…' : mapTransit?.source === 'tdx_live' ? 'TDX 即時動態' : '轉乘參考'}
-                      </span>
-
-                      {selectedStation?.type === 'hsr' ? (
-                        <>
-                          {mapTransit?.thsr?.north?.[0] && (
-                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
-                              高鐵北上：{mapTransit.thsr.north[0].time}（{mapTransit.thsr.north[0].trainNo} 往{mapTransit.thsr.north[0].dest}）
-                            </span>
-                          )}
-                          {mapTransit?.thsr?.south?.[0] && (
-                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
-                              高鐵南下：{mapTransit.thsr.south[0].time}（{mapTransit.thsr.south[0].trainNo} 往{mapTransit.thsr.south[0].dest}）
-                            </span>
-                          )}
-                          {mapTransit?.bus201?.toDouliu?.statusText && (
-                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
-                              201 快捷往斗六：{mapTransit.bus201.toDouliu.statusText}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          {mapTransit?.tra?.north?.[0] && (
-                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
-                              {mapTransit.tra.stationName}北上：{mapTransit.tra.north[0].time} {mapTransit.tra.north[0].type}
-                              {mapTransit.tra.north[0].delay > 0 ? ` (+${mapTransit.tra.north[0].delay}分)` : ''}
-                            </span>
-                          )}
-                          {mapTransit?.tra?.south?.[0] && (
-                            <span className="rounded-lg bg-white border border-[#BFDBFE] px-2.5 py-1 font-bold text-[#1D4ED8]">
-                              {mapTransit.tra.stationName}南下：{mapTransit.tra.south[0].time} {mapTransit.tra.south[0].type}
-                              {mapTransit.tra.south[0].delay > 0 ? ` (+${mapTransit.tra.south[0].delay}分)` : ''}
-                            </span>
-                          )}
-                          {(!selectedStation || selectedStation.id === 'tra-douliu') && mapTransit?.bus201?.toThsr?.statusText && (
-                            <span className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#085A53]">
-                              201 往高鐵：{mapTransit.bus201.toThsr.statusText}
-                            </span>
-                          )}
-                          {!selectedStation && mapTransit?.thsr?.north?.[0] && (
-                            <span className="rounded-lg bg-white border border-[#F3D9A6] px-2.5 py-1 font-bold text-[#9A5D12]">
-                              高鐵雲林北上：{mapTransit.thsr.north[0].time}
-                            </span>
-                          )}
-                        </>
-                      )}
-
-                      {(mapTransit?.shuttles || []).map((sh) => (
-                        <span
-                          key={sh.id}
-                          className="rounded-lg bg-white border border-[#DCE5E3] px-2.5 py-1 font-bold text-[#16201F]"
-                        >
-                          {sh.id}：{sh.next?.statusText || '每日行駛'}
-                        </span>
-                      ))}
-                    </div>
+                    {/* Live TDX Dynamic Feed + Real Bus Stops Timeline */}
+                    <TransitTimelinePanel
+                      transit={mapTransit}
+                      loading={mapTransitLoading}
+                      selectedStation={selectedStation}
+                      onSelectStation={(st) => setSelectedStation(st)}
+                      onOpenTown={(realmId, townId) => {
+                        setInitialTownId(townId);
+                        setActiveRealmId(realmId);
+                      }}
+                    />
                   </div>
                 )}
               </div>

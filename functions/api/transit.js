@@ -10,6 +10,54 @@ const TRA_STATIONS = {
 
 const THSR_YUNLIN_ID = '1047';
 
+const BUS_ROUTES_META = {
+  '201': {
+    id: '201',
+    name: '201 高鐵快捷公車',
+    operator: '統聯客運',
+    note: '高鐵雲林站 ⇄ 臺鐵斗六火車站 ⇄ 雲科大（適用雲林 TPASS）',
+    dirLabels: { 0: '往 斗六／雲科大', 1: '往 高鐵雲林站' }
+  },
+  Y01: {
+    id: 'Y01',
+    name: '台灣好行 Y01 斗六古坑線',
+    operator: '嘉義客運',
+    note: '斗六火車站 ⇄ 綠色隧道 ⇄ 劍湖山 ⇄ 華山咖啡大街',
+    dirLabels: { 0: '去程（往 華山）', 1: '返程（往 斗六）' }
+  },
+  Y02: {
+    id: 'Y02',
+    name: '台灣好行 Y02 北港虎尾線',
+    operator: '台西客運',
+    note: '斗六 ⇄ 高鐵雲林站 ⇄ 虎尾 ⇄ 北港朝天宮',
+    dirLabels: { 0: '去程（往 北港）', 1: '返程（往 斗六／高鐵）' }
+  }
+};
+
+// Map real bus stop keywords to 6 Realms & 20 Towns so riders can jump straight to missions
+const STOP_REALM_HINTS = [
+  { keywords: ['高鐵雲林', '雲林高鐵'], realmId: 'tian', townId: 'huwei', label: '田境・高鐵門戶' },
+  { keywords: ['布袋戲', '虎尾', '糖廠', '農博', '毛巾'], realmId: 'tian', townId: 'huwei', label: '田境・虎尾任務' },
+  { keywords: ['斗六火車站', '斗六車站', '斗六轉運', '雲林科技大學', '雲科大', '行啟', '太平老街'], realmId: 'lin', townId: 'douliu', label: '林境・斗六任務' },
+  { keywords: ['綠色隧道', '古坑', '劍湖山', '華山', '荷苞', '草嶺'], realmId: 'yun', townId: 'gukeng', label: '雲境・古坑任務' },
+  { keywords: ['北港', '朝天宮', '媽祖'], realmId: 'miao', townId: 'beigang', label: '廟境・北港任務' },
+  { keywords: ['西螺'], realmId: 'xi', townId: 'xiluo', label: '溪境・西螺任務' },
+  { keywords: ['三條崙', '四湖', '海清宮', '台西', '口湖', '麥寮'], realmId: 'hai', townId: 'sihu', label: '海境・海線任務' },
+  { keywords: ['斗南', '他里霧'], realmId: 'tian', townId: 'dounan', label: '田境・斗南任務' },
+  { keywords: ['林內'], realmId: 'yun', townId: 'linnei', label: '雲境・林內任務' },
+  { keywords: ['土庫'], realmId: 'tian', townId: 'tuku', label: '田境・土庫任務' },
+  { keywords: ['元長'], realmId: 'tian', townId: 'yuanchang', label: '田境・元長任務' }
+];
+
+function matchStopRealmHint(stopName = '') {
+  for (const h of STOP_REALM_HINTS) {
+    if (h.keywords.some((kw) => stopName.includes(kw))) {
+      return { realmId: h.realmId, townId: h.townId, label: h.label };
+    }
+  }
+  return null;
+}
+
 function getTaipeiNowHHMM() {
   const fmt = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Taipei',
@@ -76,6 +124,47 @@ async function getTdxToken(env) {
   return data.access_token;
 }
 
+async function fetchBusStaticData(headers) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const staticKey = new Request('https://tdx-bus-static.internal/yunlin-v2');
+  if (cache) {
+    const hit = await cache.match(staticKey);
+    if (hit) {
+      const parsed = await hit.json().catch(() => null);
+      if (parsed) return parsed;
+    }
+  }
+
+  const filter = encodeURIComponent(
+    "RouteName/Zh_tw eq '201' or RouteName/Zh_tw eq 'Y01' or RouteName/Zh_tw eq 'Y02'"
+  );
+  const [stopsRes, schedRes] = await Promise.allSettled([
+    fetch(`https://tdx.transportdata.tw/api/basic/v2/Bus/StopOfRoute/City/YunlinCounty?%24filter=${filter}&%24format=JSON`, {
+      headers
+    }),
+    fetch(`https://tdx.transportdata.tw/api/basic/v2/Bus/Schedule/City/YunlinCounty?%24filter=${filter}&%24format=JSON`, {
+      headers
+    })
+  ]);
+
+  const stopOfRoute = stopsRes.status === 'fulfilled' && stopsRes.value.ok ? await stopsRes.value.json().catch(() => []) : [];
+  const schedule = schedRes.status === 'fulfilled' && schedRes.value.ok ? await schedRes.value.json().catch(() => []) : [];
+  const bundle = {
+    stopOfRoute: Array.isArray(stopOfRoute) ? stopOfRoute : [],
+    schedule: Array.isArray(schedule) ? schedule : []
+  };
+
+  if (cache && bundle.stopOfRoute.length > 0) {
+    await cache.put(
+      staticKey,
+      new Response(JSON.stringify(bundle), {
+        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' }
+      })
+    );
+  }
+  return bundle;
+}
+
 function formatBusEta(stop) {
   if (!stop) return null;
   const status = Number(stop.StopStatus);
@@ -94,6 +183,90 @@ function formatBusEta(stop) {
     mins: null,
     statusText: map[status] || '暫無動態',
     status: 'idle'
+  };
+}
+
+function findNextScheduledDeparture(scheduleList, routeId, direction, stopName, nowHHMM) {
+  const matching = scheduleList.filter(
+    (s) => s.RouteName?.Zh_tw === routeId && Number(s.Direction) === Number(direction)
+  );
+  const times = [];
+  for (const routeSched of matching) {
+    const timetables = Array.isArray(routeSched.Timetables) ? routeSched.Timetables : [];
+    for (const tt of timetables) {
+      const stopTimes = Array.isArray(tt.StopTimes) ? tt.StopTimes : [];
+      const st =
+        stopTimes.find((x) => (x.StopName?.Zh_tw || '') === stopName) ||
+        stopTimes[0];
+      const dep = String(st?.DepartureTime || st?.ArrivalTime || '').slice(0, 5);
+      if (dep && dep >= nowHHMM) times.push(dep);
+    }
+  }
+  times.sort();
+  return times[0] || null;
+}
+
+function buildRouteDirections(routeId, stopOfRouteList, etaList, scheduleList, nowHHMM) {
+  const meta = BUS_ROUTES_META[routeId];
+  const etaForRoute = etaList.filter((e) => e.RouteName?.Zh_tw === routeId);
+  const routeDefs = stopOfRouteList.filter((r) => r.RouteName?.Zh_tw === routeId);
+
+  const directions = {};
+  [0, 1].forEach((dir) => {
+    const def = routeDefs.find((r) => Number(r.Direction) === dir);
+    const rawStops = Array.isArray(def?.Stops)
+      ? [...def.Stops].sort((a, b) => Number(a.StopSequence) - Number(b.StopSequence))
+      : [];
+
+    // Fallback to ETA list if StopOfRoute wasn't returned for this direction
+    const sourceStops =
+      rawStops.length > 0
+        ? rawStops
+        : etaForRoute
+            .filter((e) => Number(e.Direction) === dir)
+            .sort((a, b) => Number(a.StopSequence || 0) - Number(b.StopSequence || 0));
+
+    const stops = sourceStops.map((s, idx) => {
+      const sName = s.StopName?.Zh_tw || '';
+      const etaMatch =
+        etaForRoute.find((e) => Number(e.Direction) === dir && s.StopUID && e.StopUID === s.StopUID) ||
+        etaForRoute.find((e) => Number(e.Direction) === dir && (e.StopName?.Zh_tw || '') === sName);
+
+      const etaInfo = formatBusEta(etaMatch || (s.StopStatus != null ? s : null));
+      let nextSchedule = null;
+      if (!etaInfo || etaInfo.status !== 'live') {
+        nextSchedule = findNextScheduledDeparture(scheduleList, routeId, dir, sName, nowHHMM);
+      }
+
+      const lat = s.StopPosition?.PositionLat ?? null;
+      const lon = s.StopPosition?.PositionLon ?? null;
+
+      return {
+        seq: Number(s.StopSequence || idx + 1),
+        stopUid: s.StopUID || `${routeId}-${dir}-${idx}`,
+        name: sName,
+        lat,
+        lon,
+        mins: etaInfo?.mins ?? null,
+        status: etaInfo?.status || 'idle',
+        statusText: etaInfo?.statusText || '暫無動態',
+        nextSchedule,
+        realmHint: matchStopRealmHint(sName)
+      };
+    });
+
+    directions[dir] = {
+      label: meta.dirLabels[dir] || (dir === 0 ? '去程' : '返程'),
+      stops
+    };
+  });
+
+  return {
+    id: routeId,
+    name: meta.name,
+    operator: meta.operator,
+    note: meta.note,
+    directions
   };
 }
 
@@ -120,6 +293,7 @@ function buildFallbackPayload(stationKey) {
       { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: null },
       { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: null }
     ],
+    busRoutes: {},
     thsr: {
       stationName: '高鐵雲林站',
       north: [],
@@ -134,7 +308,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v1?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v2?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
@@ -151,7 +325,7 @@ export async function onRequestGet({ request, env }) {
   const today = getTaipeiDate();
 
   try {
-    const [traLiveRes, traDayRes, busRes, thsrRes] = await Promise.allSettled([
+    const [traLiveRes, traDayRes, busRes, thsrRes, busStatic] = await Promise.allSettled([
       fetch(
         `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
         { headers }
@@ -167,7 +341,8 @@ export async function onRequestGet({ request, env }) {
       fetch(
         `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
         { headers }
-      )
+      ),
+      fetchBusStaticData(headers)
     ]);
 
     // 1. Parse TRA (prefer LiveBoard delays, supplement with DailyTimetable upcoming)
@@ -214,39 +389,43 @@ export async function onRequestGet({ request, env }) {
     const traNorth = liveTrains.filter((t) => t.direction === 0).slice(0, 3);
     const traSouth = liveTrains.filter((t) => t.direction === 1).slice(0, 3);
 
-    // 2. Parse Bus (201, Y01, Y02)
+    // 2. Parse Bus (201, Y01, Y02) summary + full ordered real stops
     let bus201ToDouliu = null;
     let bus201ToThsr = null;
     let y01Next = null;
     let y02Next = null;
+    const etaStops = busRes.status === 'fulfilled' && busRes.value.ok ? await busRes.value.json().catch(() => []) : [];
+    const safeEta = Array.isArray(etaStops) ? etaStops : [];
+    const staticBundle = busStatic.status === 'fulfilled' ? busStatic.value : { stopOfRoute: [], schedule: [] };
 
-    if (busRes.status === 'fulfilled' && busRes.value.ok) {
-      const stops = await busRes.value.json().catch(() => []);
-      if (Array.isArray(stops)) {
-        const r201 = stops.filter((s) => s.RouteName?.Zh_tw === '201');
-        // Direction 0: 高鐵雲林站 -> 斗六火車站 -> 雲科大
-        const thsrOrigin = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('高鐵雲林'));
-        const douliuFromThsr = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
-        // Direction 1: 雲科大 -> 斗六火車站 -> 高鐵雲林站
-        const douliuToThsr = r201.find((s) => s.Direction === 1 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
-        bus201ToDouliu = formatBusEta(thsrOrigin || douliuFromThsr);
-        bus201ToThsr = formatBusEta(douliuToThsr);
+    if (safeEta.length > 0) {
+      const r201 = safeEta.filter((s) => s.RouteName?.Zh_tw === '201');
+      const thsrOrigin = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('高鐵雲林'));
+      const douliuFromThsr = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
+      const douliuToThsr = r201.find((s) => s.Direction === 1 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
+      bus201ToDouliu = formatBusEta(thsrOrigin || douliuFromThsr);
+      bus201ToThsr = formatBusEta(douliuToThsr);
 
-        const y01Stops = stops.filter((s) => s.RouteName?.Zh_tw === 'Y01');
-        const y01Pick =
-          y01Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
-          y01Stops.find((s) => (s.StopName?.Zh_tw || '').includes('斗六')) ||
-          y01Stops[0];
-        y01Next = formatBusEta(y01Pick);
+      const y01Stops = safeEta.filter((s) => s.RouteName?.Zh_tw === 'Y01');
+      const y01Pick =
+        y01Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
+        y01Stops.find((s) => (s.StopName?.Zh_tw || '').includes('斗六')) ||
+        y01Stops[0];
+      y01Next = formatBusEta(y01Pick);
 
-        const y02Stops = stops.filter((s) => s.RouteName?.Zh_tw === 'Y02');
-        const y02Pick =
-          y02Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
-          y02Stops.find((s) => (s.StopName?.Zh_tw || '').includes('高鐵') || (s.StopName?.Zh_tw || '').includes('斗六')) ||
-          y02Stops[0];
-        y02Next = formatBusEta(y02Pick);
-      }
+      const y02Stops = safeEta.filter((s) => s.RouteName?.Zh_tw === 'Y02');
+      const y02Pick =
+        y02Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
+        y02Stops.find((s) => (s.StopName?.Zh_tw || '').includes('高鐵') || (s.StopName?.Zh_tw || '').includes('斗六')) ||
+        y02Stops[0];
+      y02Next = formatBusEta(y02Pick);
     }
+
+    const busRoutes = {
+      '201': buildRouteDirections('201', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
+      Y01: buildRouteDirections('Y01', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
+      Y02: buildRouteDirections('Y02', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM)
+    };
 
     // 3. Parse THSR Yunlin
     const thsrNorth = [];
@@ -290,6 +469,7 @@ export async function onRequestGet({ request, env }) {
         { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: y01Next },
         { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: y02Next }
       ],
+      busRoutes,
       thsr: {
         stationName: '高鐵雲林站',
         north: thsrNorth,
