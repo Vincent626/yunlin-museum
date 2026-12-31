@@ -42,6 +42,8 @@ import LuckyNutModal, { getTodayLuckySummary, getOrCreateVisitorId } from './com
 import TransitTimelinePanel from './components/TransitTimelinePanel';
 import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
+import SpotCheckinModal from './components/SpotCheckinModal';
+import { PUBLIC_SUPPLY_HUBS } from './data/supplyHubs';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
 
@@ -125,6 +127,8 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [supplyHubOpen, setSupplyHubOpen] = useState(false);
+  const [activeSupplySpot, setActiveSupplySpot] = useState(null);
   const [helpedInviter, setHelpedInviter] = useState(false);
   const [inviterNutId, setInviterNutId] = useState('');
   const [luckySummary, setLuckySummary] = useState(() => getTodayLuckySummary());
@@ -176,6 +180,18 @@ export default function App() {
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+      const spotParam = (params.get('spot') || '').trim();
+      if (spotParam) {
+        const matchedHub = PUBLIC_SUPPLY_HUBS.find((h) => h.id === spotParam);
+        params.delete('spot');
+        const cleanSearch = params.toString();
+        const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', nextUrl);
+        if (matchedHub) {
+          setActiveSupplySpot(matchedHub);
+          setSupplyHubOpen(true);
+        }
+      }
       const inviterId = (params.get('invite') || '').trim();
       const invNut = (params.get('nut') || '').trim();
       if (!inviterId) return;
@@ -826,6 +842,16 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => {
+                        setActiveSupplySpot(null);
+                        setSupplyHubOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#12703C] hover:border-[#12703C] hover:bg-[#E9F3F1] transition cursor-pointer"
+                    >
+                      <MapPin className="h-3.5 w-3.5" /> 問路店・補給站
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setTab('gifts')}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
                     >
@@ -1345,6 +1371,23 @@ export default function App() {
           }}
           onOpenRealm={(realmId) => {
             setInitialTownId(null);
+            setActiveRealmId(realmId);
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Public Supply Hubs & ?spot= NFC/QR Check-in Modal */}
+      {supplyHubOpen && (
+        <SpotCheckinModal
+          spot={activeSupplySpot}
+          onClose={() => {
+            setSupplyHubOpen(false);
+            setActiveSupplySpot(null);
+          }}
+          onSelectSpot={(hub) => setActiveSupplySpot(hub)}
+          onOpenTown={(realmId, townId) => {
+            setInitialTownId(townId);
             setActiveRealmId(realmId);
           }}
           onToast={showToast}
