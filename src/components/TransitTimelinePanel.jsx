@@ -1,5 +1,34 @@
-import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing } from 'lucide-react';
+import { useState } from 'react';
+import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
+
+const STOP_SUPPLY_KEY = 'yunlin_stop_supplies_v1';
+const NUT_COINS_KEY = 'yunlin_nut_coins_v1';
+const FACTION_KEY = 'yunlin_my_faction_v1';
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadTodayStopSupplies() {
+  const today = getTodayStr();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STOP_SUPPLY_KEY) || '{}');
+    if (raw?.date === today && Array.isArray(raw.stopUids)) return raw;
+  } catch {
+    // ignore
+  }
+  return { date: today, stopUids: [] };
+}
+
+function loadNutCoins() {
+  try {
+    return Math.max(0, Number(localStorage.getItem(NUT_COINS_KEY) || 0));
+  } catch {
+    return 0;
+  }
+}
 
 const BUS_TABS = [
   { id: '201', label: '201 高鐵快捷' },
@@ -19,8 +48,77 @@ export default function TransitTimelinePanel({
   onChangeBusDir,
   onRefresh,
   watchedStop = null,
-  onToggleWatchStop
+  onToggleWatchStop,
+  onToast
 }) {
+  const [supplyState, setSupplyState] = useState(() => loadTodayStopSupplies());
+  const [nutCoins, setNutCoins] = useState(() => loadNutCoins());
+
+  const handleClaimStopSupply = (stop) => {
+    const today = getTodayStr();
+    const cur = supplyState.date === today ? supplyState : { date: today, stopUids: [] };
+    if (cur.stopUids.includes(stop.stopUid)) {
+      onToast?.(`「${stop.name}」今天已經領過補給囉！`);
+      return;
+    }
+    if (cur.stopUids.length >= 5) {
+      onToast?.('今日 5 個站牌補給額度已領完，明天 00:00 重置！');
+      return;
+    }
+
+    const nextSupply = { date: today, stopUids: [...cur.stopUids, stop.stopUid] };
+    setSupplyState(nextSupply);
+    try {
+      localStorage.setItem(STOP_SUPPLY_KEY, JSON.stringify(nextSupply));
+    } catch {
+      // ignore
+    }
+
+    // Roll Nut Coin drop (zero-pay virtual coin; landmark stops have higher rate)
+    const isLandmark = Boolean(stop.realmHint);
+    const roll = Math.random();
+    let coinDrop = 0;
+    if (isLandmark) {
+      if (roll < 0.1) coinDrop = 10;
+      else if (roll < 0.75) coinDrop = 3 + Math.floor(Math.random() * 3); // 3~5
+    } else if (roll < 0.4) {
+      coinDrop = 1 + Math.floor(Math.random() * 3); // 1~3
+    }
+
+    if (coinDrop > 0) {
+      const nextCoins = nutCoins + coinDrop;
+      setNutCoins(nextCoins);
+      try {
+        localStorage.setItem(NUT_COINS_KEY, String(nextCoins));
+      } catch {
+        // ignore
+      }
+    }
+
+    // Boost player's faction by +5 in D1 Realm Battle Arena
+    let myRealm = 'tian';
+    try {
+      myRealm = localStorage.getItem(FACTION_KEY) || 'tian';
+    } catch {
+      // ignore
+    }
+    fetch('/api/realm-battle', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        realmId: myRealm,
+        delta: 5,
+        taps: 1,
+        sourceLabel: `${stop.name}站補給`
+      })
+    }).catch(() => {});
+
+    if (coinDrop > 0) {
+      onToast?.(`🎁【${stop.name}】補給成功！陣營 +5 分，幸運掉落 🪙 +${coinDrop} 堅果幣！`);
+    } else {
+      onToast?.(`🎁【${stop.name}】補給成功！陣營 +5 分（獲得元氣水補給，祝旅途平安）`);
+    }
+  };
 
   const busRoutes = transit?.busRoutes || {};
   const activeBusRoute = activeMode !== 'rail' ? busRoutes[activeMode] : null;
@@ -271,6 +369,17 @@ export default function TransitTimelinePanel({
             )}
           </div>
 
+          {/* Nut Coin & Daily Stop Supply Counter */}
+          <div className="rounded-xl bg-[#F5F9F8] border border-[#DCE5E3] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1 font-black text-[#9A5D12]">
+              <Coins className="h-3.5 w-3.5 text-[#D97706]" />
+              我的堅果幣：<strong className="text-xs">{nutCoins}</strong> 枚
+            </span>
+            <span className="font-bold text-[#354B48]">
+              站牌補給進度：<strong className="text-[#085A53]">{supplyState.stopUids.length}/5 站</strong>（每站必得陣營 +5 分・機率掉堅果幣）
+            </span>
+          </div>
+
           {stops.length > 0 ? (
             <div className="max-h-60 overflow-y-auto pr-1 divide-y divide-[#EEF3F1]">
               {stops.map((stop) => {
@@ -325,6 +434,19 @@ export default function TransitTimelinePanel({
                         {stop.statusText}
                         {!isLive && stop.nextSchedule ? `（下班 ${stop.nextSchedule}）` : ''}
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => handleClaimStopSupply(stop)}
+                        className={`inline-flex items-center gap-0.5 rounded-lg border px-2 py-0.5 text-[10px] font-extrabold transition cursor-pointer ${
+                          supplyState.stopUids.includes(stop.stopUid)
+                            ? 'border-[#BFE3D4] bg-[#E4F4EA] text-[#12703C]'
+                            : 'border-[#F2D29B] bg-[#FFF8E7] text-[#9A5D12] hover:bg-[#FEF3C7]'
+                        }`}
+                      >
+                        <Gift className="h-3 w-3" />
+                        {supplyState.stopUids.includes(stop.stopUid) ? '已領' : '領補給'}
+                      </button>
 
                       <button
                         type="button"

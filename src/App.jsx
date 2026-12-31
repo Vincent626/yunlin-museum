@@ -1005,6 +1005,7 @@ export default function App() {
                       onChangeBusDir={setActiveBusDir}
                       onRefresh={() => setTransitTick((t) => t + 1)}
                       watchedStop={watchedStop}
+                      onToast={showToast}
                       onToggleWatchStop={(stopInfo) => {
                         if (
                           watchedStop?.stopUid === stopInfo.stopUid &&
