@@ -1,0 +1,47 @@
+# 雲林無圍牆美術館 × 六堅果三專案 TODO 清單
+
+> 最後更新：2026-12-31
+> 關聯專案：
+> - 門戶 PWA：`D:\AI\yunlin-museum`（`https://yunlin-museum.pages.dev/`）
+> - 3D / WebAR：`D:\AI\yunlin-peanut-webar`（`https://yunlin-peanut-webar.pages.dev/`）
+> - 手遊 RPG：`D:\AI\yunlin-six-nuts-adventure`（`v0.3.2-alpha`）
+
+---
+
+## 一、3D / WebAR 小組追蹤（`yunlin-peanut-webar`）
+- [ ] 待 3D 小組補齊剩餘 4 隻角色模型（`.glb` + iOS `.usdz`）至 `public/models/` 或 `public/assets/`：
+  - [ ] 小核桃（walnut）
+  - [ ] 小杏仁（almond）
+  - [ ] 小開心（pistachio）
+  - [ ] 小栗子（chestnut）
+- [ ] 確認 `cashew-v2.glb` 是否定稿並替換正式 WebAR 召喚清單，補齊 iOS `.usdz`
+- [ ] 將 `yunlin-peanut-webar` 六堅果 3D 展示切換與 `yunlin-museum` 六境彈窗／幸運堅果占卜串接
+
+---
+
+## 二、門戶 PWA 後續待辦（`yunlin-museum`）
+- [x] 擴充「問路店／公家借閱站／衛生所」公共補給熱點分類（謝處長建議）
+- [x] 建立 `?spot=<id>` 統一落地頁（現階段以 **2D QR Code** 優先落地；NFC 實體小立牌暫緩列為備案，提報縣府讓處長決議）
+- [ ] 評估「六境陣營守護館 × 雙色勳章（外地線上拿銀章 → 現場 GPS/NFC 升級金章）」銜接 GVG 陣營積分
+- [ ] 補充「附近最近站牌（GPS 找最近 201／Y01／Y02／台鐵站）」與 YouBike 2.0 即時車位
+- [ ] 評估擴充雲林縣公路客運／幸福巴士即時站點（補足海線偏鄉：麥寮、台西、四湖、口湖）
+- [ ] 補充明確的 GPS 個資保護宣告與行進間交通安全提醒
+
+---
+
+## 三、三專案整合與跨局處待確認（PM 群 12/30 決議）
+- [ ] 開放 `yunlin-museum` `/api/transit` 與 `/api/spots` CORS，供 `yunlin-six-nuts-adventure`（手遊）共用 TDX 交通與據點資料
+- [ ] 統一 LINE Login 跨專案通行證（門戶點數／電子券與手遊 AP 互通評估）
+- [ ] 跨局處對接：計畫處「雲林幣扭一下 2.0」、交通處公車授權、農業處／農會代金券預算與核銷規則
+- [ ] 實體周邊與節慶：元宵「雲朵堅果燈」小提燈、綠圍巾周邊；（備案待處長決議）NFC 感應立牌硬體預算
+
+---
+
+## 四、近期已完成（2026-12-31）
+- [x] 六境線上應援戰況台（D1 即時戰況、非雲林場外連點應援、第 4–6 名 ×2 倍逆襲）
+- [x] 今日雲林幸運堅果占卜（每日一抽、宜忌籤詩、900×1200 Canvas 分享卡下載）
+- [x] TDX 即時公共運輸升級：高鐵／台鐵 5 站 3 班看板 ＋ `201 / Y01 / Y02` 真實站牌時間軸 ＋ 車機即時 GPS「移動黃金寶箱公車」
+- [x] PWA 品牌開屏 Loading（`SplashLoader.jsx`）＋ 首次進站 3 步驟新手導覽（`OnboardingModal.jsx`）
+- [x] 六堅果透明立繪（`public/nuts/*.png`）高度與底線正規化（統一 456px 高）
+- [x] 全站 IP 用詞掃描清理
+- [x] 更新 `public/pitch.html`（補上最新進度、三軌生態架構與 SWOT 分析）
