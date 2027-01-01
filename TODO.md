@@ -5,6 +5,8 @@
 
 ## 待你驗證
 - [ ] 「旅行心願」新文案（已通過 build，尚未部署）：首頁統計、投票提示、小堅果導覽員的回答
+- [ ] **TDX 共用快照**（模擬測試與 build 通過，尚未部署、未接過真實 TDX）：部署後等 5 分鐘，切換 5 個車站應立即顯示且不出錯
+  - 一併確認：`traByStation` 各站的 `updatedAt` 都有值；公車站牌有「下一班」時間
 
 ## P1 資料與安全
 - [ ] **換裝置登入會蓋掉堅果證名字**（讀碼發現）｜`src/App.jsx` `/api/me` 後的同步、`functions/api/sync.js` `mergedCard`
@@ -15,10 +17,6 @@
   - 完成：名稱改用 `textContent`，含 HTML 的店名只顯示為文字
 
 ## P2 正確性
-- [ ] **公車時刻表失敗時會快取空資料 6 小時**（讀碼發現）｜`functions/api/transit.js` `fetchBusStaticData`
-  - 完成：時刻表請求失敗時不寫入長快取
-- [ ] **下一班車未分平日／假日，找不到站時誤用首站時間**（讀碼發現）｜`functions/api/transit.js` `findNextScheduledDeparture`
-  - 完成：依台北當日 `ServiceDay` 篩選；找不到該站時不顯示首站時間
 - [ ] **到站提醒每次更新都會重複跳出**（讀碼發現）｜`src/App.jsx` `watchedStop` effect
   - 完成：同一班車只提醒一次
 - [ ] **公開寫入 API 沒有次數限制**｜`functions/api/` 的 `realm-battle.js`、`issues.js`、`blessings.js`、`spots.js`
@@ -43,7 +41,8 @@
   - 完成：居民可投稿私房景點，審核後署名上架
 
 ## P3 優化
-- [ ] 將公車／YouBike 拆為全縣共用 Edge Cache，並保留 `Y02` 夜間／休班站牌｜`functions/api/transit.js`
+- [ ] **`Y02` 兩個方向都沒有站牌**（2027-01-02 正式站實測）｜`functions/api/transit.js` `bus-stops`；需用真實金鑰查 TDX 的路線名稱或所屬類別
+- [ ] **交通畫面順暢化（第 2 步）**：站牌與路線存在手機、到站時間自動倒數、背景更新
 - [ ] 主程式 JS 約 1.69 MB（gzip 478 KB），以動態載入拆分
 - [ ] 刪除沒有被引用的 `src/components/SponsorModal.jsx`
 - [ ] 將戰況與邀請共 3 張表補進 `schema.sql`
@@ -51,6 +50,7 @@
 - [ ] 更新 `README.md` 與 RPG 規格書的過時內容（「虎尾素還真」、HEART 願景、舊地圖圖層；規格書文化徑表缺口湖鄉）
 
 ## 待決定／跨團隊
+- [ ] 到 TDX 會員中心確認每分鐘可呼叫次數；若高於 4 次，可在 Cloudflare 設定 `TDX_MAX_PER_MIN`
 - [ ] 金章對應的實際優惠：需店家或農會配合
 - [ ] 金章防偽：打開 `?spot=` 網址即可鍍金，且 `/api/sync` 直接接受前端金章，封測期是否接受？
 - [ ] 【主管】對外 CI 是否淡化「新雲林 拚拚拚」，改以「六境雲林 × 六堅果」為主

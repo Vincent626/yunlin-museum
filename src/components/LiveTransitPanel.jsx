@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TrainFront, Bus, RefreshCw, Clock, Sparkles } from 'lucide-react';
+import { freshnessLabel, mergeTransit, viewForStation } from '../utils/transitView';
 
 const STATION_OPTIONS = [
   { key: 'douliu', label: '斗六車站' },
@@ -12,16 +13,18 @@ const STATION_OPTIONS = [
 export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
   const initialKey = STATION_OPTIONS.some((s) => s.key === defaultStation) ? defaultStation : 'douliu';
   const [station, setStation] = useState(initialKey);
-  const [data, setData] = useState(null);
+  const [transit, setTransit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const data = viewForStation(transit, station);
 
-  async function loadTransit(stKey) {
+  async function loadTransit() {
     setLoading(true);
     try {
-      const r = await fetch(`/api/transit?station=${encodeURIComponent(stKey)}`);
+      const r = await fetch('/api/transit');
       if (r.ok) {
-        setData(await r.json());
+        const next = await r.json();
+        setTransit((prev) => mergeTransit(prev, next));
       }
     } catch {
       // Ignore network errors silently
@@ -37,12 +40,10 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
   }, [defaultStation]);
 
   useEffect(() => {
-    if (open) {
-      loadTransit(station);
-    }
-  }, [open, station]);
+    if (open) loadTransit();
+  }, [open]);
 
-  const isLive = data?.source === 'tdx_live';
+  const liveLabel = freshnessLabel(data?.freshness?.tra);
 
   return (
     <div className="rounded-2xl border border-[#BFDBFE] bg-white/90 p-3 space-y-2.5">
@@ -87,14 +88,14 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
             <div className="flex items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
-                  isLive ? 'bg-[#E4F4EA] text-[#12703C]' : 'bg-[#FEF5E6] text-[#A85F00]'
+                  liveLabel ? 'bg-[#E4F4EA] text-[#12703C]' : 'bg-[#FEF5E6] text-[#A85F00]'
                 }`}
               >
-                {loading ? '更新中…' : isLive ? 'TDX 即時連線' : '標準轉乘參考'}
+                {loading ? '更新中…' : liveLabel || '時刻表模式'}
               </span>
               <button
                 type="button"
-                onClick={() => loadTransit(station)}
+                onClick={() => loadTransit()}
                 aria-label="重新整理班次"
                 className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5E3] bg-white px-2 py-1 text-[11px] font-bold text-[#085A53] cursor-pointer"
               >
@@ -140,7 +141,7 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
             {/* TRA Live */}
             <div className="rounded-xl border border-[#DCE5E3] bg-[#F8FBFA] p-3 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-black text-[#085A53]">
-                <TrainFront className="h-4 w-4 text-[#085A53]" /> 臺鐵｜{data?.tra?.stationName || '斗六車站'}
+                <TrainFront className="h-4 w-4 text-[#085A53]" /> 臺鐵｜{STATION_OPTIONS.find((s) => s.key === station)?.label}
               </div>
               {data?.tra?.north?.length || data?.tra?.south?.length ? (
                 <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -171,7 +172,7 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
                 </div>
               ) : (
                 <p className="text-[11px] text-[#5A6B69]">
-                  {data?.tra?.note || '串接當日北上／南下最近 3 班列車與誤點即時資訊。'}
+                  {loading || data?.pending ? '班次載入中…' : '目前沒有可顯示的班次，請至臺鐵官網查詢。'}
                 </p>
               )}
             </div>

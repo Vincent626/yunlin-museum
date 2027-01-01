@@ -1,4 +1,5 @@
 import { corsHeaders, corsPreflight, json } from './_lib/auth.js';
+import { HOUR, MIN, isPending, loadSnapshots, pruneDatedSnapshots, refreshDueFeeds } from './_lib/transitStore.js';
 
 const TRANSIT_CORS = corsHeaders('GET, OPTIONS');
 
@@ -130,117 +131,39 @@ async function getTdxToken(env) {
   return data.access_token;
 }
 
-async function fetchBikeStations(headers) {
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request('https://tdx-bike-static.internal/yunlin-v1');
-  if (cache) {
-    const hit = await cache.match(key);
-    if (hit) {
-      const parsed = await hit.json().catch(() => null);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  }
-  const res = await fetchTdx(
-    'https://tdx.transportdata.tw/api/basic/v2/Bike/Station/City/YunlinCounty?%24format=JSON',
-    headers
-  );
-  const list = res.ok ? await res.json().catch(() => []) : [];
-  const safe = Array.isArray(list) ? list : [];
-  if (cache && safe.length > 0) {
-    await cache.put(
-      key,
-      new Response(JSON.stringify(safe), {
-        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=43200' }
-      })
-    );
-  }
-  return safe;
-}
-
-async function fetchBusStaticData(headers) {
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const staticKey = new Request('https://tdx-bus-static.internal/yunlin-v3');
-  if (cache) {
-    const hit = await cache.match(staticKey);
-    if (hit) {
-      const parsed = await hit.json().catch(() => null);
-      if (parsed && Array.isArray(parsed.stopOfRoute) && parsed.stopOfRoute.length > 0) return parsed;
-    }
-  }
-
-  const filter = encodeURIComponent(
-    "RouteName/Zh_tw eq '201' or RouteName/Zh_tw eq 'Y01' or RouteName/Zh_tw eq 'Y02'"
-  );
-  const stopsRes = await fetchTdx(
-    `https://tdx.transportdata.tw/api/basic/v2/Bus/StopOfRoute/City/YunlinCounty?%24filter=${filter}&%24format=JSON`,
-    headers
-  ).catch(() => null);
-  await sleep(160);
-  const schedRes = await fetchTdx(
-    `https://tdx.transportdata.tw/api/basic/v2/Bus/Schedule/City/YunlinCounty?%24filter=${filter}&%24format=JSON`,
-    headers
-  ).catch(() => null);
-
-  const stopOfRoute = stopsRes && stopsRes.ok ? await stopsRes.json().catch(() => []) : [];
-  const schedule = schedRes && schedRes.ok ? await schedRes.json().catch(() => []) : [];
-  const bundle = {
-    stopOfRoute: Array.isArray(stopOfRoute) ? stopOfRoute : [],
-    schedule: Array.isArray(schedule) ? schedule : []
-  };
-
-  if (cache && bundle.stopOfRoute.length > 0) {
-    await cache.put(
-      staticKey,
-      new Response(JSON.stringify(bundle), {
-        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=21600' }
-      })
-    );
-  }
-  return bundle;
-}
-
-function formatBusEta(stop) {
+// ageSec: seconds since the ETA snapshot was fetched, so countdowns stay honest between refreshes.
+export function formatBusEta(stop, ageSec = 0) {
   if (!stop) return null;
+  const stopName = stop.StopName?.Zh_tw || '';
   const status = Number(stop.StopStatus);
   if (status === 0 && stop.EstimateTime != null) {
-    const mins = Math.max(0, Math.round(Number(stop.EstimateTime) / 60));
-    return {
-      stopName: stop.StopName?.Zh_tw || '',
-      mins,
-      statusText: mins <= 1 ? '即將進站' : `約 ${mins} 分鐘`,
-      status: 'live'
-    };
+    const remaining = Number(stop.EstimateTime) - ageSec;
+    if (remaining < -60) return { stopName, mins: null, statusText: '更新中', status: 'idle' };
+    const mins = Math.max(0, Math.round(remaining / 60));
+    return { stopName, mins, statusText: mins <= 1 ? '即將進站' : `約 ${mins} 分鐘`, status: 'live' };
   }
   const map = { 1: '尚未發車', 2: '交管不停靠', 3: '末班車已過', 4: '今日未營運' };
-  return {
-    stopName: stop.StopName?.Zh_tw || '',
-    mins: null,
-    statusText: map[status] || '暫無動態',
-    status: 'idle'
-  };
+  return { stopName, mins: null, statusText: map[status] || '暫無動態', status: 'idle' };
 }
 
-function findNextScheduledDeparture(scheduleList, routeId, direction, stopName, nowHHMM) {
-  const matching = scheduleList.filter(
-    (s) => s.RouteName?.Zh_tw === routeId && Number(s.Direction) === Number(direction)
-  );
+// stop: { uid, name } for that stop's own time, or null for the route's first stop.
+// Returns null when the timetable does not list the stop (never borrows another stop's time).
+export function findNextScheduledDeparture(schedule, routeId, direction, stop, nowHHMM, weekday) {
   const times = [];
-  for (const routeSched of matching) {
-    const timetables = Array.isArray(routeSched.Timetables) ? routeSched.Timetables : [];
-    for (const tt of timetables) {
-      const stopTimes = Array.isArray(tt.StopTimes) ? tt.StopTimes : [];
-      const st =
-        stopTimes.find((x) => (x.StopName?.Zh_tw || '') === stopName) ||
-        stopTimes[0];
-      const dep = String(st?.DepartureTime || st?.ArrivalTime || '').slice(0, 5);
-      if (dep && dep >= nowHHMM) times.push(dep);
+  for (const sched of schedule) {
+    if (sched.route !== routeId || sched.dir !== Number(direction)) continue;
+    for (const trip of sched.trips) {
+      if (trip.days && !trip.days.includes(weekday)) continue;
+      const hit = stop
+        ? trip.stops.find((x) => (stop.uid && x[0] === stop.uid) || x[1] === stop.name)
+        : trip.stops[0];
+      if (hit?.[2] && hit[2] >= nowHHMM) times.push(hit[2]);
     }
   }
-  times.sort();
-  return times[0] || null;
+  return times.sort()[0] || null;
 }
 
-function buildRouteDirections(routeId, stopOfRouteList, etaList, scheduleList, nowHHMM) {
+function buildRouteDirections(routeId, stopOfRouteList, etaList, etaAgeSec, scheduleList, nowHHMM, weekday) {
   const meta = BUS_ROUTES_META[routeId];
   const etaForRoute = etaList.filter((e) => e.RouteName?.Zh_tw === routeId);
   const routeDefs = stopOfRouteList.filter((r) => r.RouteName?.Zh_tw === routeId);
@@ -266,10 +189,17 @@ function buildRouteDirections(routeId, stopOfRouteList, etaList, scheduleList, n
         etaForRoute.find((e) => Number(e.Direction) === dir && s.StopUID && e.StopUID === s.StopUID) ||
         etaForRoute.find((e) => Number(e.Direction) === dir && (e.StopName?.Zh_tw || '') === sName);
 
-      const etaInfo = formatBusEta(etaMatch || (s.StopStatus != null ? s : null));
+      const etaInfo = formatBusEta(etaMatch || (s.StopStatus != null ? s : null), etaAgeSec);
       let nextSchedule = null;
       if (!etaInfo || etaInfo.status !== 'live') {
-        nextSchedule = findNextScheduledDeparture(scheduleList, routeId, dir, sName, nowHHMM);
+        nextSchedule = findNextScheduledDeparture(
+          scheduleList,
+          routeId,
+          dir,
+          { uid: s.StopUID, name: sName },
+          nowHHMM,
+          weekday
+        );
       }
 
       const lat = s.StopPosition?.PositionLat ?? null;
@@ -283,7 +213,7 @@ function buildRouteDirections(routeId, stopOfRouteList, etaList, scheduleList, n
         lon,
         mins: etaInfo?.mins ?? null,
         status: etaInfo?.status || 'idle',
-        statusText: etaInfo?.statusText || '暫無動態',
+        statusText: etaInfo?.statusText || (nextSchedule ? '時刻表' : '暫無動態'),
         nextSchedule,
         realmHint: matchStopRealmHint(sName)
       };
@@ -291,6 +221,7 @@ function buildRouteDirections(routeId, stopOfRouteList, etaList, scheduleList, n
 
     directions[dir] = {
       label: meta.dirLabels[dir] || (dir === 0 ? '去程' : '返程'),
+      nextDeparture: findNextScheduledDeparture(scheduleList, routeId, dir, null, nowHHMM, weekday),
       stops
     };
   });
@@ -332,325 +263,394 @@ function buildFallbackPayload(stationKey) {
       stationName: '高鐵雲林站',
       north: [],
       south: []
+    },
+    pending: false,
+    freshness: { bus: null, tra: null, bike: null }
+  };
+}
+
+const TDX = 'https://tdx.transportdata.tw/api/basic';
+const ROUTE_FILTER = encodeURIComponent(
+  Object.keys(BUS_ROUTES_META)
+    .map((id) => `RouteName/Zh_tw eq '${id}'`)
+    .join(' or ')
+);
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Live data older than this is not shown as live; the page falls back to timetables.
+const MAX_STALE = { eta: 5 * MIN, gps: 3 * MIN, tra: 10 * MIN, bike: 30 * MIN };
+const TRA_SINGLE_TTL = 45_000;
+const FIRST_LOAD_WAIT = 5000;
+
+const hhmm = (v) => String(v || '').slice(0, 5);
+const toMinutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+
+async function getTdx(path, token) {
+  const res = await fetch(`${TDX}${path}`, {
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!res.ok) {
+    if (res.status === 401 && typeof caches !== 'undefined') {
+      await caches.default.delete(new Request('https://tdx-token.internal/v1'));
+    }
+    return { status: res.status, body: null };
+  }
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+
+// Loader for feeds that must not be replaced by an empty list.
+function listFeed(key, ttl, path, pick, { allowEmpty = false } = {}) {
+  return {
+    key,
+    ttl,
+    load: async (getToken) => {
+      const { status, body } = await getTdx(path, await getToken());
+      if (!body) return { status: status === 200 ? 0 : status };
+      const data = pick(body);
+      return Array.isArray(data) && (allowEmpty || data.length > 0) ? { data } : { status: 200 };
     }
   };
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const asList = (body) => (Array.isArray(body) ? body : null);
 
-async function fetchTdx(url, headers) {
-  const delays = [400, 900];
-  let res = await fetch(url, { headers });
-  for (let i = 0; i < delays.length && res.status === 429; i++) {
-    const jitter = Math.floor(Math.random() * 150);
-    await sleep(delays[i] + jitter);
-    res = await fetch(url, { headers });
-  }
-  return res;
+export function trimSchedule(body) {
+  return asList(body)?.map((s) => ({
+    route: s.RouteName?.Zh_tw || '',
+    dir: Number(s.Direction),
+    trips: (s.Timetables || []).map((t) => ({
+      days: t.ServiceDay ? WEEKDAYS.flatMap((d, i) => (Number(t.ServiceDay[d]) ? [i] : [])) : null,
+      stops: [...(t.StopTimes || [])]
+        .sort((a, b) => Number(a.StopSequence || 0) - Number(b.StopSequence || 0))
+        .map((x) => [x.StopUID || '', x.StopName?.Zh_tw || '', hhmm(x.DepartureTime || x.ArrivalTime)])
+    }))
+  }));
 }
 
-async function fetchJsonCached(cacheKeyUrl, tdxUrl, headers, ttlSeconds, isValid) {
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(cacheKeyUrl);
-  if (cache) {
-    const hit = await cache.match(key);
-    if (hit) {
-      const parsed = await hit.json().catch(() => null);
-      if (parsed && (!isValid || isValid(parsed))) {
-        return { ok: true, status: 200, cached: true, data: parsed };
-      }
-    }
-  }
-  const res = await fetchTdx(tdxUrl, headers).catch(() => null);
-  if (!res || !res.ok) {
-    return { ok: false, status: res?.status || 0, cached: false, data: null };
-  }
-  const data = await res.json().catch(() => null);
-  if (cache && data && (!isValid || isValid(data))) {
-    await cache.put(
-      key,
-      new Response(JSON.stringify(data), {
-        headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttlSeconds}` }
-      })
-    );
-  }
-  return { ok: true, status: res.status, cached: false, data };
+function trimTraDay(body) {
+  return asList(body?.StationTimetables)?.flatMap((grp) =>
+    (grp.TimeTables || [])
+      .filter((t) => Number(t.SuspendedFlag || 0) === 0)
+      .map((t) => ({
+        trainNo: t.TrainNo,
+        type: t.TrainTypeName?.Zh_tw || '列車',
+        dest: t.DestinationStationName?.Zh_tw || t.EndingStationName?.Zh_tw || t.TripHeadsign || '',
+        direction: Number(t.Direction ?? grp.Direction),
+        time: hhmm(t.DepartureTime || t.ArrivalTime)
+      }))
+      .filter((t) => t.time)
+  );
 }
 
-export async function onRequestGet({ request, env }) {
-  const url = new URL(request.url);
-  const rawStation = (url.searchParams.get('station') || 'douliu').toLowerCase();
-  const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
+function trimTraLive(t) {
+  return {
+    trainNo: t.TrainNo,
+    type: t.TrainTypeName?.Zh_tw || '列車',
+    dest: t.EndingStationName?.Zh_tw || '',
+    direction: Number(t.Direction), // 0 = 順行(北上), 1 = 逆行(南下)
+    time: hhmm(t.ScheduleDepartureTime),
+    delay: Number(t.DelayTime || 0)
+  };
+}
 
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v9?station=${stationKey}`);
-  if (cache) {
-    const cachedRes = await cache.match(edgeCacheKey);
-    if (cachedRes) return cachedRes;
-  }
-
-  const token = await getTdxToken(env);
-  if (!token) {
-    return json(buildFallbackPayload(stationKey), 200, TRANSIT_CORS);
-  }
-
-  const headers = { authorization: `Bearer ${token}` };
-  const traInfo = TRA_STATIONS[stationKey];
-  const nowHHMM = getTaipeiNowHHMM();
-  const today = getTaipeiDate();
-
-  try {
-    // Batch 1: Bus live ETA + Bus live GPS (max 2 concurrent live requests)
-    const [busRes, busGpsRes] = await Promise.allSettled([
-      fetchTdx(
-        `https://tdx.transportdata.tw/api/basic/v2/Bus/EstimatedTimeOfArrival/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
-        headers
-      ),
-      fetchTdx(
-        `https://tdx.transportdata.tw/api/basic/v2/Bus/RealTimeByFrequency/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
-        headers
-      )
-    ]);
-
-    await sleep(220);
-
-    // Batch 2: TRA LiveBoard + YouBike Availability
-    const [traLiveRes, bikeAvailRes] = await Promise.allSettled([
-      fetchTdx(
-        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
-        headers
-      ),
-      fetchTdx(
-        'https://tdx.transportdata.tw/api/basic/v2/Bike/Availability/City/YunlinCounty?%24format=JSON',
-        headers
-      )
-    ]);
-
-    await sleep(220);
-
-    // Batch 3: Daily timetables & static metadata (edge-cached 1h–12h so mostly 0 TDX calls)
-    const [traDayBundle, thsrBundle, busStatic, bikeStations] = await Promise.allSettled([
-      fetchJsonCached(
-        `https://tdx-tra-day.internal/v2?station=${traInfo.id}&date=${today}`,
-        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/DailyStationTimetable/Today/Station/${traInfo.id}?%24format=JSON`,
-        headers,
-        3600,
-        (d) => Array.isArray(d?.StationTimetables) && d.StationTimetables.length > 0
-      ),
-      fetchJsonCached(
-        `https://tdx-thsr-day.internal/v1?date=${today}`,
-        `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
-        headers,
-        3600,
-        (d) => Array.isArray(d) && d.length > 0
-      ),
-      fetchBusStaticData(headers),
-      fetchBikeStations(headers)
-    ]);
-
-    // 1. Parse TRA (prefer LiveBoard delays, supplement with DailyTimetable upcoming)
-    const liveTrains = [];
-    if (traLiveRes.status === 'fulfilled' && traLiveRes.value.ok) {
-      const d = await traLiveRes.value.json().catch(() => ({}));
-      if (Array.isArray(d.StationLiveBoards)) {
-        d.StationLiveBoards.forEach((t) => {
-          liveTrains.push({
-            trainNo: t.TrainNo,
-            type: t.TrainTypeName?.Zh_tw || '列車',
-            dest: t.EndingStationName?.Zh_tw || '',
-            direction: t.Direction, // 0 = 順行(北上), 1 = 逆行(南下)
-            time: String(t.ScheduleDepartureTime || '').slice(0, 5),
-            delay: Number(t.DelayTime || 0),
-            live: true
-          });
-        });
+// One call covers every Yunlin station. If TDX rejects the combined query, remember that
+// and refresh the least recently updated station each time instead.
+function traLiveFeed(prev) {
+  const ids = Object.values(TRA_STATIONS).map((s) => s.id);
+  const single = prev?.mode === 'single';
+  return {
+    key: 'tra-live',
+    ttl: single ? TRA_SINGLE_TTL : 2 * MIN,
+    load: async (getToken) => {
+      const token = await getToken();
+      const at = Date.now();
+      if (single) {
+        const id = [...ids].sort((a, b) => (prev.stations[a]?.at || 0) - (prev.stations[b]?.at || 0))[0];
+        const { status, body } = await getTdx(`/v3/Rail/TRA/StationLiveBoard/Station/${id}?%24format=JSON`, token);
+        const rows = asList(body?.StationLiveBoards);
+        if (!rows) return { status: status === 200 ? 0 : status };
+        return { data: { mode: 'single', stations: { ...prev.stations, [id]: { at, rows: rows.map(trimTraLive) } } } };
       }
+      const filter = encodeURIComponent(ids.map((id) => `StationID eq '${id}'`).join(' or '));
+      const { status, body } = await getTdx(
+        `/v3/Rail/TRA/StationLiveBoard?%24filter=${filter}&%24format=JSON`,
+        token
+      );
+      if (status === 400 || status === 404) return { data: { mode: 'single', stations: {} }, at: 0 };
+      const rows = asList(body?.StationLiveBoards);
+      if (!rows) return { status: status === 200 ? 0 : status };
+      const stations = Object.fromEntries(
+        ids.map((id) => [id, { at, rows: rows.filter((r) => r.StationID === id).map(trimTraLive) }])
+      );
+      return { data: { mode: 'batch', stations } };
     }
+  };
+}
 
-    if (traDayBundle.status === 'fulfilled' && traDayBundle.value?.ok && traDayBundle.value.data) {
-      const d = traDayBundle.value.data;
-      const stGroups = Array.isArray(d.StationTimetables) ? d.StationTimetables : [];
-      const seen = new Set(liveTrains.map((x) => x.trainNo));
-      stGroups.forEach((grp) => {
-        const grpDir = grp.Direction;
-        const rows = Array.isArray(grp.TimeTables) ? grp.TimeTables : [];
-        rows.forEach((item) => {
-          if (Number(item.SuspendedFlag || 0) !== 0) return;
-          const dep = String(item.DepartureTime || item.ArrivalTime || '').slice(0, 5);
-          if (!dep || dep < nowHHMM || seen.has(item.TrainNo)) return;
-          liveTrains.push({
-            trainNo: item.TrainNo,
-            type: item.TrainTypeName?.Zh_tw || '列車',
-            dest: item.DestinationStationName?.Zh_tw || item.EndingStationName?.Zh_tw || item.TripHeadsign || '',
-            direction: item.Direction ?? grpDir,
-            time: dep,
-            delay: 0,
-            live: false
-          });
-        });
-      });
-    }
-
-    liveTrains.sort((a, b) => a.time.localeCompare(b.time));
-    const traNorth = liveTrains.filter((t) => t.direction === 0).slice(0, 3);
-    const traSouth = liveTrains.filter((t) => t.direction === 1).slice(0, 3);
-
-    // 2. Parse Bus (201, Y01, Y02) summary + full ordered real stops
-    let bus201ToDouliu = null;
-    let bus201ToThsr = null;
-    let y01Next = null;
-    let y02Next = null;
-    const etaStops = busRes.status === 'fulfilled' && busRes.value.ok ? await busRes.value.json().catch(() => []) : [];
-    const safeEta = Array.isArray(etaStops) ? etaStops : [];
-    const staticBundle = busStatic.status === 'fulfilled' ? busStatic.value : { stopOfRoute: [], schedule: [] };
-
-    if (safeEta.length > 0) {
-      const r201 = safeEta.filter((s) => s.RouteName?.Zh_tw === '201');
-      const thsrOrigin = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('高鐵雲林'));
-      const douliuFromThsr = r201.find((s) => s.Direction === 0 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
-      const douliuToThsr = r201.find((s) => s.Direction === 1 && (s.StopName?.Zh_tw || '').includes('斗六火車站'));
-      bus201ToDouliu = formatBusEta(thsrOrigin || douliuFromThsr);
-      bus201ToThsr = formatBusEta(douliuToThsr);
-
-      const y01Stops = safeEta.filter((s) => s.RouteName?.Zh_tw === 'Y01');
-      const y01Pick =
-        y01Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
-        y01Stops.find((s) => (s.StopName?.Zh_tw || '').includes('斗六')) ||
-        y01Stops[0];
-      y01Next = formatBusEta(y01Pick);
-
-      const y02Stops = safeEta.filter((s) => s.RouteName?.Zh_tw === 'Y02');
-      const y02Pick =
-        y02Stops.find((s) => s.StopStatus === 0 && s.EstimateTime != null) ||
-        y02Stops.find((s) => (s.StopName?.Zh_tw || '').includes('高鐵') || (s.StopName?.Zh_tw || '').includes('斗六')) ||
-        y02Stops[0];
-      y02Next = formatBusEta(y02Pick);
-    }
-
-    const gpsRaw = busGpsRes.status === 'fulfilled' && busGpsRes.value.ok ? await busGpsRes.value.json().catch(() => []) : [];
-    const safeGps = Array.isArray(gpsRaw) ? gpsRaw : [];
-    const activeBusesByRoute = (routeId) =>
-      safeGps
-        .filter((b) => b.RouteName?.Zh_tw === routeId && Number(b.DutyStatus) !== 2)
-        .map((b) => ({
-          plateNumb: b.PlateNumb || '',
-          direction: Number(b.Direction || 0),
-          lat: b.BusPosition?.PositionLat ?? null,
-          lon: b.BusPosition?.PositionLon ?? null,
-          speed: Number(b.Speed || 0)
-        }));
-
-    const busRoutes = {
-      '201': {
-        ...buildRouteDirections('201', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
-        activeBuses: activeBusesByRoute('201')
-      },
-      Y01: {
-        ...buildRouteDirections('Y01', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
-        activeBuses: activeBusesByRoute('Y01')
-      },
-      Y02: {
-        ...buildRouteDirections('Y02', staticBundle.stopOfRoute, safeEta, staticBundle.schedule, nowHHMM),
-        activeBuses: activeBusesByRoute('Y02')
-      }
-    };
-
-    // 3. Parse THSR Yunlin
-    const thsrNorth = [];
-    const thsrSouth = [];
-    if (thsrBundle.status === 'fulfilled' && thsrBundle.value?.ok && thsrBundle.value.data) {
-      const list = thsrBundle.value.data;
-      if (Array.isArray(list)) {
-        list
-          .filter((t) => String(t.DepartureTime || '').slice(0, 5) >= nowHHMM)
-          .sort((a, b) => String(a.DepartureTime).localeCompare(String(b.DepartureTime)))
-          .forEach((t) => {
-            const item = {
-              trainNo: t.TrainNo,
-              dest: t.EndingStationName?.Zh_tw || '',
-              time: String(t.DepartureTime || '').slice(0, 5)
-            };
-            if (t.Direction === 1 && thsrNorth.length < 3) thsrNorth.push(item);
-            if (t.Direction === 0 && thsrSouth.length < 3) thsrSouth.push(item);
-          });
-      }
-    }
-
-    // 4. Parse YouBike 2.0 Yunlin
-    const rawBikeStations = bikeStations.status === 'fulfilled' && Array.isArray(bikeStations.value) ? bikeStations.value : [];
-    const rawBikeAvail =
-      bikeAvailRes.status === 'fulfilled' && bikeAvailRes.value.ok
-        ? await bikeAvailRes.value.json().catch(() => [])
-        : [];
-    const availByUid = Object.fromEntries(
-      (Array.isArray(rawBikeAvail) ? rawBikeAvail : []).map((a) => [a.StationUID, a])
+function buildFeeds(stationKey, today, snaps) {
+  const traDay = (key) =>
+    listFeed(
+      `tra-day:${key}:${today}`,
+      24 * HOUR,
+      `/v3/Rail/TRA/DailyStationTimetable/Today/Station/${TRA_STATIONS[key].id}?%24format=JSON`,
+      trimTraDay
     );
-    const youbike = rawBikeStations
-      .map((st) => {
-        const av = availByUid[st.StationUID];
-        return {
+  const bus = (name, query = '') => `/v2/Bus/${name}/City/YunlinCounty?%24filter=${ROUTE_FILTER}${query}&%24format=JSON`;
+  return [
+    traDay(stationKey),
+    listFeed('bus-stops', 12 * HOUR, bus('StopOfRoute'), (b) =>
+      asList(b)?.map((r) => ({
+        RouteName: { Zh_tw: r.RouteName?.Zh_tw },
+        Direction: r.Direction,
+        Stops: (r.Stops || []).map((x) => ({
+          StopUID: x.StopUID,
+          StopName: { Zh_tw: x.StopName?.Zh_tw },
+          StopSequence: x.StopSequence,
+          StopPosition: x.StopPosition
+        }))
+      }))
+    ),
+    listFeed(
+      'bus-eta',
+      MIN,
+      bus('EstimatedTimeOfArrival'),
+      (b) =>
+        asList(b)?.map((e) => ({
+          RouteName: { Zh_tw: e.RouteName?.Zh_tw },
+          Direction: e.Direction,
+          StopUID: e.StopUID,
+          StopName: { Zh_tw: e.StopName?.Zh_tw },
+          StopSequence: e.StopSequence,
+          StopStatus: e.StopStatus,
+          EstimateTime: e.EstimateTime
+        })),
+      { allowEmpty: true }
+    ),
+    traLiveFeed(snaps['tra-live']?.data),
+    listFeed(
+      `thsr:${today}`,
+      6 * HOUR,
+      `/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
+      (b) =>
+        asList(b)?.map((t) => ({
+          trainNo: t.TrainNo,
+          dest: t.EndingStationName?.Zh_tw || '',
+          direction: Number(t.Direction),
+          time: hhmm(t.DepartureTime)
+        }))
+    ),
+    listFeed(
+      'bus-gps',
+      MIN,
+      bus('RealTimeByFrequency'),
+      (b) =>
+        asList(b)
+          ?.filter((x) => Number(x.DutyStatus) !== 2)
+          .map((x) => ({
+            route: x.RouteName?.Zh_tw,
+            plateNumb: x.PlateNumb || '',
+            direction: Number(x.Direction || 0),
+            lat: x.BusPosition?.PositionLat ?? null,
+            lon: x.BusPosition?.PositionLon ?? null,
+            speed: Number(x.Speed || 0)
+          })),
+      { allowEmpty: true }
+    ),
+    ...Object.keys(TRA_STATIONS)
+      .filter((k) => k !== stationKey)
+      .map(traDay),
+    listFeed('bus-schedule', 12 * HOUR, bus('Schedule'), trimSchedule),
+    listFeed('bike-static', 24 * HOUR, '/v2/Bike/Station/City/YunlinCounty?%24format=JSON', (b) =>
+      asList(b)
+        ?.map((st) => ({
           uid: st.StationUID,
           name: (st.StationName?.Zh_tw || '').replace(/^YouBike2\.0_/, ''),
           lat: st.StationPosition?.PositionLat ?? null,
-          lon: st.StationPosition?.PositionLon ?? null,
-          rent: av?.AvailableRentBikes ?? null,
-          return: av?.AvailableReturnBikes ?? null,
-          status: av?.ServiceStatus ?? 1
-        };
-      })
-      .filter((x) => x.name && x.lat != null && x.lon != null);
+          lon: st.StationPosition?.PositionLon ?? null
+        }))
+        .filter((x) => x.name && x.lat != null && x.lon != null)
+    ),
+    listFeed('bike-avail', 3 * MIN, '/v2/Bike/Availability/City/YunlinCounty?%24format=JSON', (b) =>
+      asList(b)?.map((a) => [
+        a.StationUID,
+        a.AvailableRentBikes ?? null,
+        a.AvailableReturnBikes ?? null,
+        a.ServiceStatus ?? 1
+      ])
+    )
+  ];
+}
 
-    const diagnostics = {
-      busEta: busRes.status === 'fulfilled' ? busRes.value.status : 0,
-      busGps: busGpsRes.status === 'fulfilled' ? busGpsRes.value.status : 0,
-      traLive: traLiveRes.status === 'fulfilled' ? traLiveRes.value.status : 0,
-      traDay: traDayBundle.status === 'fulfilled' ? traDayBundle.value.status : 0,
-      thsr: thsrBundle.status === 'fulfilled' ? thsrBundle.value.status : 0,
-      bikeAvail: bikeAvailRes.status === 'fulfilled' ? bikeAvailRes.value.status : 0
+export function buildTraBoard(liveRows, dayRows, nowHHMM) {
+  const now = toMinutes(nowHHMM);
+  // Signed minutes from now, so a 23:58 train is 5 minutes ago (not 23 hours ahead) at 00:03.
+  const offset = (t) => ((toMinutes(t) - now + 2160) % 1440) - 720;
+  const seen = new Set(liveRows.map((t) => t.trainNo));
+  const trains = [
+    ...liveRows
+      .filter((t) => t.time)
+      .map((t) => ({ ...t, live: true, in: offset(t.time) }))
+      .filter((t) => t.in + t.delay >= -1),
+    ...dayRows
+      .filter((t) => t.time >= nowHHMM && !seen.has(t.trainNo))
+      .map((t) => ({ ...t, delay: 0, live: false, in: toMinutes(t.time) - now }))
+  ].sort((a, b) => a.in - b.in);
+  const pick = (dir) =>
+    trains
+      .filter((t) => t.direction === dir)
+      .slice(0, 3)
+      .map(({ in: _in, ...t }) => t);
+  return { north: pick(0), south: pick(1) };
+}
+
+export function buildPayload(stationKey, snaps, { now, nowHHMM, today }) {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const dataOf = (key) => snaps[key]?.data || [];
+  const fresh = (key, maxAge) => Boolean(snaps[key]?.data) && now - snaps[key].at <= maxAge;
+
+  const traSnap = snaps['tra-live']?.data?.stations || {};
+  const traByStation = {};
+  for (const [key, st] of Object.entries(TRA_STATIONS)) {
+    const live = traSnap[st.id];
+    const isLive = Boolean(live) && now - live.at <= MAX_STALE.tra;
+    const dayKey = `tra-day:${key}:${today}`;
+    traByStation[key] = {
+      stationName: st.name,
+      ready: isLive || Boolean(snaps[dayKey]?.data),
+      updatedAt: isLive ? new Date(live.at).toISOString() : null,
+      ...buildTraBoard(isLive ? live.rows : [], dataOf(dayKey), nowHHMM)
     };
+  }
 
-    const allCoreOk = diagnostics.busEta === 200 && diagnostics.traLive === 200 && diagnostics.thsr === 200;
-
-    const payload = {
-      ok: true,
-      source: 'tdx_live',
-      updatedAt: new Date().toISOString(),
-      nowHHMM,
-      diagnostics,
-      station: { key: stationKey, ...traInfo },
-      tra: {
-        stationName: traInfo.name,
-        north: traNorth,
-        south: traSouth
-      },
-      bus201: {
-        route: '201 高鐵快捷公車（統聯客運）',
-        note: '高鐵雲林站 ⇄ 臺鐵斗六火車站 ⇄ 雲科大（適用雲林 TPASS）',
-        toDouliu: bus201ToDouliu,
-        toThsr: bus201ToThsr
-      },
-      shuttles: [
-        { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: y01Next },
-        { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: y02Next }
-      ],
-      busRoutes,
-      youbike,
-      thsr: {
-        stationName: '高鐵雲林站',
-        north: thsrNorth,
-        south: thsrSouth
+  const busLive = fresh('bus-eta', MAX_STALE.eta);
+  const eta = busLive ? dataOf('bus-eta') : [];
+  const etaAge = busLive ? Math.round((now - snaps['bus-eta'].at) / 1000) : 0;
+  const gps = fresh('bus-gps', MAX_STALE.gps) ? dataOf('bus-gps') : [];
+  const busRoutes = Object.fromEntries(
+    Object.keys(BUS_ROUTES_META).map((id) => [
+      id,
+      {
+        ...buildRouteDirections(id, dataOf('bus-stops'), eta, etaAge, dataOf('bus-schedule'), nowHHMM, weekday),
+        activeBuses: gps.filter((b) => b.route === id).map(({ route: _route, ...b }) => b)
       }
-    };
+    ])
+  );
 
-    const out = json(
-      payload,
-      200,
-      { 'cache-control': allCoreOk ? 'public, max-age=45' : 'no-store', ...TRANSIT_CORS }
+  const nameOf = (s) => s.StopName?.Zh_tw || '';
+  const etaOf = (id) => eta.filter((s) => s.RouteName?.Zh_tw === id);
+  const find201 = (dir, name) => etaOf('201').find((s) => Number(s.Direction) === dir && nameOf(s).includes(name));
+  const shuttleNext = (id, names) => {
+    const stops = etaOf(id);
+    return formatBusEta(
+      stops.find((s) => Number(s.StopStatus) === 0 && s.EstimateTime != null) ||
+        stops.find((s) => names.some((n) => nameOf(s).includes(n))) ||
+        stops[0],
+      etaAge
     );
-    if (cache && allCoreOk) {
-      await cache.put(edgeCacheKey, out.clone());
+  };
+
+  const thsr = dataOf(`thsr:${today}`)
+    .filter((t) => t.time >= nowHHMM)
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const thsrOf = (dir) =>
+    thsr
+      .filter((t) => t.direction === dir)
+      .slice(0, 3)
+      .map(({ trainNo, dest, time }) => ({ trainNo, dest, time }));
+
+  const bikeLive = fresh('bike-avail', MAX_STALE.bike);
+  const avail = new Map((bikeLive ? dataOf('bike-avail') : []).map((a) => [a[0], a]));
+  const youbike = dataOf('bike-static').map((st) => {
+    const a = avail.get(st.uid);
+    return { ...st, rent: a?.[1] ?? null, return: a?.[2] ?? null, status: a?.[3] ?? 1 };
+  });
+
+  const iso = (key) => new Date(snaps[key].at).toISOString();
+  const freshness = {
+    bus: busLive ? iso('bus-eta') : null,
+    tra: traByStation[stationKey].updatedAt,
+    bike: bikeLive ? iso('bike-avail') : null
+  };
+  const { stationName, north, south } = traByStation[stationKey];
+
+  return {
+    ok: true,
+    source: freshness.bus || freshness.tra ? 'tdx_live' : 'schedule_ref',
+    updatedAt: new Date(now).toISOString(),
+    nowHHMM,
+    freshness,
+    station: { key: stationKey, ...TRA_STATIONS[stationKey] },
+    tra: { stationName, north, south },
+    traByStation,
+    bus201: {
+      route: '201 高鐵快捷公車（統聯客運）',
+      note: '高鐵雲林站 ⇄ 臺鐵斗六火車站 ⇄ 雲科大（適用雲林 TPASS）',
+      toDouliu: formatBusEta(find201(0, '高鐵雲林') || find201(0, '斗六火車站'), etaAge),
+      toThsr: formatBusEta(find201(1, '斗六火車站'), etaAge)
+    },
+    shuttles: [
+      { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: shuttleNext('Y01', ['斗六']) },
+      { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: shuttleNext('Y02', ['高鐵', '斗六']) }
+    ],
+    busRoutes,
+    youbike,
+    thsr: { stationName: '高鐵雲林站', north: thsrOf(1), south: thsrOf(0) }
+  };
+}
+
+// Without these the page has little to show, so the first visitor waits for the refresh.
+function needsWait(snaps, now, feeds) {
+  const tooOld = (key, maxAge) => !snaps[key]?.data || now - snaps[key].at > maxAge;
+  return !snaps[feeds[0].key]?.data || tooOld('bus-eta', MAX_STALE.eta) || tooOld('tra-live', MAX_STALE.tra);
+}
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const rawStation = (new URL(request.url).searchParams.get('station') || 'douliu').toLowerCase();
+  const stationKey = Object.hasOwn(TRA_STATIONS, rawStation) ? rawStation : 'douliu';
+
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v10?station=${stationKey}`);
+  const cachedRes = await cache?.match(edgeCacheKey);
+  if (cachedRes) return cachedRes;
+
+  try {
+    const db = env.DB;
+    const today = getTaipeiDate();
+    let snaps = await loadSnapshots(db);
+    let tokenPromise = null;
+    const getToken = async () => {
+      tokenPromise ||= getTdxToken(env);
+      const token = await tokenPromise;
+      if (!token) throw new Error('tdx_token_unavailable');
+      return token;
+    };
+    const feeds = buildFeeds(stationKey, today, snaps).map((f) => ({ ...f, load: () => f.load(getToken) }));
+
+    const canRefresh = Boolean(env.TDX_CLIENT_ID && env.TDX_CLIENT_SECRET);
+    if (canRefresh) {
+      const job = refreshDueFeeds({ db, env, feeds, snaps }).then(async (statuses) => {
+        if (statuses[`thsr:${today}`] === 200) await pruneDatedSnapshots(db, today);
+      });
+      const settled = job.catch(() => {});
+      context.waitUntil(settled);
+      if (needsWait(snaps, Date.now(), feeds)) {
+        await Promise.race([settled, new Promise((r) => setTimeout(r, FIRST_LOAD_WAIT))]);
+        snaps = await loadSnapshots(db);
+      }
     }
-    return out;
+
+    const payload = buildPayload(stationKey, snaps, { now: Date.now(), nowHHMM: getTaipeiNowHHMM(), today });
+    // Tells the page that some feeds have never loaded yet and to check back soon.
+    payload.pending = canRefresh && feeds.some((f) => isPending(f, snaps[f.key], Date.now()));
+
+    const res = json(payload, 200, {
+      ...TRANSIT_CORS,
+      'cache-control': payload.pending ? 'no-store' : 'public, max-age=15'
+    });
+    if (cache && !payload.pending) await cache.put(edgeCacheKey, res.clone());
+    return res;
   } catch {
     return json(buildFallbackPayload(stationKey), 200, TRANSIT_CORS);
   }

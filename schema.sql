@@ -82,3 +82,11 @@ CREATE TABLE IF NOT EXISTS map_spots (
 );
 
 CREATE INDEX IF NOT EXISTS idx_map_spots_town ON map_spots (town_id, is_hidden);
+
+-- TDX 交通快照（functions/api/transit.js 共用；'quota:%' 列為每分鐘呼叫額度）
+CREATE TABLE IF NOT EXISTS transit_snapshots (
+  key TEXT PRIMARY KEY,
+  data TEXT,
+  fetched_at INTEGER NOT NULL DEFAULT 0,
+  lease_until INTEGER NOT NULL DEFAULT 0
+);

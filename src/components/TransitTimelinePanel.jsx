@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
+import { freshnessLabel } from '../utils/transitView';
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -44,6 +45,17 @@ function loadNutCoins() {
   } catch {
     return 0;
   }
+}
+
+// Only trains with live data may be called on time; the rest are timetable entries.
+function TrainStatus({ train }) {
+  const [text, tone] =
+    train.delay > 0
+      ? [`誤點 ${train.delay} 分`, 'text-[#B33A2B] bg-[#FEE2E2]']
+      : train.live
+        ? ['準點', 'text-[#12703C] bg-[#E4F4EA]']
+        : ['時刻表', 'text-[#5A6B69] bg-[#EEF3F1]'];
+  return <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${tone}`}>{text}</span>;
 }
 
 const BUS_TABS = [
@@ -196,6 +208,14 @@ export default function TransitTimelinePanel({
   const allRouteBuses = activeBusRoute?.activeBuses || [];
 
   const isHsr = selectedStation?.type === 'hsr';
+  const stationName = selectedStation?.name || '斗六站';
+  const boardReady = isHsr ? Boolean(transit?.thsr) : Boolean(transit?.tra?.ready);
+  const boardWaiting = !boardReady && (loading || transit?.pending);
+  const officialRail = isHsr
+    ? { label: '高鐵官網', href: 'https://www.thsrc.com.tw/' }
+    : { label: '臺鐵官網', href: 'https://www.railway.gov.tw/' };
+  const freshKey = activeMode === 'rail' ? 'tra' : activeMode === 'youbike' ? 'bike' : 'bus';
+  const liveLabel = activeMode === 'rail' && isHsr ? null : freshnessLabel(transit?.freshness?.[freshKey]);
   const railNorth = isHsr ? transit?.thsr?.north || [] : transit?.tra?.north || [];
   const railSouth = isHsr ? transit?.thsr?.south || [] : transit?.tra?.south || [];
 
@@ -266,20 +286,20 @@ export default function TransitTimelinePanel({
             onClick={() => onRefresh?.()}
             disabled={loading}
             className="inline-flex items-center gap-1 rounded-full border border-[#DCE5E3] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#354B48] hover:border-[#085A53] disabled:opacity-60 transition cursor-pointer"
-            title="立即更新最新動態（系統每 30 秒自動同步）"
+            title="立即更新最新動態（系統每分鐘自動同步）"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
             更新
           </button>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black ${
-              transit?.source === 'tdx_live'
+              liveLabel
                 ? 'bg-[#E4F4EA] text-[#12703C]'
                 : 'bg-[#FEF5E6] text-[#A85F00]'
             }`}
           >
             <Sparkles className="h-3 w-3" />
-            {loading ? 'TDX 同步中…' : transit?.source === 'tdx_live' ? '30s 自動同步' : '轉乘參考'}
+            {liveLabel || (loading || transit?.pending ? '同步中…' : '時刻表模式')}
           </span>
         </div>
       </div>
@@ -354,7 +374,7 @@ export default function TransitTimelinePanel({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div className="rounded-xl bg-white border border-[#DCE5E3] p-3">
               <div className="font-black text-[#085A53] mb-1.5 flex items-center justify-between">
-                <span>▲ {isHsr ? '高鐵雲林・北上（往南港）' : `${transit?.tra?.stationName || '斗六車站'}・北上`}</span>
+                <span>▲ {isHsr ? '高鐵雲林・北上（往南港）' : `${stationName}・北上`}</span>
                 <span className="text-[10px] font-bold text-[#5A6B69]">接下來班次</span>
               </div>
               {railNorth.length > 0 ? (
@@ -370,26 +390,18 @@ export default function TransitTimelinePanel({
                         {t.trainNo}
                         {t.dest ? ` 往${t.dest}` : ''}
                       </span>
-                      {t.delay > 0 ? (
-                        <span className="text-[10px] font-extrabold text-[#B33A2B] bg-[#FEE2E2] px-1.5 py-0.5 rounded">
-                          誤點 {t.delay} 分
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-extrabold text-[#12703C] bg-[#E4F4EA] px-1.5 py-0.5 rounded">
-                          準點
-                        </span>
-                      )}
+                      <TrainStatus train={t} />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[11px] text-[#5A6B69]">目前時段暫無北上班次資料</p>
+                <p className="text-[11px] text-[#5A6B69]">{boardWaiting ? '班次載入中…' : '目前沒有可顯示的北上班次'}</p>
               )}
             </div>
 
             <div className="rounded-xl bg-white border border-[#DCE5E3] p-3">
               <div className="font-black text-[#085A53] mb-1.5 flex items-center justify-between">
-                <span>▼ {isHsr ? '高鐵雲林・南下（往左營）' : `${transit?.tra?.stationName || '斗六車站'}・南下`}</span>
+                <span>▼ {isHsr ? '高鐵雲林・南下（往左營）' : `${stationName}・南下`}</span>
                 <span className="text-[10px] font-bold text-[#5A6B69]">接下來班次</span>
               </div>
               {railSouth.length > 0 ? (
@@ -405,23 +417,29 @@ export default function TransitTimelinePanel({
                         {t.trainNo}
                         {t.dest ? ` 往${t.dest}` : ''}
                       </span>
-                      {t.delay > 0 ? (
-                        <span className="text-[10px] font-extrabold text-[#B33A2B] bg-[#FEE2E2] px-1.5 py-0.5 rounded">
-                          誤點 {t.delay} 分
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-extrabold text-[#12703C] bg-[#E4F4EA] px-1.5 py-0.5 rounded">
-                          準點
-                        </span>
-                      )}
+                      <TrainStatus train={t} />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[11px] text-[#5A6B69]">目前時段暫無南下班次資料</p>
+                <p className="text-[11px] text-[#5A6B69]">{boardWaiting ? '班次載入中…' : '目前沒有可顯示的南下班次'}</p>
               )}
             </div>
           </div>
+          {!liveLabel && !boardWaiting && (
+            <p className="text-[11px] text-[#5A6B69]">
+              目前顯示時刻表，實際到離站請以
+              <a
+                href={officialRail.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-1 font-extrabold text-[#1D4ED8] underline"
+              >
+                {officialRail.label}
+              </a>
+              為準。
+            </p>
+          )}
         </div>
       )}
 
@@ -520,6 +538,12 @@ export default function TransitTimelinePanel({
               })}
             </div>
           </div>
+
+          {!liveLabel && activeDirData?.nextDeparture && (
+            <p className="text-[11px] font-bold text-[#354B48]">
+              目前沒有即時動態｜首站下一班表定 {activeDirData.nextDeparture} 發車
+            </p>
+          )}
 
           {/* Moving Golden Chest Bus Live GPS Banner */}
           <div
@@ -678,7 +702,7 @@ export default function TransitTimelinePanel({
             </div>
           ) : (
             <p className="text-xs text-[#5A6B69] py-2">
-              {loading ? '正在從 TDX 載入真實站牌與時刻…' : '暫無路線站牌資料，請稍後再試。'}
+              {loading || transit?.pending ? '正在載入站牌與時刻…' : '暫無路線站牌資料，請稍後再試。'}
             </p>
           )}
         </div>

@@ -49,7 +49,7 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
   - `src/data/supplyHubs.js` — 示範公共補給熱點（問路店、借閱站、衛生所）
   - `functions/api/_lib/auth.js` — `json()`、`corsHeaders()`、`corsPreflight()`、Session 驗證
   - `functions/api/sync.js` — LINE 登入跨裝置同步（含 `mergeTowns` 金章防降級）
-  - `functions/api/transit.js` — TDX 即時交通（含 `429` 重試、CORS、邊緣快取）
+  - `functions/api/transit.js` — TDX 即時交通（D1 共用快照、每分鐘額度、CORS、邊緣快取）
   - `functions/api/spots.js` — 據點與申請 API（含 CORS）
   - `functions/api/realm-battle.js` — D1 三大聯軍戰況與場外應援 API
 
@@ -67,7 +67,7 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
 - **不可破壞的技術不變量**：
   - `/api/transit` 與 `/api/spots` 須保留 CORS headers 與 `OPTIONS` preflight（供手遊端共用）。
   - `functions/api/sync.js` 的 `mergeTowns` 絕不可讓已鍍金的 `tier: 'gold'` 徽章被降級回銀章。
-  - `functions/api/transit.js` 靜態／動態請求走 `fetchTdx`（含 `429` 重試）並避免同時爆量並發。
+  - `functions/api/transit.js` 的 TDX 請求一律經 `_lib/transitStore.js` 的快照與額度，不可直接呼叫或遇 `429` 重試；修改後跑 `npm test`。
   - 主地圖維持互斥 3 選 1 模式（`六境`｜`20 鄉鎮`｜`即時交通`），避免多圖層重疊擠壓手機畫面。
   - 修改 `transit.js` 回應結構或 headers 時，記得同步遞增 `edgeCacheKey` 版本號。
 

@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map,
   Compass,
@@ -33,6 +33,7 @@ import {
   saveBlessings,
   saveVotes
 } from './utils/storage';
+import { mergeTransit, stationKeyOf, viewForStation } from './utils/transitView';
 import Yunlin2DMap from './components/Yunlin2DMap';
 import RealmModal from './components/RealmModal';
 import NutPassView from './components/NutPassView';
@@ -176,7 +177,11 @@ export default function App() {
   const [selectedStation, setSelectedStation] = useState(null);
   const [mapTransit, setMapTransit] = useState(null);
   const [mapTransitLoading, setMapTransitLoading] = useState(false);
-  const transitCacheRef = useRef({});
+  const transitLoadRef = useRef({ ts: 0, tick: 0, retries: 0 });
+  const stationTransit = useMemo(
+    () => viewForStation(mapTransit, stationKeyOf(selectedStation)),
+    [mapTransit, selectedStation]
+  );
   const [activeTransitMode, setActiveTransitMode] = useState('rail');
   const [activeBusDir, setActiveBusDir] = useState(0);
   const [watchedStop, setWatchedStop] = useState(null);
@@ -230,26 +235,27 @@ export default function App() {
     }
   }, []);
 
+  // One payload covers every station, so this does not depend on selectedStation.
   useEffect(() => {
-    const rawId = selectedStation?.id || '';
-    const stKey = rawId.startsWith('tra-') ? rawId.replace('tra-', '') : 'douliu';
-    const cached = transitCacheRef.current[stKey];
-    const isFresh = cached && Date.now() - cached.ts < 45000;
-    if (cached?.data) {
-      setMapTransit(cached.data);
-    }
-    if (isFresh && transitTick === 0 && !showTransitLayer) {
-      return;
-    }
+    const load = transitLoadRef.current;
+    const manual = load.tick !== transitTick;
+    load.tick = transitTick;
+    if (!manual && Date.now() - load.ts < 45000) return;
 
     let active = true;
-    if (!cached?.data) setMapTransitLoading(true);
-    fetch(`/api/transit?station=${encodeURIComponent(stKey)}`, { cache: 'no-store' })
+    let retryTimer = null;
+    setMapTransitLoading(true);
+    fetch('/api/transit', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!active || !d) return;
-        transitCacheRef.current[stKey] = { data: d, ts: Date.now() };
-        setMapTransit(d);
+        load.ts = Date.now();
+        setMapTransit((prev) => mergeTransit(prev, d));
+        // First load of the day fills in over a few minutes; check back sooner, but not forever.
+        load.retries = d.pending ? load.retries + 1 : 0;
+        if (d.pending && load.retries <= 6) {
+          retryTimer = window.setTimeout(() => setTransitTick((t) => t + 1), 15000);
+        }
       })
       .catch(() => {})
       .finally(() => {
@@ -257,13 +263,24 @@ export default function App() {
       });
     return () => {
       active = false;
+      window.clearTimeout(retryTimer);
     };
-  }, [showTransitLayer, selectedStation, transitTick]);
+  }, [showTransitLayer, transitTick]);
 
   useEffect(() => {
     if (!showTransitLayer) return;
-    const timer = window.setInterval(() => setTransitTick((t) => t + 1), 30000);
-    return () => window.clearInterval(timer);
+    const refresh = () => {
+      if (!document.hidden) setTransitTick((t) => t + 1);
+    };
+    const onVisible = () => {
+      if (Date.now() - transitLoadRef.current.ts >= 60000) refresh();
+    };
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [showTransitLayer]);
 
   useEffect(() => {
@@ -995,13 +1012,13 @@ export default function App() {
                               const stNut = stRealm?.nut || NUT_FAMILY[0];
                               const nextLabel =
                                 selectedStation.type === 'hsr'
-                                  ? mapTransit?.thsr?.north?.[0]
-                                    ? `下一班高鐵北上 ${mapTransit.thsr.north[0].time}，出站可接 201 快捷進斗六或 Y02 玩海線！`
+                                  ? stationTransit?.thsr?.north?.[0]
+                                    ? `下一班高鐵北上 ${stationTransit.thsr.north[0].time}，出站可接 201 快捷進斗六或 Y02 玩海線！`
                                     : '出高鐵雲林站可搭 201 快捷直達斗六，或 Y02 暢遊虎尾北港！'
-                                  : mapTransit?.tra?.south?.[0] || mapTransit?.tra?.north?.[0]
+                                  : stationTransit?.tra?.south?.[0] || stationTransit?.tra?.north?.[0]
                                   ? `${selectedStation.name}最近列車：${[
-                                      mapTransit?.tra?.north?.[0] ? `北上 ${mapTransit.tra.north[0].time}` : '',
-                                      mapTransit?.tra?.south?.[0] ? `南下 ${mapTransit.tra.south[0].time}` : ''
+                                      stationTransit?.tra?.north?.[0] ? `北上 ${stationTransit.tra.north[0].time}` : '',
+                                      stationTransit?.tra?.south?.[0] ? `南下 ${stationTransit.tra.south[0].time}` : ''
                                     ]
                                       .filter(Boolean)
                                       .join(' ／ ')}，下車就能開始解任務！`
@@ -1059,7 +1076,7 @@ export default function App() {
 
                     {/* Live TDX Dynamic Feed + Real Bus Stops Timeline */}
                     <TransitTimelinePanel
-                      transit={mapTransit}
+                      transit={stationTransit}
                       loading={mapTransitLoading}
                       selectedStation={selectedStation}
                       onSelectStation={(st) => setSelectedStation(st)}
