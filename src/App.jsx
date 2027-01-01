@@ -572,7 +572,7 @@ export default function App() {
         }
       })
       .catch(() => {});
-    if (adding) showToast('已加入你的有感議題清單，並計入全站統計！');
+    if (adding) showToast('已加入你的旅行心願，並計入全站統計！');
   }
 
   async function handleSavePlacedBlessing({ text, town, posX, posY, tilt }) {
@@ -818,7 +818,7 @@ export default function App() {
                       <Star className="h-3.5 w-3.5 fill-current" /> 堅果證 {stars}/6・鄉鎮 {townsDoneCount}/20
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" /> 匯流共鳴：{totalEmaCount} 面繪馬・{totalIssueVotes} 票願景
+                      <Sparkles className="h-3.5 w-3.5 text-[#E79A2E]" /> 匯流共鳴：{totalEmaCount} 面繪馬・{totalIssueVotes} 次旅行心願
                     </span>
                   </div>
                 </div>

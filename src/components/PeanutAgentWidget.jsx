@@ -18,7 +18,7 @@ const QUICK_PROMPTS = [
   '想喝咖啡看風景',
   '怎麼存堅果證？',
   '召喚 3D 小堅果 AR',
-  '祈願繪馬與願景'
+  '祈願繪馬與旅行心願'
 ];
 
 function buildAgentReply(rawText) {
@@ -110,13 +110,13 @@ function buildAgentReply(rawText) {
     };
   }
 
-  // 7. Ema / Blessings / HEART / Issues
-  if (/繪馬|祝福|許願|願景|heart|議題|廊道|投票/.test(lower)) {
+  // 7. Ema / Blessings / Travel wishlist
+  if (/繪馬|祝福|許願|心願|願景|投票/.test(lower)) {
     return {
-      text: '你可以把對雲林的祝福寫在「祈願繪馬掛」上，掛進實木橫樑柵欄，也能依鄉鎮篩選或隨機抽看大家的祝福；也可以在「雲林 HEART 願景」替你關心的空間、交通與產業廊道投下有感一票！',
+      text: '你可以把對雲林的祝福寫在「祈願繪馬掛」上，掛進實木橫樑柵欄，也能依鄉鎮篩選或隨機抽看大家的祝福；也可以到「旅行心願池」選出你最想體驗的雲林玩法！',
       actions: [
         { label: '前往祈願繪馬掛', type: 'scrollEma' },
-        { label: '雲林 HEART 願景投票', type: 'goTab', tab: 'issues' }
+        { label: '前往旅行心願池', type: 'goTab', tab: 'issues' }
       ]
     };
   }
