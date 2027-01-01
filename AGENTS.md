@@ -15,6 +15,12 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
   4. `MEMORY.md`：有新決議或教訓才寫
   5. 用 3 行內回報改了什麼；使用者有要求才 commit 或 push
 
+### 換工具時（Claude Code、AGY、Kiro、Codex 共用）
+- 進度只以專案內的檔案為準，不依賴任何工具自己的記憶。
+- 同一個資料夾同時只用一個工具改檔。
+- 換工具前先「請更新記憶」並 commit；換過去先「請讀取記憶」。
+- 看到未提交的變更先問使用者，不要自行還原、覆蓋或一併 commit。
+
 ## 1. 專案概況與必讀文件
 - **專案名稱**：六境雲林・雲林堅果證（免下載 PWA 文化觀光隨身護照）
 - **正式網址**：`https://yunlin-museum.pages.dev/`
