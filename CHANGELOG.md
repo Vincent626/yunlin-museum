@@ -8,6 +8,12 @@
 - **手機 RWD 與戰況台修正**（`ef92be9`、`94bcbc2`、`45a59e1`）：修復車站資訊卡、YouBike 2.0 站點列、幸運堅果 6 格列與 `RealmBattleArena` 膠囊／標題截斷；地圖公車標記改為精簡膠囊徽章。
 - **TDX 即時串接與預載修復**（`2011cb0`、`3d87a27`）：修正臺鐵 v3 每日時刻表端點為 `DailyStationTimetable/Today/Station/{id}`，改為最多 2 支分批請求＋`429` 指數重試與時刻表 1 小時快取；前端改為進站背景預載並加入 45 秒站點快取。
 - **API CORS、合規清理與雙軌徽章**（`c25db98`）：開放 `/api/transit` 與 `/api/spots` CORS 供手遊專案共用；移除未授權 IP（「素還真」）與贊助／抖內殘留路徑；實作「線上銀章 → 現場掃碼鍍金章」雙軌升級（含 D1 同步防降級保護）；TDX 靜態站牌補上 `429` 重試。
+- **三大聯軍與線上應援**：D1 即時戰況台、場外連點應援、落後 ×2 逆襲。
+- **幸運堅果占卜**：每日一抽、宜忌籤詩、900×1200 分享卡下載。
+- **公共補給熱點**：問路店／借閱站／衛生所分類、`?spot=<id>` 落地頁與 2D QR 桌卡。
+- **即時交通升級**：高鐵／台鐵 5 站看板、`201`／`Y01`／`Y02` 站牌時間軸、公車 GPS、YouBike 2.0、最近站牌，以及 GPS 隱私與交通安全提醒。
+- **進站體驗**：品牌開屏 `SplashLoader`、3 步驟新手導覽 `OnboardingModal`、六堅果立繪高度正規化、更新 `public/pitch.html`。
+- **文件整理**：改用 `PLAN.md`（方向）、`TODO.md`（checklist）、`MEMORY.md`（決議），移除 `PROJECT_HANDOFF.md`，並加入節省額度的工作流程。
 
 ## [v0.5.0] - 2026-12-28（視覺、SEO 與 Modal 體驗優化）
 - **SEO 與社群縮圖**：更新新版 1200×630 `og.jpg`（含新雲林 CI、雲林縣輪廓浮水印與六境徽章），補齊 `canonical`、`keywords`、`robots.txt`、`sitemap.xml` 與 JSON-LD `WebApplication` 結構化資料。

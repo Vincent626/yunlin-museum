@@ -4,18 +4,26 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
 
 # 六境雲林（yunlin-museum）Agent 工作指引
 
-當你在 `d:\AI\yunlin-museum` 啟動對話時，請先遵循本文件規範，並於開始開發前快速確認 [PROJECT_HANDOFF.md](./PROJECT_HANDOFF.md) 與 [TODO.md](./TODO.md) 的最新狀態。
+開工只需讀 [PLAN.md](./PLAN.md) 與 [TODO.md](./TODO.md)，再讀該項任務列出的檔案。
+
+## 0. 使用者口令
+- **「請讀取記憶」**（開工）：只讀 `PLAN.md` 與 `TODO.md`，看一次 `git status`，用 5 行內回報現況與建議的下一項，然後等指示。不讀程式碼、不改檔案。
+- **「請更新記憶」**（收尾）：依本次對話更新，不重新讀程式碼：
+  1. `TODO.md`：移除已完成項目，加入新發現的問題；待使用者確認的標「待你驗證」
+  2. `CHANGELOG.md`：每個完成項目加一行
+  3. `PLAN.md`：更新日期與下一步
+  4. `MEMORY.md`：有新決議或教訓才寫
+  5. 用 3 行內回報改了什麼；使用者有要求才 commit 或 push
 
 ## 1. 專案概況與必讀文件
 - **專案名稱**：六境雲林・雲林堅果證（免下載 PWA 文化觀光隨身護照）
 - **正式網址**：`https://yunlin-museum.pages.dev/`
 - **Git 分支**：`main`（遠端 `origin/main`）
-- **交接文件順序**：
-  1. [PROJECT_HANDOFF.md](./PROJECT_HANDOFF.md) — 最新部署、PM 決議共識、技術重點與待辦
-  2. [TODO.md](./TODO.md) — 三專案跨團隊待辦清單
-  3. [CHANGELOG.md](./CHANGELOG.md) — 版本更新歷程（目前已紀錄至 `v0.6.0`）
-  4. [README.md](./README.md) — 目錄結構與雙專案協作說明
-  5. [schema.sql](./schema.sql) — Cloudflare D1 資料表結構
+- **文件分工**：
+  - [PLAN.md](./PLAN.md) — 目前方向與下一步（每次開工讀）
+  - [TODO.md](./TODO.md) — 唯一的 checklist（每次開工讀）
+  - [MEMORY.md](./MEMORY.md) — 決議與踩過的坑（任務相關時才查）
+  - [CHANGELOG.md](./CHANGELOG.md)、[README.md](./README.md)、RPG 規格書、[schema.sql](./schema.sql) — 平常不用讀，需要時才查
 
 ## 2. 技術架構與關鍵檔案
 - **前端**：React 19 + Vite 6 + Tailwind CSS v4 + `vite-plugin-pwa` + `lucide-react` + `maplibre-gl` + `qrcode` + `canvas-confetti`
@@ -79,9 +87,10 @@ npx wrangler d1 execute yunlin-museum-db --remote --file=schema.sql
 - **3D / WebAR**：`D:\AI\yunlin-peanut-webar`（`https://yunlin-peanut-webar.pages.dev/`）
 - **手遊 RPG**：`D:\AI\yunlin-six-nuts-adventure`（共用 `/api/transit`、`/api/spots` 與 D1 戰況 API）
 
-## 6. 交接與收尾規範
-- 每次完成階段性開發並部署後，請同步更新：
-  1. `PROJECT_HANDOFF.md`（最新 commit、預覽網址、決議與待辦）
-  2. `CHANGELOG.md`（版本紀錄）
-  3. `TODO.md`（勾選已完成項目）
-- 保留既有開發成果，不任意重新初始化或大規模重構無關模組。
+## 6. 工作流程（節省額度）
+1. 一個對話只做 TODO 的一項；未指定時做最上面未完成的一項。
+2. 先搜尋再讀相關段落，不要整批讀取程式碼或文件；`App.jsx`、`RealmModal.jsx` 都超過 1,500 行。
+3. 改完由 agent 跑 `npm run build`，成功只回報一行，失敗只看最後 20 行。純邏輯可加跑簡短測試。
+4. 畫面、手機、LINE 登入、GPS、掃 QR 與部署交給使用者：列出 3 步以內的驗證清單，不主動開瀏覽器或截圖。未經使用者確認的項目標「待你驗證」，不可寫成已完成。
+5. 完成後從 `TODO.md` 移除該項、在 `CHANGELOG.md` 加一行；方向改變才改 `PLAN.md`，有新決議或教訓才改 `MEMORY.md`。
+6. 保留既有開發成果，不任意重新初始化或大規模重構無關模組。
