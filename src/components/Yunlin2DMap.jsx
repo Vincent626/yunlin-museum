@@ -366,18 +366,21 @@ export default function Yunlin2DMap({
         const anyDone = doneCount > 0;
         const { x, y } = r.iso;
         const landmarkLabel = LANDMARK_NAMES[r.id] || r.name;
+        const isOverviewMode = !showTowns && !showTransit;
 
         return (
           <g
             key={r.id}
             transform={`translate(${x}, ${y})`}
+            opacity={isOverviewMode ? 1 : 0.24}
             onClick={() => onSelectRealm(r.id)}
-            onMouseEnter={() => setHoveredRealmId(r.id)}
+            onMouseEnter={() => isOverviewMode && setHoveredRealmId(r.id)}
             onMouseLeave={() => setHoveredRealmId((cur) => (cur === r.id ? null : cur))}
-            className="cursor-pointer outline-none focus:outline-none"
-            role="button"
-            tabIndex={0}
+            className={isOverviewMode ? 'cursor-pointer outline-none focus:outline-none' : 'pointer-events-none'}
+            role={isOverviewMode ? 'button' : undefined}
+            tabIndex={isOverviewMode ? 0 : -1}
             onKeyDown={(e) => {
+              if (!isOverviewMode) return;
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 onSelectRealm(r.id);
@@ -385,9 +388,9 @@ export default function Yunlin2DMap({
             }}
           >
             <g className="landmark-pin">
-              {allDone && <circle cx="0" cy="0" r="48" fill="url(#doneGlow)" />}
+              {isOverviewMode && allDone && <circle cx="0" cy="0" r="48" fill="url(#doneGlow)" />}
 
-              {!anyDone && (
+              {isOverviewMode && !anyDone && (
                 <circle cx="0" cy="4" r="28" fill="none" stroke={r.color} strokeWidth="2" opacity="0.35">
                   <animate attributeName="r" values="26;46" dur="2.5s" repeatCount="indefinite" />
                   <animate attributeName="opacity" values="0.6;0" dur="2.5s" repeatCount="indefinite" />
@@ -396,24 +399,26 @@ export default function Yunlin2DMap({
 
               <LandmarkArt id={r.id} done={anyDone} />
 
-              {/* High-Contrast Mobile-Friendly Stamp Label */}
-              <g transform="translate(0, 37)">
-                <rect x="-71" y="-11" width="142" height="28" rx="6" fill="rgba(7,75,69,0.22)" />
-                <rect
-                  x="-71"
-                  y="-13"
-                  width="142"
-                  height="28"
-                  rx="6"
-                  fill={allDone ? '#E79A2E' : '#074B45'}
-                  stroke={anyDone ? '#FFD23F' : '#E79A2E'}
-                  strokeWidth="1.6"
-                />
-                <text x="0" y="5" textAnchor="middle" fontSize="11.8" fontWeight="800" fill="#FFFFFF">
-                  {allDone ? '★ ' : ''}
-                  {r.char}境・{landmarkLabel} {doneCount}/{realmTowns.length}
-                </text>
-              </g>
+              {/* High-Contrast Mobile-Friendly Stamp Label (shown only in 6-Realm overview mode) */}
+              {isOverviewMode && (
+                <g transform="translate(0, 37)">
+                  <rect x="-71" y="-11" width="142" height="28" rx="6" fill="rgba(7,75,69,0.22)" />
+                  <rect
+                    x="-71"
+                    y="-13"
+                    width="142"
+                    height="28"
+                    rx="6"
+                    fill={allDone ? '#E79A2E' : '#074B45'}
+                    stroke={anyDone ? '#FFD23F' : '#E79A2E'}
+                    strokeWidth="1.6"
+                  />
+                  <text x="0" y="5" textAnchor="middle" fontSize="11.8" fontWeight="800" fill="#FFFFFF">
+                    {allDone ? '★ ' : ''}
+                    {r.char}境・{landmarkLabel} {doneCount}/{realmTowns.length}
+                  </text>
+                </g>
+              )}
             </g>
           </g>
         );

@@ -835,94 +835,85 @@ export default function App() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex rounded-xl bg-[#E9F3F1] p-0.5 border border-[#DCE5E3]" role="group" aria-label="主地圖視角切換">
+                    {/* Mutually exclusive 3-mode map layer switcher */}
+                    <div
+                      className="inline-flex rounded-xl bg-[#E9F3F1] p-0.5 border border-[#DCE5E3]"
+                      role="group"
+                      aria-label="地圖圖層模式切換"
+                    >
                       <button
                         type="button"
-                        onClick={() => setMapPerspective('2.5d')}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-black transition cursor-pointer ${
-                          mapPerspective === '2.5d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69] hover:text-[#085A53]'
+                        onClick={() => {
+                          setShowTownsLayer(false);
+                          setShowTransitLayer(false);
+                          setSelectedStation(null);
+                        }}
+                        aria-pressed={!showTownsLayer && !showTransitLayer}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
+                          !showTownsLayer && !showTransitLayer
+                            ? 'bg-[#085A53] text-white shadow-xs'
+                            : 'text-[#5A6B69] hover:text-[#085A53]'
                         }`}
                       >
-                        <Compass className="h-3.5 w-3.5" /> 2.5D 探索
+                        <Compass className="h-3.5 w-3.5" /> 六境
                       </button>
                       <button
                         type="button"
-                        onClick={() => setMapPerspective('2d')}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-black transition cursor-pointer ${
-                          mapPerspective === '2d' ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69] hover:text-[#085A53]'
+                        onClick={() => {
+                          setShowTownsLayer(true);
+                          setShowTransitLayer(false);
+                          setSelectedStation(null);
+                        }}
+                        aria-pressed={showTownsLayer && !showTransitLayer}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
+                          showTownsLayer && !showTransitLayer
+                            ? 'bg-[#085A53] text-white shadow-xs'
+                            : 'text-[#5A6B69] hover:text-[#085A53]'
                         }`}
                       >
-                        <Map className="h-3.5 w-3.5" /> 2D 平面
+                        <MapPin className="h-3.5 w-3.5" /> 20 鄉鎮
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowTownsLayer(false);
+                          setShowTransitLayer(true);
+                        }}
+                        aria-pressed={showTransitLayer}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
+                          showTransitLayer
+                            ? 'bg-[#1D4ED8] text-white shadow-xs'
+                            : 'text-[#5A6B69] hover:text-[#1D4ED8]'
+                        }`}
+                      >
+                        <TrainFront className="h-3.5 w-3.5" /> 即時交通
+                        {!showTransitLayer && (
+                          <span className="rounded-full bg-[#12703C] px-1.5 py-0.5 text-[9px] font-black text-white leading-none">
+                            LIVE
+                          </span>
+                        )}
                       </button>
                     </div>
+
                     <button
                       type="button"
-                      onClick={() => setShowTownsLayer((v) => !v)}
-                      aria-pressed={showTownsLayer}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                        showTownsLayer
-                          ? 'border-[#085A53] bg-[#E9F3F1] text-[#085A53]'
-                          : 'border-[#DCE5E3] bg-white text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
-                      }`}
+                      onClick={() => setMapPerspective((p) => (p === '2.5d' ? '2d' : '2.5d'))}
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#DCE5E3] bg-white px-2.5 py-1.5 text-xs font-extrabold text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53] transition cursor-pointer"
                     >
-                      <MapPin className="h-3.5 w-3.5" />
-                      {showTownsLayer ? '隱藏 20 鄉鎮' : '20 鄉鎮位置'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowTransitLayer((v) => {
-                          if (v) setSelectedStation(null);
-                          return !v;
-                        });
-                      }}
-                      aria-pressed={showTransitLayer}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                        showTransitLayer
-                          ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                          : 'border-[#DCE5E3] bg-white text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53]'
-                      }`}
-                    >
-                      <TrainFront className="h-3.5 w-3.5" />
-                      <span>{showTransitLayer ? '隱藏即時交通' : '即時交通・寶箱公車'}</span>
-                      {!showTransitLayer && (
-                        <span className="rounded-full bg-[#12703C] px-1.5 py-0.5 text-[9px] font-black text-white">
-                          LIVE
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveSupplySpot(null);
-                        setSupplyHubOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#12703C] hover:border-[#12703C] hover:bg-[#E9F3F1] transition cursor-pointer"
-                    >
-                      <MapPin className="h-3.5 w-3.5" /> 問路店・補給站
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab('gifts')}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
-                    >
-                      <Gift className="h-3.5 w-3.5" /> 查看 20 件城市禮物 <ArrowRight className="h-3.5 w-3.5" />
+                      <Map className="h-3.5 w-3.5" /> {mapPerspective === '2.5d' ? '2.5D' : '2D'}
                     </button>
                   </div>
                 </div>
 
-                <div className="sm:hidden flex items-center justify-center bg-[#E4F1F5] border-b border-[#DCE5E3]/70 py-1.5 text-[11px] font-bold text-[#085A53]">
-                  ← 左右滑動放大檢視地圖與站點 →
-                </div>
                 <div
-                  className="relative w-full h-[330px] sm:h-auto sm:aspect-[16/9] sm:min-h-[380px] sm:max-h-[600px] overflow-x-auto overflow-y-hidden sm:overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
-                  style={{ perspective: '1080px', WebkitOverflowScrolling: 'touch' }}
+                  className="relative w-full aspect-[16/9] min-h-[215px] sm:min-h-[380px] max-h-[600px] overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
+                  style={{ perspective: '1080px' }}
                 >
                   <div
-                    className="min-w-[640px] sm:min-w-0 w-full h-full transition-transform duration-500 ease-out origin-center"
+                    className="w-full h-full transition-transform duration-500 ease-out origin-center"
                     style={
                       mapPerspective === '2.5d'
-                        ? { transform: 'rotateX(12deg) scale(1.03)', filter: 'drop-shadow(0 12px 16px rgba(8, 90, 83, 0.16))' }
+                        ? { transform: 'rotateX(12deg) scale(1.04)', filter: 'drop-shadow(0 12px 16px rgba(8, 90, 83, 0.16))' }
                         : { transform: 'rotateX(0deg) scale(1)' }
                     }
                   >
@@ -955,6 +946,27 @@ export default function App() {
                       }}
                     />
                   </div>
+                </div>
+
+                {/* Quick actions moved below map to keep the top toolbar focused */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E6ECEA] bg-[#FBFDFC] px-4 sm:px-5 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSupplySpot(null);
+                      setSupplyHubOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3 py-1.5 text-xs font-extrabold text-[#12703C] hover:border-[#12703C] hover:bg-[#E9F3F1] transition cursor-pointer"
+                  >
+                    <MapPin className="h-3.5 w-3.5" /> 問路店・補給站
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('gifts')}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-[#F5F7F6] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
+                  >
+                    <Gift className="h-3.5 w-3.5" /> 查看 20 件城市禮物 <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
 
                 {showTransitLayer && (
