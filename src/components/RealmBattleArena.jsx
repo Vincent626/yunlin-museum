@@ -168,10 +168,10 @@ export default function RealmBattleArena({ onOpenRealm }) {
               <Flame className="h-5 w-5 text-[#FBBF24]" />
             </span>
             <div>
-              <h2 className="text-base sm:text-lg font-black leading-tight flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black leading-tight flex flex-wrap items-center gap-2">
                 <span>雲東・雲中・雲西｜線上應援戰況台</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B] px-2 py-0.5 text-[10px] font-black text-white">
-                  <Radio className="h-3 w-3 animate-pulse" /> 場外直播中
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#B33A2B] px-2 py-0.5 text-[10px] font-black text-white whitespace-nowrap shrink-0">
+                  <Radio className="h-3 w-3 animate-pulse shrink-0" /> 場外直播中
                 </span>
               </h2>
               <p className="text-[11px] text-emerald-100/85">
@@ -283,8 +283,8 @@ export default function RealmBattleArena({ onOpenRealm }) {
                       : 'bg-white border-[#E4ECEA] hover:border-[#085A53]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-start sm:items-center justify-between gap-2 mb-1.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                       <span
                         className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-black ${
                           item.rank === 1

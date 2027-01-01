@@ -911,15 +911,18 @@ export default function App() {
                   </div>
                 </div>
 
+                <div className="sm:hidden flex items-center justify-center bg-[#E4F1F5] border-b border-[#DCE5E3]/70 py-1.5 text-[11px] font-bold text-[#085A53]">
+                  ← 左右滑動放大檢視地圖與站點 →
+                </div>
                 <div
-                  className="relative w-full aspect-[16/9] min-h-[210px] sm:min-h-[360px] max-h-[600px] overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
-                  style={{ perspective: '1080px' }}
+                  className="relative w-full h-[330px] sm:h-auto sm:aspect-[16/9] sm:min-h-[380px] sm:max-h-[600px] overflow-x-auto overflow-y-hidden sm:overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
+                  style={{ perspective: '1080px', WebkitOverflowScrolling: 'touch' }}
                 >
                   <div
-                    className="w-full h-full transition-transform duration-500 ease-out origin-center"
+                    className="min-w-[640px] sm:min-w-0 w-full h-full transition-transform duration-500 ease-out origin-center"
                     style={
                       mapPerspective === '2.5d'
-                        ? { transform: 'rotateX(18deg) scale(1.02)', filter: 'drop-shadow(0 14px 18px rgba(8, 90, 83, 0.16))' }
+                        ? { transform: 'rotateX(12deg) scale(1.03)', filter: 'drop-shadow(0 12px 16px rgba(8, 90, 83, 0.16))' }
                         : { transform: 'rotateX(0deg) scale(1)' }
                     }
                   >
