@@ -1,115 +1,88 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, Crown, Zap, RefreshCw, Radio, Lock, X } from 'lucide-react';
 import { REALMS, NUT_FAMILY } from '../data/yunlin';
+import { chooseFaction, loadFaction, lockFaction } from '../utils/faction';
+import { createCheerQueue } from '../utils/cheerQueue';
 
-const FACTION_KEY = 'yunlin_my_faction_v1';
-const FACTION_LOCK_KEY = 'yunlin_my_faction_lock_v1';
-
-function getTodayDateStr() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function loadFactionLock() {
-  const today = getTodayDateStr();
-  try {
-    const raw = JSON.parse(localStorage.getItem(FACTION_LOCK_KEY) || '{}');
-    if (raw?.date === today && raw?.realmId && REALMS.some((r) => r.id === raw.realmId)) {
-      return raw.realmId;
-    }
-  } catch {
-    // ignore
-  }
-  return null;
-}
-
-function getSavedFaction() {
-  const locked = loadFactionLock();
-  if (locked) return locked;
-  try {
-    const val = localStorage.getItem(FACTION_KEY);
-    if (val && REALMS.some((r) => r.id === val)) return val;
-  } catch {
-    // ignore storage errors
-  }
-  return 'tian';
-}
+const ALLIANCE_ORDER = ['yundong', 'yunzhong', 'yunxi'];
 
 export default function RealmBattleArena({ onOpenRealm }) {
-  const [lockedRealmId, setLockedRealmId] = useState(() => loadFactionLock());
-  const [myRealmId, setMyRealmId] = useState(() => getSavedFaction());
+  const [faction, setFaction] = useState(loadFaction);
+  const [picking, setPicking] = useState(false);
+  const [draftRealmId, setDraftRealmId] = useState(null);
   const [battle, setBattle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pendingTaps, setPendingTaps] = useState(0);
   const [pops, setPops] = useState([]);
   const [lockNoticeOpen, setLockNoticeOpen] = useState(false);
-  const pendingRef = useRef(0);
-  const flushTimerRef = useRef(null);
   const popIdRef = useRef(0);
+  const postCountRef = useRef(0);
 
   const realmById = useMemo(() => Object.fromEntries(REALMS.map((r) => [r.id, r])), []);
   const nutByRealm = useMemo(() => Object.fromEntries(NUT_FAMILY.map((n) => [n.realmId, n])), []);
 
+  const [queue] = useState(() => {
+    const q = createCheerQueue({
+      send: async ({ realmId, taps }) => {
+        postCountRef.current += 1;
+        const r = await fetch('/api/realm-battle', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ realmId, delta: taps, taps, sourceLabel: '場外線上應援' })
+        });
+        return r.ok ? r.json() : null;
+      },
+      onSettled: (d) => {
+        if (d?.ok) setBattle(d);
+      },
+      onChange: () => setPendingTaps(q.pending(loadFaction().realmId))
+    });
+    return q;
+  });
+
   const fetchBattle = useCallback(async () => {
+    setFaction(loadFaction()); // picks up a midnight reset or a lock from claiming a bus stop
+    if (queue.busy()) return;
+    const postsBefore = postCountRef.current;
     try {
       const r = await fetch('/api/realm-battle', { cache: 'no-store' });
-      if (r.ok) {
-        const d = await r.json();
-        if (d?.ok) setBattle(d);
-      }
+      const d = r.ok ? await r.json() : null;
+      // A cheer sent meanwhile makes this answer older than what is on screen.
+      if (d?.ok && postsBefore === postCountRef.current) setBattle(d);
     } catch {
       // ignore network error
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [queue]);
 
   useEffect(() => {
     fetchBattle();
     const timer = window.setInterval(fetchBattle, 12000);
-    return () => window.clearInterval(timer);
-  }, [fetchBattle]);
+    return () => {
+      window.clearInterval(timer);
+      queue.flush();
+    };
+  }, [fetchBattle, queue]);
 
-  const flushCheers = useCallback(async (targetRealmId) => {
-    const taps = pendingRef.current;
-    if (taps <= 0) return;
-    pendingRef.current = 0;
-    setPendingTaps(0);
+  const myRealmId = faction.realmId;
+  const showPicker = !myRealmId || picking;
 
-    try {
-      const r = await fetch('/api/realm-battle', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          realmId: targetRealmId,
-          delta: taps,
-          taps,
-          sourceLabel: '場外線上應援'
-        })
-      });
-      if (r.ok) {
-        const d = await r.json();
-        if (d?.ok) setBattle(d);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const handleSelectFaction = (realmId) => {
-    if (lockedRealmId && lockedRealmId !== realmId) {
+  const handleChangeFaction = () => {
+    const current = loadFaction();
+    setFaction(current);
+    if (current.locked) {
       setLockNoticeOpen(true);
       return;
     }
-    if (pendingRef.current > 0) {
-      flushCheers(myRealmId);
-    }
-    setMyRealmId(realmId);
-    try {
-      localStorage.setItem(FACTION_KEY, realmId);
-    } catch {
-      // ignore
-    }
+    setDraftRealmId(current.realmId);
+    setPicking(true);
+  };
+
+  const handleConfirmFaction = () => {
+    if (!draftRealmId) return;
+    setFaction(chooseFaction(draftRealmId));
+    setPicking(false);
   };
 
   const leaderboard = battle?.leaderboard || REALMS.map((r, i) => ({
@@ -120,46 +93,28 @@ export default function RealmBattleArena({ onOpenRealm }) {
     underdogBonus: i >= 3
   }));
 
-  const myEntry = leaderboard.find((e) => e.realmId === myRealmId) || leaderboard[0];
+  const myEntry = leaderboard.find((e) => e.realmId === myRealmId);
   const isUnderdog = Boolean(myEntry?.underdogBonus);
+  const pendingPts = pendingTaps * (isUnderdog ? 2 : 1);
   const topScore = Math.max(1, leaderboard[0]?.score || 1);
-  const myRealm = realmById[myRealmId] || REALMS[0];
-  const myNut = nutByRealm[myRealmId] || NUT_FAMILY[0];
+  const myRealm = realmById[myRealmId];
+  const myNut = nutByRealm[myRealmId];
 
   const handleCheerTap = () => {
-    if (!lockedRealmId) {
-      setLockedRealmId(myRealmId);
-      try {
-        localStorage.setItem(
-          FACTION_LOCK_KEY,
-          JSON.stringify({ date: getTodayDateStr(), realmId: myRealmId })
-        );
-      } catch {
-        // ignore
-      }
-    }
-    const nextPending = Math.min(25, pendingRef.current + 1);
-    pendingRef.current = nextPending;
-    setPendingTaps(nextPending);
+    const current = lockFaction();
+    setFaction(current);
+    queue.add(current.realmId);
 
     const id = ++popIdRef.current;
-    const pts = isUnderdog ? 2 : 1;
     const offsetX = Math.round((Math.random() - 0.5) * 90);
-    setPops((prev) => [...prev.slice(-6), { id, text: isUnderdog ? `🔥 +${pts}` : `+${pts}`, x: offsetX }]);
+    setPops((prev) => [...prev.slice(-6), { id, text: isUnderdog ? '🔥 +2' : '+1', x: offsetX }]);
     window.setTimeout(() => {
       setPops((prev) => prev.filter((p) => p.id !== id));
     }, 750);
-
-    if (flushTimerRef.current) window.clearTimeout(flushTimerRef.current);
-    if (nextPending >= 20) {
-      flushCheers(myRealmId);
-    } else {
-      flushTimerRef.current = window.setTimeout(() => flushCheers(myRealmId), 650);
-    }
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-7">
+    <section id="battle-arena" className="mx-auto max-w-6xl px-5 pb-7">
       <div className="rounded-3xl bg-gradient-to-br from-[#FFFDF7] via-white to-[#F2F9F7] border border-[#DCE5E3] shadow-sm overflow-hidden">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-gradient-to-r from-[#085A53] to-[#0D7A6E] text-white">
@@ -175,14 +130,14 @@ export default function RealmBattleArena({ onOpenRealm }) {
                 </span>
               </h2>
               <p className="text-[11px] text-emerald-100/85">
-                文化維持六境、對戰採三大聯軍！外縣市也能連點應援，落後隊自動開啟「×2 逆襲加倍」
+                文化維持六境、對戰採三大聯軍！外縣市也能連點應援，六境第 4～6 名自動開啟「×2 逆襲加倍」
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-black/25 px-3 py-1 text-xs font-extrabold text-[#FFD79A]">
-              今日全服總熱度：{((battle?.totalScore || 0) + pendingTaps * (isUnderdog ? 2 : 1)).toLocaleString()}
+              今日全服總熱度：{((battle?.totalScore || 0) + pendingPts).toLocaleString()}
             </span>
             <button
               type="button"
@@ -198,12 +153,14 @@ export default function RealmBattleArena({ onOpenRealm }) {
         {/* Top 3-Alliance GVG Standings Strip */}
         {(() => {
           const defaultAlliances = [
-            { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'], score: 0, rank: 1, underdogBonus: false },
-            { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'], score: 0, rank: 2, underdogBonus: false },
-            { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'], score: 0, rank: 3, underdogBonus: true }
+            { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'], score: 0, rank: 1 },
+            { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'], score: 0, rank: 2 },
+            { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'], score: 0, rank: 3 }
           ];
-          const alliances = Array.isArray(battle?.alliances) && battle.alliances.length > 0 ? battle.alliances : defaultAlliances;
-          const pendingPts = pendingTaps * (isUnderdog ? 2 : 1);
+          // Cards keep their place; only the rank and score change.
+          const alliances = [...(battle?.alliances?.length ? battle.alliances : defaultAlliances)].sort(
+            (a, b) => ALLIANCE_ORDER.indexOf(a.id) - ALLIANCE_ORDER.indexOf(b.id)
+          );
           return (
             <div className="px-5 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {alliances.map((a) => {
@@ -222,14 +179,9 @@ export default function RealmBattleArena({ onOpenRealm }) {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-black text-[#16201F]">
-                          {a.rank === 1 ? '👑 ' : `#${a.rank} `}
+                          {a.score === 0 ? '' : a.rank === 1 ? '👑 ' : `#${a.rank} `}
                           {icon} {a.name}
                         </span>
-                        {a.underdogBonus && (
-                          <span className="rounded-full bg-[#FEE2E2] px-1.5 py-0.5 text-[9px] font-black text-[#B33A2B]">
-                            ×2
-                          </span>
-                        )}
                       </div>
                       <div className="text-[10px] font-semibold text-[#5A6B69] truncate">
                         {a.subtitle}
@@ -269,18 +221,16 @@ export default function RealmBattleArena({ onOpenRealm }) {
               const nut = nutByRealm[item.realmId];
               if (!r) return null;
               const isMine = item.realmId === myRealmId;
-              const displayScore = item.score + (isMine ? pendingTaps * (item.underdogBonus ? 2 : 1) : 0);
+              const displayScore = item.score + (isMine ? pendingPts : 0);
               const pct = Math.max(6, Math.round((displayScore / Math.max(1, topScore)) * 100));
 
               return (
-                <button
+                <div
                   key={item.realmId}
-                  type="button"
-                  onClick={() => handleSelectFaction(item.realmId)}
-                  className={`w-full text-left rounded-2xl border p-2.5 transition cursor-pointer ${
+                  className={`w-full text-left rounded-2xl border p-2.5 ${
                     isMine
                       ? 'bg-[#FFF9EB] border-[#E79A2E] shadow-xs'
-                      : 'bg-white border-[#E4ECEA] hover:border-[#085A53]'
+                      : 'bg-white border-[#E4ECEA]'
                   }`}
                 >
                   <div className="flex items-start sm:items-center justify-between gap-2 mb-1.5">
@@ -331,18 +281,70 @@ export default function RealmBattleArena({ onOpenRealm }) {
                       }}
                     />
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
 
           {/* Right: Tap-to-Cheer Console */}
           <div className="rounded-2xl bg-[#F5F9F8] border border-[#DCE5E3] p-5 flex flex-col items-center text-center space-y-3.5">
+            {showPicker ? (
+              <div className="w-full space-y-3">
+                <div className="text-base font-black text-[#085A53]">
+                  {myRealmId ? '更換支持陣營' : '先選擇你要支持的陣營'}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="選擇支持陣營">
+                  {REALMS.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={draftRealmId === r.id}
+                      onClick={() => setDraftRealmId(r.id)}
+                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition cursor-pointer ${
+                        draftRealmId === r.id
+                          ? 'bg-[#FFF9EB] border-[#E79A2E]'
+                          : 'bg-white border-[#DCE5E3] hover:border-[#085A53]'
+                      }`}
+                    >
+                      <img src={nutByRealm[r.id]?.img} alt="" className="h-8 w-8 object-contain shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-xs font-black text-[#16201F]">{r.char}境</span>
+                        <span className="block text-[10px] font-semibold text-[#5A6B69]">{nutByRealm[r.id]?.name}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] font-semibold text-[#5A6B69]">
+                  應援或領取站牌補給後，當天就不能更換，隔天 00:00 重置。
+                </p>
+                <div className="flex gap-2">
+                  {myRealmId && (
+                    <button
+                      type="button"
+                      onClick={() => setPicking(false)}
+                      className="rounded-xl border border-[#DCE5E3] bg-white px-4 py-2.5 text-xs font-bold text-[#4A5E5B] cursor-pointer"
+                    >
+                      取消
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleConfirmFaction}
+                    disabled={!draftRealmId}
+                    className="flex-1 rounded-xl bg-[#085A53] px-4 py-2.5 text-sm font-black text-white disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {draftRealmId ? `確認支持${realmById[draftRealmId].char}境` : '請先點選一個陣營'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="flex items-center gap-2">
               <img src={myNut.img} alt={myNut.name} className="h-14 w-14 object-contain drop-shadow-sm" />
               <div className="text-left">
                 <div className="text-[11px] font-extrabold text-[#5A6B69]">
-                  目前支持陣營（第 {myEntry?.rank || '-'} 名{lockedRealmId ? '・今日已鎖定' : ''}）
+                  目前支持陣營（第 {myEntry?.rank || '-'} 名{faction.locked ? '・今日已鎖定' : ''}）
                 </div>
                 <div className="text-base font-black text-[#085A53]">
                   {myRealm.name}・{myNut.name}
@@ -382,6 +384,15 @@ export default function RealmBattleArena({ onOpenRealm }) {
             >
               順便去逛「{myRealm.name}」線上任務 →
             </button>
+            <button
+              type="button"
+              onClick={handleChangeFaction}
+              className="text-[11px] font-bold text-[#5A6B69] hover:underline cursor-pointer"
+            >
+              更換陣營
+            </button>
+              </>
+            )}
 
             {/* Live Cheering Feed */}
             <div className="w-full rounded-xl bg-white border border-[#E4ECEA] px-3 py-2 text-left text-[11px] text-[#4A5E5B] space-y-1">
@@ -407,7 +418,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
       </div>
 
       {/* Custom MsgBox for Daily Faction Lock */}
-      {lockNoticeOpen && (
+      {lockNoticeOpen && myRealm && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
           onClick={() => setLockNoticeOpen(false)}

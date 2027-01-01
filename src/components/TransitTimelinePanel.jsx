@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
 import { freshnessLabel } from '../utils/transitView';
+import { loadFaction, lockFaction } from '../utils/faction';
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -21,7 +22,6 @@ function formatDistance(meters) {
 
 const STOP_SUPPLY_KEY = 'yunlin_stop_supplies_v1';
 const NUT_COINS_KEY = 'yunlin_nut_coins_v1';
-const FACTION_KEY = 'yunlin_my_faction_v1';
 
 function getTodayStr() {
   const d = new Date();
@@ -145,6 +145,13 @@ export default function TransitTimelinePanel({
       return;
     }
 
+    if (!loadFaction().realmId) {
+      onToast?.('請先選擇支持陣營，再回來領補給！');
+      document.getElementById('battle-arena')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const { realmId } = lockFaction();
+
     const nextSupply = { date: today, stopUids: [...cur.stopUids, stop.stopUid] };
     setSupplyState(nextSupply);
     try {
@@ -175,17 +182,11 @@ export default function TransitTimelinePanel({
     }
 
     // Boost player's faction by +5 in D1 Realm Battle Arena
-    let myRealm = 'tian';
-    try {
-      myRealm = localStorage.getItem(FACTION_KEY) || 'tian';
-    } catch {
-      // ignore
-    }
     fetch('/api/realm-battle', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        realmId: myRealm,
+        realmId,
         delta: 5,
         taps: 1,
         sourceLabel: `${stop.name}站補給`
