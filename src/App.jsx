@@ -50,7 +50,6 @@ import SplashLoader from './components/SplashLoader';
 import OnboardingModal from './components/OnboardingModal';
 import SpotCheckinModal from './components/SpotCheckinModal';
 import RealmBattleArena from './components/RealmBattleArena';
-import SponsorModal from './components/SponsorModal';
 import { PUBLIC_SUPPLY_HUBS } from './data/supplyHubs';
 import SpotApplyModal from './components/SpotApplyModal';
 import AdminSpotsModal from './components/AdminSpotsModal';
@@ -135,7 +134,6 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [sponsorOpen, setSponsorOpen] = useState(false);
   const [supplyHubOpen, setSupplyHubOpen] = useState(false);
   const [activeSupplySpot, setActiveSupplySpot] = useState(null);
   const [helpedInviter, setHelpedInviter] = useState(false);
@@ -426,8 +424,17 @@ export default function App() {
 
   function handleCompleteTown(realmId, townId) {
     const freshRealm = !state.realmsDone[realmId];
-    const nextRealms = { ...state.realmsDone, [realmId]: { at: Date.now() } };
-    const nextTowns = { ...(state.townsDone || {}), [townId]: { at: Date.now() } };
+    const existingTown = state.townsDone?.[townId];
+    const nextTier = existingTown?.tier === 'gold' ? 'gold' : 'silver';
+    const nextRealms = { ...state.realmsDone, [realmId]: { ...(state.realmsDone[realmId] || {}), at: state.realmsDone[realmId]?.at || Date.now() } };
+    const nextTowns = {
+      ...(state.townsDone || {}),
+      [townId]: {
+        ...(existingTown || {}),
+        at: existingTown?.at || Date.now(),
+        tier: nextTier
+      }
+    };
     const nextVouchers = { ...state.vouchers };
     if (townId && !nextVouchers[townId]) {
       nextVouchers[townId] = { status: 'claimed', claimedAt: Date.now() };
@@ -444,9 +451,44 @@ export default function App() {
     const t = TOWNS_20.find((x) => x.id === townId);
     showToast(
       freshRealm
-        ? `完成「${t?.name}」任務並點亮「${r?.char}境」一星！電子兌換券已領取`
-        : `完成「${t?.name}」任務！電子兌換券已解鎖`
+        ? `完成「${t?.name}」任務獲得銀色守護章並點亮「${r?.char}境」一星！電子兌換券已領取`
+        : nextTier === 'gold'
+          ? `完成「${t?.name}」任務！（維持實境黃金榮耀章）`
+          : `完成「${t?.name}」任務！獲得銀色守護章・電子兌換券已解鎖`
     );
+  }
+
+  function handleUpgradeTownGold(townId, source = 'qr_spot') {
+    if (!townId) return;
+    const t = TOWNS_20.find((x) => x.id === townId);
+    if (!t) return;
+    const existing = state.townsDone?.[townId];
+    const alreadyGold = existing?.tier === 'gold';
+    const now = Date.now();
+    const nextTowns = {
+      ...(state.townsDone || {}),
+      [townId]: {
+        ...(existing || {}),
+        at: existing?.at || now,
+        tier: 'gold',
+        goldAt: existing?.goldAt || now,
+        goldSource: existing?.goldSource || source
+      }
+    };
+    const nextRealms = {
+      ...state.realmsDone,
+      [t.realm]: { ...(state.realmsDone[t.realm] || {}), at: state.realmsDone[t.realm]?.at || now }
+    };
+    saveTownsDone(nextTowns);
+    saveRealmsDone(nextRealms);
+    setState((s) => {
+      const updated = { ...s, realmsDone: nextRealms, townsDone: nextTowns };
+      syncToCloud(updated);
+      return updated;
+    });
+    if (!alreadyGold) {
+      showToast(`「${t.name}」已實境打卡鍍金升級為【黃金榮耀章】！`);
+    }
   }
 
   function handleRedeemTown(townId) {
@@ -1410,18 +1452,11 @@ export default function App() {
             setActiveSupplySpot(null);
           }}
           onSelectSpot={(hub) => setActiveSupplySpot(hub)}
+          onUpgradeTownGold={handleUpgradeTownGold}
           onOpenTown={(realmId, townId) => {
             setInitialTownId(townId);
             setActiveRealmId(realmId);
           }}
-          onToast={showToast}
-        />
-      )}
-
-      {/* Sponsor TWQR Modal */}
-      {sponsorOpen && (
-        <SponsorModal
-          onClose={() => setSponsorOpen(false)}
           onToast={showToast}
         />
       )}

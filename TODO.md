@@ -30,7 +30,7 @@
 ---
 
 ## 三、三專案整合與跨局處待確認（PM 群 12/30 決議）
-- [ ] 開放 `yunlin-museum` `/api/transit` 與 `/api/spots` CORS，供 `yunlin-six-nuts-adventure`（手遊）共用 TDX 交通與據點資料
+- [x] 開放 `yunlin-museum` `/api/transit` 與 `/api/spots` CORS，供 `yunlin-six-nuts-adventure`（手遊）共用 TDX 交通與據點資料
 - [ ] 統一 LINE Login 跨專案通行證（門戶點數／電子券與手遊 AP 互通評估）
 - [ ] 跨局處對接：計畫處「雲林幣扭一下 2.0」、交通處公車授權、農業處／農會代金券預算與核銷規則
 - [ ] 實體周邊與節慶：元宵「雲朵堅果燈」小提燈、綠圍巾周邊；（備案待處長決議）NFC 感應立牌硬體預算

@@ -382,7 +382,7 @@ export const TRANSIT_BY_TOWN = {
   huwei: {
     tag: '高鐵轉乘首選',
     tip: '高鐵雲林站位於虎尾！出站轉乘公車或計程車約 10 分鐘即達虎尾圓環與糖廠。',
-    dest: '虎尾圓環素還真'
+    dest: '虎尾圓環'
   },
   xiluo: {
     tag: '客運 / 高鐵轉乘',

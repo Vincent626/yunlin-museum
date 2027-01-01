@@ -24,6 +24,24 @@ function mergeVouchers(serverMap, clientMap) {
   return out;
 }
 
+function mergeTowns(serverMap, clientMap) {
+  const out = { ...serverMap };
+  for (const [townId, ct] of Object.entries(clientMap || {})) {
+    const st = out[townId];
+    if (!st) {
+      out[townId] = ct;
+    } else if (st?.tier === 'gold') {
+      // Never allow downgrading a gold (in-person) badge to silver
+      out[townId] = { ...ct, ...st, tier: 'gold' };
+    } else if (ct?.tier === 'gold') {
+      out[townId] = { ...st, ...ct, tier: 'gold' };
+    } else {
+      out[townId] = { ...st, ...ct };
+    }
+  }
+  return out;
+}
+
 export async function onRequestPost({ request, env }) {
   const session = await verifySession(request, env.SESSION_SECRET);
   if (!session) {
@@ -47,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   const serverVouchers = safeParse(row.vouchers_json, {});
 
   const mergedRealms = { ...serverRealms, ...(body.realmsDone || {}) };
-  const mergedTowns = { ...serverTowns, ...(body.townsDone || {}) };
+  const mergedTowns = mergeTowns(serverTowns, body.townsDone || {});
   const mergedVouchers = mergeVouchers(serverVouchers, body.vouchers || {});
   const mergedCard = {
     ...serverCard,

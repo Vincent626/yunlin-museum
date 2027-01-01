@@ -1,4 +1,10 @@
-import { json } from './_lib/auth.js';
+import { corsHeaders, corsPreflight, json } from './_lib/auth.js';
+
+const SPOTS_CORS = corsHeaders('GET, POST, OPTIONS');
+
+export function onRequestOptions() {
+  return corsPreflight('GET, POST, OPTIONS');
+}
 
 function cleanStr(str, maxLen) {
   const cleaned = String(str || '')
@@ -17,12 +23,16 @@ export async function onRequestGet({ env }) {
         'SELECT id, town_id, kind, symbol, name, description, walk, hours, perk, address, lat, lng, is_hidden, updated_at FROM map_spots ORDER BY updated_at DESC'
       ).all()
     ]);
-    return json({
-      spots: appsRes?.results || [],
-      mapSpots: mapRes?.results || []
-    });
+    return json(
+      {
+        spots: appsRes?.results || [],
+        mapSpots: mapRes?.results || []
+      },
+      200,
+      SPOTS_CORS
+    );
   } catch {
-    return json({ spots: [], mapSpots: [] });
+    return json({ spots: [], mapSpots: [] }, 200, SPOTS_CORS);
   }
 }
 
@@ -38,7 +48,7 @@ export async function onRequestPost({ request, env }) {
   const civicTag = body.civicTag ? 1 : 0;
 
   if (!townId || !name || !address) {
-    return json({ error: 'missing_required_fields' }, 400);
+    return json({ error: 'missing_required_fields' }, 400, SPOTS_CORS);
   }
 
   const now = Date.now();
@@ -50,5 +60,5 @@ export async function onRequestPost({ request, env }) {
     .bind(townId, name, address, hours, perk, description, contact, civicTag, now, now)
     .run();
 
-  return json({ ok: true, id: res?.meta?.last_row_id || now });
+  return json({ ok: true, id: res?.meta?.last_row_id || now }, 200, SPOTS_CORS);
 }

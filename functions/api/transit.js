@@ -1,4 +1,10 @@
-import { json } from './_lib/auth.js';
+import { corsHeaders, corsPreflight, json } from './_lib/auth.js';
+
+const TRANSIT_CORS = corsHeaders('GET, OPTIONS');
+
+export function onRequestOptions() {
+  return corsPreflight('GET, OPTIONS');
+}
 
 const TRA_STATIONS = {
   linnei: { id: '3450', name: '林內車站' },
@@ -346,7 +352,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v5?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v6?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
@@ -354,7 +360,7 @@ export async function onRequestGet({ request, env }) {
 
   const token = await getTdxToken(env);
   if (!token) {
-    return json(buildFallbackPayload(stationKey));
+    return json(buildFallbackPayload(stationKey), 200, TRANSIT_CORS);
   }
 
   const headers = { authorization: `Bearer ${token}` };
@@ -578,12 +584,12 @@ export async function onRequestGet({ request, env }) {
       }
     };
 
-    const out = json(payload, 200, { 'cache-control': 'public, max-age=45' });
+    const out = json(payload, 200, { 'cache-control': 'public, max-age=45', ...TRANSIT_CORS });
     if (cache) {
       await cache.put(edgeCacheKey, out.clone());
     }
     return out;
   } catch {
-    return json(buildFallbackPayload(stationKey));
+    return json(buildFallbackPayload(stationKey), 200, TRANSIT_CORS);
   }
 }

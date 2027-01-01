@@ -54,7 +54,9 @@ export default function ExhibitionHall({
     const realmById = Object.fromEntries(REALMS.map((r) => [r.id, r]));
     const townBadges = TOWNS_20.map((t) => {
       const meta = TOWN_BADGE_META[t.id] || { badgeName: t.name, short: t.name.slice(0, 2), color: '#085A53' };
-      const unlocked = Boolean(townsDone[t.id]);
+      const entry = townsDone[t.id];
+      const unlocked = Boolean(entry);
+      const tier = entry ? (entry.tier === 'gold' ? 'gold' : 'silver') : 'locked';
       return {
         id: `town-${t.id}`,
         townId: t.id,
@@ -64,8 +66,10 @@ export default function ExhibitionHall({
         short: meta.short,
         color: meta.color,
         unlocked,
+        tier,
+        isTown: true,
         secret: false,
-        desc: `${t.trail}（${t.route}）— 完成「${t.mission.title}」即可點亮此鄉鎮勳章！`,
+        desc: `${t.trail}（${t.route}）— 完成「${t.mission.title}」即可點亮銀色守護章；現場掃碼／打卡即鍍金升級為黃金榮耀章！`,
         hint: `前往「${realmById[t.realm]?.name || '六境'}」完成 ${t.name} 任務`
       };
     });
@@ -215,7 +219,17 @@ export default function ExhibitionHall({
 
       {/* 4x6 (mobile) / 6x4 (desktop) = 24 Badge Grid */}
       <div>
-        <div className="text-xs font-black text-[#085A53] mb-2">廿四節氣・勳章牆（20 鄉鎮＋4 彩蛋）</div>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="text-xs font-black text-[#085A53]">廿四節氣・勳章牆（20 鄉鎮＋4 彩蛋）</div>
+          <div className="flex items-center gap-1.5 text-[11px] font-black">
+            <span className="rounded-full bg-[#F1F5F9] border border-[#94A3B8] px-2 py-0.5 text-[#334155]">
+              銀章 {badges.filter((b) => b.isTown && b.tier === 'silver').length}
+            </span>
+            <span className="rounded-full bg-[#FEF5E6] border border-[#E79A2E] px-2 py-0.5 text-[#9A5B09]">
+              金章 {badges.filter((b) => b.isTown && b.tier === 'gold').length}
+            </span>
+          </div>
+        </div>
         <div className="rounded-2xl bg-white border border-[#DCE5E3] p-3 sm:p-5">
           <div className="grid grid-cols-4 md:grid-cols-6 gap-x-2 gap-y-4 sm:gap-5">
             {badges.map((b) => (
@@ -227,10 +241,27 @@ export default function ExhibitionHall({
               >
                 {b.unlocked ? (
                   <span
-                    className="grid h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-full text-white font-black text-sm sm:text-base shadow-xs border-[3px] border-[#085A53] ring-2 ring-[#FEF5E6] ring-inset transition-transform group-hover:scale-105"
+                    className={`relative grid h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-full text-white font-black text-sm sm:text-base shadow-xs border-[3px] ring-2 ring-inset transition-transform group-hover:scale-105 ${
+                      b.tier === 'gold'
+                        ? 'border-[#E79A2E] ring-[#FEF08A]'
+                        : b.tier === 'silver'
+                          ? 'border-[#94A3B8] ring-[#E2E8F0]'
+                          : 'border-[#085A53] ring-[#FEF5E6]'
+                    }`}
                     style={{ backgroundColor: b.color }}
                   >
                     {b.short}
+                    {b.isTown && (
+                      <span
+                        className={`absolute -bottom-1 -right-1 rounded-full px-1.5 py-0 text-[9px] font-black border ${
+                          b.tier === 'gold'
+                            ? 'bg-[#E79A2E] text-white border-[#FFFDF8]'
+                            : 'bg-[#CBD5E1] text-[#1E293B] border-white'
+                        }`}
+                      >
+                        {b.tier === 'gold' ? '金' : '銀'}
+                      </span>
+                    )}
                   </span>
                 ) : b.secret ? (
                   <span className="grid h-14 w-14 sm:h-16 sm:w-16 place-items-center rounded-full bg-[#FEF5E6] border-2 border-dashed border-[#085A53]/60 text-xl font-black text-[#085A53] transition-transform group-hover:scale-105">
@@ -296,10 +327,22 @@ export default function ExhibitionHall({
             <h3 className="text-xl font-black">{selected.secret && !selected.unlocked ? '隱藏徽章' : selected.name}</h3>
             <span
               className={`inline-block rounded-full px-3 py-0.5 text-xs font-black ${
-                selected.unlocked ? 'bg-[#E79A2E] text-white' : 'bg-white/15 text-[#D5E2DF]'
+                selected.tier === 'gold'
+                  ? 'bg-[#E79A2E] text-white'
+                  : selected.tier === 'silver'
+                    ? 'bg-[#E2E8F0] text-[#1E293B]'
+                    : selected.unlocked
+                      ? 'bg-[#E79A2E] text-white'
+                      : 'bg-white/15 text-[#D5E2DF]'
               }`}
             >
-              {selected.unlocked ? `已獲得・${selected.sub}` : '尚未取得'}
+              {selected.isTown && selected.tier === 'gold'
+                ? `黃金榮耀章・實境認證（${selected.sub}）`
+                : selected.isTown && selected.tier === 'silver'
+                  ? `銀色守護章・線上完成（${selected.sub}）`
+                  : selected.unlocked
+                    ? `已獲得・${selected.sub}`
+                    : '尚未取得'}
             </span>
             <p className="text-xs text-[#D5E2DF] leading-relaxed">
               {selected.secret && !selected.unlocked ? selected.hint : selected.desc}

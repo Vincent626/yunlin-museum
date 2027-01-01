@@ -46,6 +46,7 @@ export default function SpotCheckinModal({
   onClose,
   onSelectSpot,
   onOpenTown,
+  onUpgradeTownGold,
   onToast
 }) {
   const [checkins, setCheckins] = useState(() => loadCheckins());
@@ -76,7 +77,11 @@ export default function SpotCheckinModal({
     } catch {
       // ignore storage failure
     }
-    onToast?.(`✨ 已於「${spot.name}」領取今日補給！`);
+    if (spot.townId && onUpgradeTownGold) {
+      onUpgradeTownGold(spot.townId, 'qr_spot');
+    } else {
+      onToast?.(`已於「${spot.name}」領取今日補給！`);
+    }
   };
 
   const handleCopyQrUrl = async (hubId) => {

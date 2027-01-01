@@ -3,7 +3,7 @@ export const LANDMARK_NAMES = {
   lin: '行啟紀念館',
   xi: '西螺大橋',
   hai: '三條崙',
-  tian: '虎尾素還真',
+  tian: '虎尾布袋戲館',
   miao: '北港朝天宮'
 };
 
@@ -76,7 +76,7 @@ export function LandmarkArt({ id, done }) {
   }
 
   if (id === 'tian') {
-    // 虎尾圓環素還真鋼雕地標 (2.5D)
+    // 虎尾圓環掌中戲意象地標 (2.5D)
     return (
       <g>
         <ellipse cx="0" cy="16" rx="34" ry="12" fill="rgba(231,154,46,0.28)" />

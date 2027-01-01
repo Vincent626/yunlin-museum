@@ -9,6 +9,22 @@ export function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
+export function corsHeaders(methods = 'GET, OPTIONS') {
+  return {
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': methods,
+    'access-control-allow-headers': 'Content-Type',
+    'access-control-max-age': '86400'
+  };
+}
+
+export function corsPreflight(methods = 'GET, OPTIONS') {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(methods)
+  });
+}
+
 export function parseCookies(request) {
   const header = request.headers.get('cookie') || '';
   const out = {};
