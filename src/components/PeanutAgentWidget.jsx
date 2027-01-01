@@ -67,7 +67,7 @@ function buildAgentReply(rawText) {
   // 3. Public Transit / HSR / TRA / Bus
   if (/高鐵|台鐵|火車|公車|好行|無車|交通|怎麼去|搭車/.test(q)) {
     return {
-      text: '沒開車也能玩雲林！推薦兩條無車族首選：\n1. 台鐵步行線：林內、斗六、斗南出站就到。\n2. 台灣好行 Y01：斗六站直達古坑綠色隧道與華山。\n北港與海線請自駕，或出發前查詢公路客運班次。',
+      text: '沒開車也能玩雲林！推薦這幾條路線：\n1. 台鐵步行線：林內、斗六、斗南出站就到。\n2. 台灣好行 Y01：斗六站直達古坑綠色隧道與華山。\n3. 公車 301：高鐵雲林站到土庫、北港。\n4. 客運 1666：高鐵雲林站到東勢、四湖、臺西。\n5. 客運 7112：虎尾、高鐵雲林站到崙背千巧谷、麥寮。\n班次不多，出發前請先查回程時刻。',
       actions: [
         { label: '開啟地圖鐵道・好行圖層', type: 'enableTransit' },
         { label: '看無車族導覽路線', type: 'goTab', tab: 'douliu' }
@@ -78,7 +78,7 @@ function buildAgentReply(rawText) {
   // 4. Family / Elderly / Kids
   if (/長輩|親子|小孩|家庭|牧場|阿公|阿嬤|帶爸媽/.test(q)) {
     return {
-      text: '帶長輩或小朋友出遊，推薦這幾個平緩好走的亮點：\n• 斗六糖廠竹創基地（免門票大草皮）\n• 斗南他里霧文化園區（出站 2 分鐘繪本館）\n• 崙背千巧谷牛樂園（餵牛吃鮮奶點心，建議自駕）\n• 北港朝天宮（陪長輩拜媽祖逛老街）',
+      text: '帶長輩或小朋友出遊，推薦這幾個平緩好走的亮點：\n• 斗六糖廠竹創基地（免門票大草皮）\n• 斗南他里霧文化園區（出站 2 分鐘繪本館）\n• 崙背千巧谷牛樂園（餵牛吃鮮奶點心，可搭客運 7112）\n• 北港朝天宮（陪長輩拜媽祖逛老街）',
       actions: [
         { label: '斗六文化徑', type: 'openTown', realmId: 'lin', townId: 'douliu' },
         { label: '崙背牧場任務', type: 'openTown', realmId: 'xi', townId: 'lunbei' },

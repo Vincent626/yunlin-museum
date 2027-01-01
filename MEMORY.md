@@ -15,6 +15,7 @@
 - **神祇呈現**（12/31 會議）：採莊重的數位御守，不作搞笑或打架的 Q 版角色。
 
 ## 技術經驗
+- 查雲林公車以[高鐵雲林站頁面](https://www.thsrc.com.tw/ArticleContent/5f4c7bb0-c676-4e39-8d3c-f12fc188ee5f)的轉乘地圖，對照公路局班表 `taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=<路線>&SearchDate=<日期>`；`301` 的 RouteId 是 `0311`。地圖可能仍列已停駛路線。
 - 台灣好行 `Y02` 北港虎尾線、`Y03` 雲西線自 2027-01-01 停駛（[官方公告](https://www.taiwantrip.com.tw/Frontend/News/Detail/New0002042)）；雲林仍營運 `Y01`、`701`。交通資訊上線前須查官方來源。
 - TDX 依訂閱方案限制呼叫次數，超過回 `429`。舊版每換一站就重抓全部並重試，2027-01-02 實測換站幾乎都失敗，因此改為 D1 共用快照（`functions/api/_lib/transitStore.js`）：只有一個請求負責更新、60 秒滑動額度、`429` 不重試。
 - 臺鐵當日時刻表用 v3 `DailyStationTimetable/Today/Station/{id}`。

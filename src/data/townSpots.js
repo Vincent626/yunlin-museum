@@ -516,7 +516,7 @@ export const TOWN_SPOTS = {
       name: '千巧谷牛樂園牧場',
       civicName: '千巧谷牛樂園（合作 SPOT）',
       desc: '看乳牛、吃鮮乳饅頭與鮮奶酪超療癒。',
-      walk: '建議自駕',
+      walk: '客運 7112 可達',
       hours: '建議 09:00–19:00',
       lat: 23.7607,
       lng: 120.3661
