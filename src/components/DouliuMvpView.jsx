@@ -89,7 +89,7 @@ export default function DouliuMvpView({
       <section className="rounded-3xl bg-white border border-[#E0E8E6] p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#085A53]">
-            <Compass className="h-4 w-4 text-[#E79A2E]" /> 切換六境與 20 鄉鎮文化徑（預設：斗六首發站）
+            <Compass className="h-4 w-4 text-[#E79A2E]" /> 第一次來雲林？從斗六出發，切換探索六境 20 鄉鎮
           </div>
           <span className="text-[11px] font-bold text-[#5A6B69]">
             已解鎖 {Object.keys(townsDone).length} / 20 鄉鎮

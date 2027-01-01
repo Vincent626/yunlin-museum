@@ -31,8 +31,7 @@ import {
   saveVouchers,
   saveCard,
   saveBlessings,
-  saveVotes,
-  clearAllStorage
+  saveVotes
 } from './utils/storage';
 import Yunlin2DMap from './components/Yunlin2DMap';
 import RealmModal from './components/RealmModal';
@@ -625,20 +624,13 @@ export default function App() {
     showToast('已為這則祝福點讚應援！');
   }
 
-  function handleReset() {
-    if (!window.confirm('確定要清除所有六境集星與兌換紀錄嗎？')) return;
-    clearAllStorage();
-    setState(loadAppState());
-    showToast('已重置本機探索進度');
-  }
-
   const activeRealm = REALMS.find((r) => r.id === activeRealmId);
 
   const navItems = [
     { key: 'home', label: '六境地圖', icon: Map },
     { key: 'douliu', label: '首發導覽', short: '導覽', icon: Compass },
-    { key: 'gifts', label: `20件禮物 (${redeemedCount}/20)`, short: '禮物', icon: Gift },
-    { key: 'issues', label: '地方議題', short: '議題', icon: MessageSquareHeart },
+    { key: 'gifts', label: `風土圖鑑 (${redeemedCount}/20)`, short: '圖鑑', icon: Gift },
+    { key: 'issues', label: '旅行心願', short: '心願', icon: MessageSquareHeart },
     { key: 'pass', label: `堅果證 ${stars}/6`, short: '堅果證', icon: BadgeCheck, cta: true }
   ];
 
@@ -774,7 +766,7 @@ export default function App() {
                     <span>六境雲林，選一境走進去</span>
                   </h1>
                   <p className="text-xs sm:text-sm text-[#D5E2DF] mb-4 sm:mb-5 leading-relaxed max-w-xl mx-auto md:mx-0">
-                    不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，把在地農產好禮與六星堅果證帶回家。
+                    不用下載 App、免註冊，拿起手機就能玩！從山林咖啡到海口夕照，走進雲林 20 個鄉鎮完成小任務，收藏專屬你的雲林 20 風土圖鑑與六星堅果證。
                   </p>
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-3.5">
                     <button
@@ -1269,7 +1261,6 @@ export default function App() {
               setInitialTownId(townId || null);
               setActiveRealmId(realmId);
             }}
-            onReset={handleReset}
           />
         )}
 

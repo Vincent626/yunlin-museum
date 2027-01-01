@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Gift,
-  RotateCcw,
   CheckCircle2,
   MapPin,
   PackageCheck,
@@ -46,7 +45,7 @@ const GIFT_ICONS = {
   shuilin: Sparkles
 };
 
-export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTown, onGoHome, onReset }) {
+export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTown, onGoHome }) {
   const [filter, setFilter] = useState('all');
   const stars = Object.keys(realmsDone).length;
   const townsCount = Object.keys(townsDone).length;
@@ -55,22 +54,19 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-7">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
         <div>
           <h1 className="text-2xl font-black text-[#16201F] flex items-center gap-2">
-            <Gift className="h-6 w-6 text-[#E79A2E]" /> 20 件雲林城市禮物與電子兌換券
+            <Gift className="h-6 w-6 text-[#E79A2E]" /> 雲林 20 風土禮物圖鑑
           </h1>
           <p className="text-sm font-semibold text-[#5A6B69] mt-1">
-            堅果證已亮 {stars} / 6 星｜已完成 {townsCount} / 20 鄉鎮任務｜已兌換 {redeemedCount} / 20 件城市禮物
+            堅果證已亮 {stars} / 6 星｜已解鎖 {townsCount} / 20 鄉鎮｜已體驗核銷 {redeemedCount} / 20 項風土禮
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE5E3] bg-white px-3.5 py-2 text-xs font-bold text-[#5A6B69] hover:border-[#085A53] hover:text-[#085A53] transition cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> 重置本機進度
-        </button>
+      </div>
+
+      <div className="mb-5 rounded-2xl border border-[#F2D29B] bg-[#FFFDF4] px-4 py-2.5 text-xs font-semibold text-[#7A4704]">
+        ※ 封測體驗展示：圖鑑品項與示範狀態僅供互動預覽，實際合作店家與兌換規則以正式公告為準。
       </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
@@ -155,7 +151,7 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
                 <p className="text-xs text-[#5A6B69] italic mb-2">{t.guide}</p>
                 <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#5A6B69]">
                   <PackageCheck className="h-3.5 w-3.5 text-[#085A53] shrink-0" />
-                  文化徑：{t.trail}（庫存：{t.stock}）
+                  文化徑：{t.trail}（示範狀態：{t.stock}）
                 </p>
                 <p className="inline-flex items-start gap-1 text-xs text-[#5A6B69] mt-1">
                   <MapPin className="h-3.5 w-3.5 text-[#E79A2E] shrink-0 mt-0.5" />
@@ -166,7 +162,7 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
               <div className="mt-4">
                 {redeemed ? (
                   <div className="inline-flex items-center gap-1 text-xs font-extrabold text-[#085A53]">
-                    <CheckCircle2 className="h-4 w-4" /> 已完成線下兌換
+                    <CheckCircle2 className="h-4 w-4" /> 已完成體驗核銷
                   </div>
                 ) : unlocked ? (
                   <button
@@ -174,7 +170,7 @@ export default function GiftsView({ realmsDone, townsDone, vouchers, onRedeemTow
                     onClick={() => onRedeemTown(t.id)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#E79A2E] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#C97D16] transition cursor-pointer"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> 店員核銷
+                    <CheckCircle2 className="h-3.5 w-3.5" /> 體驗核銷
                   </button>
                 ) : (
                   <button

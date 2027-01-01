@@ -26,12 +26,12 @@ const HEART_ICONS = {
 };
 
 const HEART_FILTERS = [
-  { key: 'all', label: '全部 HEART', icon: Compass },
-  { key: 'H', label: 'H 居住空間', icon: Home },
-  { key: 'E', label: 'E 培力機會', icon: Zap },
-  { key: 'A', label: 'A 陪伴社群', icon: HeartHandshake },
-  { key: 'R', label: 'R 韌性交通', icon: ShieldCheck },
-  { key: 'T', label: 'T 時間生活', icon: Clock }
+  { key: 'all', label: '全部心願', icon: Compass },
+  { key: 'H', label: '老屋與秘境', icon: Home },
+  { key: 'E', label: '在地好味道', icon: Zap },
+  { key: 'A', label: '親子與長輩', icon: HeartHandshake },
+  { key: 'R', label: '無車慢遊', icon: ShieldCheck },
+  { key: 'T', label: '週末生活', icon: Clock }
 ];
 
 export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
@@ -45,36 +45,36 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF5E6] px-3 py-1 text-xs font-black text-[#9A5B06] mb-2">
-            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> 公民自主參與・雲林 HEART 願景與廊道縫合
+            <HeartHandshake className="h-3.5 w-3.5 text-[#E79A2E]" /> 旅人許願・一起選出最想體驗的雲林
           </span>
           <h1 className="flex items-center gap-2 text-2xl font-black text-[#16201F]">
             <MessageSquareHeart className="h-6 w-6 text-[#085A53] shrink-0" />
-            <span>雲林 HEART 願景｜在地人才 × 新世代戰力</span>
+            <span>雲林旅行心願池｜你最想怎麼玩？</span>
           </h1>
           <p className="text-sm font-semibold text-[#5A6B69] mt-1">
             {count > 0
-              ? `你已自主標記 ${count} 項最有感的雲林行動，集體共鳴持續累積中`
-              : '從旅人與在地公民視角出發，點選「我對這題有感」匯聚你最關心的雲林方向'}
+              ? `你已許願 ${count} 種雲林玩法，歡迎分享給旅伴一起決定下一趟行程！`
+              : '不用開車也能輕鬆出發！點選「我也想體驗！」告訴我們你最期待哪種雲林旅行'}
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F3F1] px-3.5 py-1.5 text-xs font-extrabold text-[#085A53]">
-          <Users className="h-3.5 w-3.5 text-[#E79A2E]" /> 全站累計有感回應：{totalVotes} 票
+          <Users className="h-3.5 w-3.5 text-[#E79A2E]" /> 全站累計旅人許願：{totalVotes} 次
         </span>
       </div>
 
-      {/* Three Stitching Corridors Banner */}
+      {/* Three Travel Highlights Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
         <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
-          <div className="text-xs font-black text-[#085A53]">01｜空間縫合廊道</div>
-          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">山林綠帶、濁水溪水岸與老街聚落串聯</p>
+          <div className="text-xs font-black text-[#085A53]">01｜老屋與山海秘境</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">山林咖啡、濁水溪畔與百年老街散步</p>
         </div>
         <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
-          <div className="text-xs font-black text-[#085A53]">02｜交通縫合廊道</div>
-          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">高鐵雲林站、台鐵與台灣好行接駁斷點縫合</p>
+          <div className="text-xs font-black text-[#085A53]">02｜無車公車慢遊</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">高鐵、台鐵與台灣好行 Y01 / Y02 輕鬆串聯</p>
         </div>
         <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
-          <div className="text-xs font-black text-[#085A53]">03｜產業世代廊道</div>
-          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">數位青農、在地工藝與樂齡社群共好</p>
+          <div className="text-xs font-black text-[#085A53]">03｜在地好味道</div>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">跟著產季認識花生、咖啡、醬油與海線滋味</p>
         </div>
       </div>
 
@@ -133,7 +133,7 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
                 {item.linkLine && (
                   <div className="inline-flex items-start gap-1.5 rounded-xl bg-[#F5F7F6] border border-[#E0E8E6] px-3 py-1.5 text-xs font-bold text-[#085A53]">
                     <GitBranch className="h-3.5 w-3.5 text-[#E79A2E] shrink-0 mt-0.5" />
-                    <span>縫合廊道：{item.linkLine}</span>
+                    <span>推薦串遊：{item.linkLine}</span>
                   </div>
                 )}
               </div>
@@ -148,11 +148,11 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
                   }`}
                 >
                   {voted ? <Heart className="h-3.5 w-3.5 fill-current" /> : <ThumbsUp className="h-3.5 w-3.5" />}
-                  {voted ? '已標記最有感' : '我對這題有感'}
+                  {voted ? '已加入心願' : '我也想體驗！'}
                 </button>
                 <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#5A6B69]">
                   <Users className="h-3.5 w-3.5 text-[#085A53]" />
-                  {issueCounts[item.id] ?? 0} 人有感
+                  {issueCounts[item.id] ?? 0} 人期待
                 </span>
               </div>
             </article>
