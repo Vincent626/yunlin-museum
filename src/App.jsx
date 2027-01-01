@@ -953,7 +953,7 @@ export default function App() {
                         setActiveTransitMode('rail');
                       }}
                       activeBusRoute={activeTransitMode}
-                      liveBuses={['201', 'Y01', 'Y02'].flatMap((rid) =>
+                      liveBuses={['201', 'Y01'].flatMap((rid) =>
                         (mapTransit?.busRoutes?.[rid]?.activeBuses || []).map((b) => ({
                           ...b,
                           routeId: rid
@@ -1013,8 +1013,8 @@ export default function App() {
                               const nextLabel =
                                 selectedStation.type === 'hsr'
                                   ? stationTransit?.thsr?.north?.[0]
-                                    ? `下一班高鐵北上 ${stationTransit.thsr.north[0].time}，出站可接 201 快捷進斗六或 Y02 玩海線！`
-                                    : '出高鐵雲林站可搭 201 快捷直達斗六，或 Y02 暢遊虎尾北港！'
+                                    ? `下一班高鐵北上 ${stationTransit.thsr.north[0].time}，出站可接 201 快捷進斗六！`
+                                    : '出高鐵雲林站可搭 201 快捷直達斗六！'
                                   : stationTransit?.tra?.south?.[0] || stationTransit?.tra?.north?.[0]
                                   ? `${selectedStation.name}最近列車：${[
                                       stationTransit?.tra?.north?.[0] ? `北上 ${stationTransit.tra.north[0].time}` : '',
@@ -1065,9 +1065,6 @@ export default function App() {
                           </span>
                           <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0D9488]">
                             <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" /> 好行 Y01 斗六古坑
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 font-extrabold text-[#DB2777]">
-                            <span className="h-2.5 w-2.5 rounded-full bg-[#DB2777]" /> 好行 Y02 北港虎尾
                           </span>
                           <span>點選車站可查看即時時刻</span>
                         </div>

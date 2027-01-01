@@ -60,8 +60,7 @@ function TrainStatus({ train }) {
 
 const BUS_TABS = [
   { id: '201', label: '201 高鐵快捷' },
-  { id: 'Y01', label: 'Y01 斗六古坑' },
-  { id: 'Y02', label: 'Y02 北港虎尾' }
+  { id: 'Y01', label: 'Y01 斗六古坑' }
 ];
 
 export default function TransitTimelinePanel({
@@ -104,7 +103,7 @@ export default function TransitTimelinePanel({
         }
 
         let bestBus = null;
-        for (const rid of ['201', 'Y01', 'Y02']) {
+        for (const rid of ['201', 'Y01']) {
           const dirs = transit?.busRoutes?.[rid]?.directions || {};
           for (const dKey of ['0', '1']) {
             const stopsList = dirs[dKey]?.stops || [];

@@ -36,7 +36,9 @@ const BUS_ROUTES_META = {
     id: 'Y02',
     name: '台灣好行 Y02 北港虎尾線',
     operator: '台西客運',
-    note: '斗六 ⇄ 高鐵雲林站 ⇄ 虎尾 ⇄ 北港朝天宮',
+    // Kept (empty) so the game's API contract does not change.
+    discontinued: true,
+    note: '已於 2027-01-01 停駛',
     dirLabels: { 0: '去程（往 北港）', 1: '返程（往 斗六／高鐵）' }
   }
 };
@@ -229,6 +231,7 @@ function buildRouteDirections(routeId, stopOfRouteList, etaList, etaAgeSec, sche
   return {
     id: routeId,
     name: meta.name,
+    discontinued: Boolean(meta.discontinued),
     operator: meta.operator,
     note: meta.note,
     directions
@@ -256,7 +259,7 @@ function buildFallbackPayload(stationKey) {
     },
     shuttles: [
       { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: null },
-      { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: null }
+      { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', discontinued: true, next: null }
     ],
     busRoutes: {},
     thsr: {
@@ -272,6 +275,7 @@ function buildFallbackPayload(stationKey) {
 const TDX = 'https://tdx.transportdata.tw/api/basic';
 const ROUTE_FILTER = encodeURIComponent(
   Object.keys(BUS_ROUTES_META)
+    .filter((id) => !BUS_ROUTES_META[id].discontinued)
     .map((id) => `RouteName/Zh_tw eq '${id}'`)
     .join(' or ')
 );
@@ -591,7 +595,7 @@ export function buildPayload(stationKey, snaps, { now, nowHHMM, today }) {
     },
     shuttles: [
       { id: 'Y01', name: '台灣好行 Y01 斗六古坑線', operator: '嘉義客運', next: shuttleNext('Y01', ['斗六']) },
-      { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', next: shuttleNext('Y02', ['高鐵', '斗六']) }
+      { id: 'Y02', name: '台灣好行 Y02 北港虎尾線', operator: '台西客運', discontinued: true, next: null }
     ],
     busRoutes,
     youbike,
@@ -611,7 +615,7 @@ export async function onRequestGet(context) {
   const stationKey = Object.hasOwn(TRA_STATIONS, rawStation) ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v10?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v11?station=${stationKey}`);
   const cachedRes = await cache?.match(edgeCacheKey);
   if (cachedRes) return cachedRes;
 

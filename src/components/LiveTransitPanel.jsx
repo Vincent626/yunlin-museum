@@ -53,7 +53,7 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
             <Clock className="h-3 w-3" /> 即時轉乘看板
           </span>
           <span className="text-xs font-extrabold text-[#1E3A8A]">
-            高鐵快捷 201 × 臺鐵 × 好行 Y01/Y02
+            高鐵快捷 201 × 臺鐵 × 好行 Y01
           </span>
         </div>
         <button
@@ -124,7 +124,7 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
                     {data?.bus201?.toThsr?.statusText || '經斗六火車站'}
                   </strong>
                 </div>
-                {(data?.shuttles || []).map((sh) => (
+                {(data?.shuttles || []).filter((sh) => !sh.discontinued).map((sh) => (
                   <div key={sh.id} className="flex items-center justify-between gap-2 pt-1 border-t border-[#E6ECEA]">
                     <span className="truncate">{sh.id}（{sh.operator}）</span>
                     <strong className="text-[#1D4ED8] shrink-0">
@@ -205,7 +205,7 @@ export default function LiveTransitPanel({ defaultStation = 'douliu' }) {
                 </div>
               ) : (
                 <p className="text-[11px] text-[#5A6B69]">
-                  出高鐵雲林站轉乘「201 高鐵快捷」約 20 分鐘直達斗六車站，或搭「好行 Y02」往虎尾／北港。
+                  出高鐵雲林站轉乘「201 高鐵快捷」約 20 分鐘直達斗六車站。
                 </p>
               )}
             </div>

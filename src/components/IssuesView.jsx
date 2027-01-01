@@ -70,7 +70,7 @@ export default function IssuesView({ votes, issueCounts = {}, onToggleVote }) {
         </div>
         <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
           <div className="text-xs font-black text-[#085A53]">02｜無車公車慢遊</div>
-          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">高鐵、台鐵與台灣好行 Y01 / Y02 輕鬆串聯</p>
+          <p className="text-[11px] font-semibold text-[#5A6B69] mt-0.5">高鐵、台鐵與台灣好行 Y01 輕鬆串聯</p>
         </div>
         <div className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] px-3.5 py-2.5">
           <div className="text-xs font-black text-[#085A53]">03｜在地好味道</div>

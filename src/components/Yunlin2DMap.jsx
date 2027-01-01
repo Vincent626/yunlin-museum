@@ -183,7 +183,7 @@ export default function Yunlin2DMap({
         );
       })}
 
-      {/* Optional Transit Layer: HSR + TRA + Taiwan Tourist Shuttle Y01/Y02 */}
+      {/* Optional Transit Layer: HSR + TRA + Taiwan Tourist Shuttle Y01 */}
       {showTransit && (
         <g aria-hidden="true">
           {/* 201 HSR Express Corridor (Amber) */}
@@ -195,16 +195,6 @@ export default function Yunlin2DMap({
             strokeWidth={activeBusRoute === '201' ? '4' : '2.6'}
             strokeDasharray="6 4"
             opacity={activeBusRoute === '201' ? '0.95' : '0.68'}
-          />
-          {/* Y02 North-Port Huwei Coastal Shuttle Loop (Rose) */}
-          <path
-            id="transit-path-y02"
-            d="M650,168 Q548,158 446,178 Q458,210 468,234 Q435,282 392,314 Q295,295 232,238 Q242,155 335,142 Q400,145 446,178"
-            fill="none"
-            stroke="#DB2777"
-            strokeWidth={activeBusRoute === 'Y02' ? '4' : '2.8'}
-            strokeDasharray="5 5"
-            opacity={activeBusRoute === 'Y02' ? '0.95' : '0.72'}
           />
           {/* Y01 Douliu-Gukeng Shuttle Route (Teal) */}
           <path
@@ -275,16 +265,6 @@ export default function Yunlin2DMap({
             </g>
           )}
 
-          {/* Animated Mini Y02 Coastal Shuttle Bus (only when no live Y02 GPS buses) */}
-          {!liveBuses.some((b) => b.routeId === 'Y02') && (
-            <g>
-              <rect x="-7" y="-4" width="14" height="8" rx="2" fill="#DB2777" stroke="#FFFFFF" strokeWidth="1.2" />
-              <animateMotion dur="17s" repeatCount="indefinite" rotate="auto">
-                <mpath href="#transit-path-y02" />
-              </animateMotion>
-            </g>
-          )}
-
           {/* Live TDX GPS Moving Golden Chest Bus Markers (compact dots; plate tag shown on hover) */}
           {liveBuses
             .filter(
@@ -300,7 +280,7 @@ export default function Yunlin2DMap({
               const isActive = activeBusRoute === b.routeId;
               const isHovered = hoveredBusKey === busKey;
               const routeColor =
-                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+                b.routeId === '201' ? '#EA580C' : '#0D9488';
               const tag = `${b.routeId} ${b.plateNumb}`;
               const tagW = Math.max(66, tag.length * 6.4 + 14);
               return (
@@ -560,7 +540,7 @@ export default function Yunlin2DMap({
               const by = baseY + Math.sin(angle) * 5;
               const isActive = activeBusRoute === b.routeId;
               const routeColor =
-                b.routeId === '201' ? '#EA580C' : b.routeId === 'Y01' ? '#0D9488' : '#DB2777';
+                b.routeId === '201' ? '#EA580C' : '#0D9488';
               return (
                 <g
                   key={`live-bus-${b.routeId}-${b.plateNumb}-${idx}`}
