@@ -339,12 +339,42 @@ function buildFallbackPayload(stationKey) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchTdx(url, headers) {
+  const delays = [400, 900];
   let res = await fetch(url, { headers });
-  if (res.status === 429) {
-    await sleep(320);
+  for (let i = 0; i < delays.length && res.status === 429; i++) {
+    const jitter = Math.floor(Math.random() * 150);
+    await sleep(delays[i] + jitter);
     res = await fetch(url, { headers });
   }
   return res;
+}
+
+async function fetchJsonCached(cacheKeyUrl, tdxUrl, headers, ttlSeconds, isValid) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(cacheKeyUrl);
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) {
+      const parsed = await hit.json().catch(() => null);
+      if (parsed && (!isValid || isValid(parsed))) {
+        return { ok: true, status: 200, cached: true, data: parsed };
+      }
+    }
+  }
+  const res = await fetchTdx(tdxUrl, headers).catch(() => null);
+  if (!res || !res.ok) {
+    return { ok: false, status: res?.status || 0, cached: false, data: null };
+  }
+  const data = await res.json().catch(() => null);
+  if (cache && data && (!isValid || isValid(data))) {
+    await cache.put(
+      key,
+      new Response(JSON.stringify(data), {
+        headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttlSeconds}` }
+      })
+    );
+  }
+  return { ok: true, status: res.status, cached: false, data };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -353,7 +383,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v7?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v9?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;
@@ -370,8 +400,8 @@ export async function onRequestGet({ request, env }) {
   const today = getTaipeiDate();
 
   try {
-    // Wave 1: Bus live ETA + Bus live GPS + cached static route stops
-    const [busRes, busGpsRes, busStatic] = await Promise.allSettled([
+    // Batch 1: Bus live ETA + Bus live GPS (max 2 concurrent live requests)
+    const [busRes, busGpsRes] = await Promise.allSettled([
       fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v2/Bus/EstimatedTimeOfArrival/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
         headers
@@ -379,31 +409,43 @@ export async function onRequestGet({ request, env }) {
       fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v2/Bus/RealTimeByFrequency/City/YunlinCounty?%24filter=RouteName%2FZh_tw%20eq%20'201'%20or%20RouteName%2FZh_tw%20eq%20'Y01'%20or%20RouteName%2FZh_tw%20eq%20'Y02'&%24format=JSON`,
         headers
-      ),
-      fetchBusStaticData(headers)
+      )
     ]);
 
-    await sleep(180);
+    await sleep(220);
 
-    // Wave 2: Rail live board, daily timetables & YouBike 2.0
-    const [traLiveRes, traDayRes, thsrRes, bikeStations, bikeAvailRes] = await Promise.allSettled([
+    // Batch 2: TRA LiveBoard + YouBike Availability
+    const [traLiveRes, bikeAvailRes] = await Promise.allSettled([
       fetchTdx(
         `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/StationLiveBoard/Station/${traInfo.id}?%24format=JSON`,
         headers
       ),
       fetchTdx(
-        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/DailyTrainTimetable/Station/${traInfo.id}/${today}?%24format=JSON`,
-        headers
-      ),
-      fetchTdx(
-        `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
-        headers
-      ),
-      fetchBikeStations(headers),
-      fetchTdx(
         'https://tdx.transportdata.tw/api/basic/v2/Bike/Availability/City/YunlinCounty?%24format=JSON',
         headers
       )
+    ]);
+
+    await sleep(220);
+
+    // Batch 3: Daily timetables & static metadata (edge-cached 1h–12h so mostly 0 TDX calls)
+    const [traDayBundle, thsrBundle, busStatic, bikeStations] = await Promise.allSettled([
+      fetchJsonCached(
+        `https://tdx-tra-day.internal/v2?station=${traInfo.id}&date=${today}`,
+        `https://tdx.transportdata.tw/api/basic/v3/Rail/TRA/DailyStationTimetable/Today/Station/${traInfo.id}?%24format=JSON`,
+        headers,
+        3600,
+        (d) => Array.isArray(d?.StationTimetables) && d.StationTimetables.length > 0
+      ),
+      fetchJsonCached(
+        `https://tdx-thsr-day.internal/v1?date=${today}`,
+        `https://tdx.transportdata.tw/api/basic/v2/Rail/THSR/DailyTimetable/Station/${THSR_YUNLIN_ID}/${today}?%24format=JSON`,
+        headers,
+        3600,
+        (d) => Array.isArray(d) && d.length > 0
+      ),
+      fetchBusStaticData(headers),
+      fetchBikeStations(headers)
     ]);
 
     // 1. Parse TRA (prefer LiveBoard delays, supplement with DailyTimetable upcoming)
@@ -425,23 +467,26 @@ export async function onRequestGet({ request, env }) {
       }
     }
 
-    if (traDayRes.status === 'fulfilled' && traDayRes.value.ok) {
-      const d = await traDayRes.value.json().catch(() => ({}));
-      const list = Array.isArray(d.TrainTimetables) ? d.TrainTimetables : [];
+    if (traDayBundle.status === 'fulfilled' && traDayBundle.value?.ok && traDayBundle.value.data) {
+      const d = traDayBundle.value.data;
+      const stGroups = Array.isArray(d.StationTimetables) ? d.StationTimetables : [];
       const seen = new Set(liveTrains.map((x) => x.trainNo));
-      list.forEach((item) => {
-        const info = item.TrainInfo || {};
-        const st = item.StopTime || {};
-        const dep = String(st.DepartureTime || '').slice(0, 5);
-        if (!dep || dep < nowHHMM || seen.has(info.TrainNo)) return;
-        liveTrains.push({
-          trainNo: info.TrainNo,
-          type: info.TrainTypeName?.Zh_tw || '列車',
-          dest: info.EndingStationName?.Zh_tw || '',
-          direction: info.Direction,
-          time: dep,
-          delay: 0,
-          live: false
+      stGroups.forEach((grp) => {
+        const grpDir = grp.Direction;
+        const rows = Array.isArray(grp.TimeTables) ? grp.TimeTables : [];
+        rows.forEach((item) => {
+          if (Number(item.SuspendedFlag || 0) !== 0) return;
+          const dep = String(item.DepartureTime || item.ArrivalTime || '').slice(0, 5);
+          if (!dep || dep < nowHHMM || seen.has(item.TrainNo)) return;
+          liveTrains.push({
+            trainNo: item.TrainNo,
+            type: item.TrainTypeName?.Zh_tw || '列車',
+            dest: item.DestinationStationName?.Zh_tw || item.EndingStationName?.Zh_tw || item.TripHeadsign || '',
+            direction: item.Direction ?? grpDir,
+            time: dep,
+            delay: 0,
+            live: false
+          });
         });
       });
     }
@@ -513,8 +558,8 @@ export async function onRequestGet({ request, env }) {
     // 3. Parse THSR Yunlin
     const thsrNorth = [];
     const thsrSouth = [];
-    if (thsrRes.status === 'fulfilled' && thsrRes.value.ok) {
-      const list = await thsrRes.value.json().catch(() => []);
+    if (thsrBundle.status === 'fulfilled' && thsrBundle.value?.ok && thsrBundle.value.data) {
+      const list = thsrBundle.value.data;
       if (Array.isArray(list)) {
         list
           .filter((t) => String(t.DepartureTime || '').slice(0, 5) >= nowHHMM)
@@ -555,11 +600,23 @@ export async function onRequestGet({ request, env }) {
       })
       .filter((x) => x.name && x.lat != null && x.lon != null);
 
+    const diagnostics = {
+      busEta: busRes.status === 'fulfilled' ? busRes.value.status : 0,
+      busGps: busGpsRes.status === 'fulfilled' ? busGpsRes.value.status : 0,
+      traLive: traLiveRes.status === 'fulfilled' ? traLiveRes.value.status : 0,
+      traDay: traDayBundle.status === 'fulfilled' ? traDayBundle.value.status : 0,
+      thsr: thsrBundle.status === 'fulfilled' ? thsrBundle.value.status : 0,
+      bikeAvail: bikeAvailRes.status === 'fulfilled' ? bikeAvailRes.value.status : 0
+    };
+
+    const allCoreOk = diagnostics.busEta === 200 && diagnostics.traLive === 200 && diagnostics.thsr === 200;
+
     const payload = {
       ok: true,
       source: 'tdx_live',
       updatedAt: new Date().toISOString(),
       nowHHMM,
+      diagnostics,
       station: { key: stationKey, ...traInfo },
       tra: {
         stationName: traInfo.name,
@@ -585,8 +642,12 @@ export async function onRequestGet({ request, env }) {
       }
     };
 
-    const out = json(payload, 200, { 'cache-control': 'public, max-age=45', ...TRANSIT_CORS });
-    if (cache) {
+    const out = json(
+      payload,
+      200,
+      { 'cache-control': allCoreOk ? 'public, max-age=45' : 'no-store', ...TRANSIT_CORS }
+    );
+    if (cache && allCoreOk) {
       await cache.put(edgeCacheKey, out.clone());
     }
     return out;
