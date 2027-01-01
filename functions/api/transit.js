@@ -159,29 +159,30 @@ async function fetchBikeStations(headers) {
 
 async function fetchBusStaticData(headers) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const staticKey = new Request('https://tdx-bus-static.internal/yunlin-v2');
+  const staticKey = new Request('https://tdx-bus-static.internal/yunlin-v3');
   if (cache) {
     const hit = await cache.match(staticKey);
     if (hit) {
       const parsed = await hit.json().catch(() => null);
-      if (parsed) return parsed;
+      if (parsed && Array.isArray(parsed.stopOfRoute) && parsed.stopOfRoute.length > 0) return parsed;
     }
   }
 
   const filter = encodeURIComponent(
     "RouteName/Zh_tw eq '201' or RouteName/Zh_tw eq 'Y01' or RouteName/Zh_tw eq 'Y02'"
   );
-  const [stopsRes, schedRes] = await Promise.allSettled([
-    fetch(`https://tdx.transportdata.tw/api/basic/v2/Bus/StopOfRoute/City/YunlinCounty?%24filter=${filter}&%24format=JSON`, {
-      headers
-    }),
-    fetch(`https://tdx.transportdata.tw/api/basic/v2/Bus/Schedule/City/YunlinCounty?%24filter=${filter}&%24format=JSON`, {
-      headers
-    })
-  ]);
+  const stopsRes = await fetchTdx(
+    `https://tdx.transportdata.tw/api/basic/v2/Bus/StopOfRoute/City/YunlinCounty?%24filter=${filter}&%24format=JSON`,
+    headers
+  ).catch(() => null);
+  await sleep(160);
+  const schedRes = await fetchTdx(
+    `https://tdx.transportdata.tw/api/basic/v2/Bus/Schedule/City/YunlinCounty?%24filter=${filter}&%24format=JSON`,
+    headers
+  ).catch(() => null);
 
-  const stopOfRoute = stopsRes.status === 'fulfilled' && stopsRes.value.ok ? await stopsRes.value.json().catch(() => []) : [];
-  const schedule = schedRes.status === 'fulfilled' && schedRes.value.ok ? await schedRes.value.json().catch(() => []) : [];
+  const stopOfRoute = stopsRes && stopsRes.ok ? await stopsRes.json().catch(() => []) : [];
+  const schedule = schedRes && schedRes.ok ? await schedRes.json().catch(() => []) : [];
   const bundle = {
     stopOfRoute: Array.isArray(stopOfRoute) ? stopOfRoute : [],
     schedule: Array.isArray(schedule) ? schedule : []
@@ -352,7 +353,7 @@ export async function onRequestGet({ request, env }) {
   const stationKey = TRA_STATIONS[rawStation] ? rawStation : 'douliu';
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = new Request(`https://transit-cache.internal/v6?station=${stationKey}`);
+  const edgeCacheKey = new Request(`https://transit-cache.internal/v7?station=${stationKey}`);
   if (cache) {
     const cachedRes = await cache.match(edgeCacheKey);
     if (cachedRes) return cachedRes;

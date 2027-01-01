@@ -912,7 +912,7 @@ export default function App() {
                 </div>
 
                 <div
-                  className="relative w-full aspect-[4/3] sm:aspect-[16/9] min-h-[260px] sm:min-h-[400px] max-h-[600px] overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
+                  className="relative w-full aspect-[16/9] min-h-[210px] sm:min-h-[360px] max-h-[600px] overflow-hidden bg-gradient-to-r from-[#C4E0EA] to-[#E4F1F5]"
                   style={{ perspective: '1080px' }}
                 >
                   <div
@@ -956,10 +956,10 @@ export default function App() {
 
                 {showTransitLayer && (
                   <div className="border-t border-[#E0E8E6] bg-[#F8FBFA] px-4 sm:px-5 py-3 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                       {selectedStation ? (
                         <>
-                          <div className="min-w-0 flex-1">
+                          <div className="w-full min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 mb-0.5">
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black text-white ${
@@ -989,9 +989,9 @@ export default function App() {
                                       .join(' ／ ')}，下車就能開始解任務！`
                                   : `歡迎從${selectedStation.name}出發，陪你散步探索雲林！`;
                               return (
-                                <div className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-2.5 py-1.5 text-[11px] font-bold text-[#7A4704]">
+                                <div className="mt-2 flex w-full md:inline-flex md:w-auto items-center gap-2 rounded-xl bg-[#FEF5E6] border border-[#F2D29B] px-2.5 py-1.5 text-[11px] font-bold text-[#7A4704] leading-relaxed">
                                   <img src={stNut.img} alt={stNut.name} className="h-6 w-6 object-contain shrink-0" />
-                                  <span>
+                                  <span className="min-w-0">
                                     <strong className="text-[#085A53]">{stNut.name}播報：</strong>
                                     {nextLabel}
                                   </span>
