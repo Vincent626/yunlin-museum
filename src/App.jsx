@@ -176,6 +176,7 @@ export default function App() {
   const [selectedStation, setSelectedStation] = useState(null);
   const [mapTransit, setMapTransit] = useState(null);
   const [mapTransitLoading, setMapTransitLoading] = useState(false);
+  const transitCacheRef = useRef({});
   const [activeTransitMode, setActiveTransitMode] = useState('rail');
   const [activeBusDir, setActiveBusDir] = useState(0);
   const [watchedStop, setWatchedStop] = useState(null);
@@ -230,15 +231,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!showTransitLayer) return;
     const rawId = selectedStation?.id || '';
     const stKey = rawId.startsWith('tra-') ? rawId.replace('tra-', '') : 'douliu';
+    const cached = transitCacheRef.current[stKey];
+    const isFresh = cached && Date.now() - cached.ts < 45000;
+    if (cached?.data) {
+      setMapTransit(cached.data);
+    }
+    if (isFresh && transitTick === 0 && !showTransitLayer) {
+      return;
+    }
+
     let active = true;
-    setMapTransitLoading(true);
+    if (!cached?.data) setMapTransitLoading(true);
     fetch(`/api/transit?station=${encodeURIComponent(stKey)}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (active && d) setMapTransit(d);
+        if (!active || !d) return;
+        transitCacheRef.current[stKey] = { data: d, ts: Date.now() };
+        setMapTransit(d);
       })
       .catch(() => {})
       .finally(() => {
