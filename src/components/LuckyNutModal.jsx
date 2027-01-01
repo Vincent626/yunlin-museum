@@ -815,13 +815,13 @@ export default function LuckyNutModal({
 
               {/* 6-Nut Collection Strip + SSR 3-Invite Unlock */}
               <div className="rounded-2xl bg-white border border-[#E5DEC9] px-3.5 py-2.5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#5C4E38]">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-[#5C4E38]">
                   <span>今日六堅果圖鑑（{unlockedNuts.length}/6）</span>
                   <span className={isSsrUnlocked ? 'text-[#B45309] font-black' : 'text-[#8B7D65]'}>
                     {isSsrUnlocked ? '👑 已解鎖 SSR 自選＆金卡' : `集氣 ${Math.min(3, friendCount)}/3 人解鎖自選＋金卡`}
                   </span>
                 </div>
-                <div className="grid grid-cols-6 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-1.5">
                   {NUT_FAMILY.map((item) => {
                     const isActive = item.id === nut.id;
                     const isKnown = isSsrUnlocked || unlockedNuts.includes(item.id);

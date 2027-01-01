@@ -452,9 +452,9 @@ export default function TransitTimelinePanel({
                 .filter((yb) => !bikeFilter.trim() || yb.name.includes(bikeFilter.trim()))
                 .slice(0, 30)
                 .map((yb) => (
-                  <div key={yb.uid} className="py-2 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-extrabold text-[#16201F] truncate">{yb.name}</span>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                  <div key={yb.uid} className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
+                    <span className="font-extrabold text-[#16201F] break-words sm:truncate">{yb.name}</span>
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <span className="rounded-lg bg-[#E4F4EA] px-2 py-0.5 text-[11px] font-extrabold text-[#12703C]">
                         可借 {yb.rent ?? '-'}
                       </span>
