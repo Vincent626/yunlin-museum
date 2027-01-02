@@ -1,4 +1,5 @@
 import { json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 export async function onRequestGet({ env }) {
   try {
@@ -27,6 +28,8 @@ export async function onRequestPost({ request, env }) {
     if (!Number.isInteger(id) || id <= 0) {
       return json({ error: 'invalid_id' }, 400);
     }
+    const limited = await rateLimited('like', request, env);
+    if (limited) return limited;
     await env.DB.prepare('UPDATE blessings SET likes = likes + 1 WHERE id = ?').bind(id).run();
     const updated = await env.DB.prepare('SELECT id, likes FROM blessings WHERE id = ?').bind(id).first();
     if (!updated) return json({ error: 'not_found' }, 404);
@@ -37,6 +40,9 @@ export async function onRequestPost({ request, env }) {
   if (!text) {
     return json({ error: 'empty_text' }, 400);
   }
+  const limited = await rateLimited('blessing', request, env);
+  if (limited) return limited;
+
   const author = cleanInput(body.author || '雲林旅人', 16) || '雲林旅人';
   const town = cleanInput(body.town, 12);
   const rawX = Number(body.posX);

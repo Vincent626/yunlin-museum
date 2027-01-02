@@ -1,4 +1,5 @@
 import { corsHeaders, corsPreflight, json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 const SPOTS_CORS = corsHeaders('GET, POST, OPTIONS');
 
@@ -50,6 +51,9 @@ export async function onRequestPost({ request, env }) {
   if (!townId || !name || !address) {
     return json({ error: 'missing_required_fields' }, 400, SPOTS_CORS);
   }
+
+  const limited = await rateLimited('spot', request, env, SPOTS_CORS);
+  if (limited) return limited;
 
   const now = Date.now();
   const res = await env.DB.prepare(

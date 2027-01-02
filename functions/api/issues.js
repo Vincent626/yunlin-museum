@@ -1,4 +1,5 @@
 import { json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 const VALID_ISSUES = new Set([
   'agri-value',
@@ -30,6 +31,9 @@ export async function onRequestPost({ request, env }) {
   if (!VALID_ISSUES.has(issueId)) {
     return json({ error: 'invalid_issue' }, 400);
   }
+
+  const limited = await rateLimited('vote', request, env);
+  if (limited) return limited;
 
   const now = Date.now();
   await env.DB.prepare(

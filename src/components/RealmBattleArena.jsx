@@ -31,6 +31,9 @@ export default function RealmBattleArena({ onOpenRealm }) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ realmId, delta: taps, taps, sourceLabel: '場外線上應援' })
         });
+        if (r.status === 429) {
+          return { retryAfterMs: (Number(r.headers.get('retry-after')) || 30) * 1000 };
+        }
         return r.ok ? r.json() : null;
       },
       onSettled: (d) => {

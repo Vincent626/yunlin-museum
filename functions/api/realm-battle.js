@@ -1,4 +1,5 @@
 import { json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 const REALM_IDS = ['yun', 'lin', 'xi', 'hai', 'tian', 'miao'];
 
@@ -133,6 +134,9 @@ export async function onRequestPost({ request, env }) {
   if (!REALM_IDS.includes(realmId) || !env.DB) {
     return json({ ok: false, error: 'invalid_realm' }, 400);
   }
+
+  const limited = await rateLimited('battle', request, env);
+  if (limited) return limited;
 
   const rawDelta = Math.max(1, Math.min(25, Math.round(Number(body.delta || 1))));
   const rawTaps = Math.max(1, Math.min(25, Math.round(Number(body.taps || 1))));

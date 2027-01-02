@@ -90,3 +90,10 @@ CREATE TABLE IF NOT EXISTS transit_snapshots (
   fetched_at INTEGER NOT NULL DEFAULT 0,
   lease_until INTEGER NOT NULL DEFAULT 0
 );
+
+-- 公開寫入 API 的次數限制（key 為功能與 IP 雜湊，不存 IP；functions/api/_lib/rateLimit.js）
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL
+);

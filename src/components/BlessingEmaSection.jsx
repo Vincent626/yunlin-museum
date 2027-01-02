@@ -199,13 +199,14 @@ export default function BlessingEmaSection({
     setSubmitting(true);
     try {
       const randomTilt = Math.round((Math.random() * 6 - 3) * 10) / 10;
-      await onSavePlacedBlessing({
+      const saved = await onSavePlacedBlessing({
         text: clean,
         town: draftTown.trim(),
         posX: 50,
         posY: 50,
         tilt: randomTilt
       });
+      if (saved === false) return; // keep the draft so it can be sent again
       setDraftText('');
       setDraftTown('');
       setWriteOpen(false);

@@ -14,6 +14,11 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
   3. `PLAN.md`：更新日期與下一步
   4. `MEMORY.md`：有新決議或教訓才寫
   5. 用 3 行內回報改了什麼；使用者有要求才 commit 或 push
+- **「請回報 PM」**（每天）：整理上次回報後的更新，產生可直接貼給 PM 的報告：
+  1. 依據 `PM_REPORTS.md` 最上面的日期、之後的 `git log` 與 `CHANGELOG.md`，不重讀程式碼
+  2. 格式比照 `PM_REPORTS.md`：更新項目表（編號 `UYYMMDD-NN`、更新內容、原因、影響範圍、相關決策、狀態）、待 PM／主管確認、已知限制、下一步
+  3. 用 PM 看得懂的話，不寫檔名與 commit；狀態照實寫「已上線」「待驗收」「尚未上線」
+  4. 新報告加到 `PM_REPORTS.md` 最上面，並同步更新 `PM_DECISIONS.md` 的狀態
 
 ### 換工具時（Claude Code、AGY、Kiro、Codex 共用）
 - 進度只以專案內的檔案為準，不依賴任何工具自己的記憶。
@@ -29,6 +34,7 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
   - [PLAN.md](./PLAN.md) — 目前方向與下一步（每次開工讀）
   - [TODO.md](./TODO.md) — 唯一的 checklist（每次開工讀）
   - [MEMORY.md](./MEMORY.md) — 決議與踩過的坑（任務相關時才查）
+  - `PM_REPORTS.md` — 每日 PM 回報，只存本機、不可提交
   - `PM_DECISIONS.md` — PM 會議決策，只存本機、不可提交（repo 是公開的）；使用者貼上新會議時更新，改動產品方向前先查
   - [CHANGELOG.md](./CHANGELOG.md)、[README.md](./README.md)、RPG 規格書、[schema.sql](./schema.sql) — 平常不用讀，需要時才查
 

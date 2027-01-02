@@ -597,7 +597,18 @@ export default function App() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ issueId, delta: adding ? 1 : -1 })
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (r.status === 429) {
+          saveVotes(state.votes);
+          setState((s) => ({ ...s, votes: state.votes }));
+          setIssueCounts((prev) => ({
+            ...prev,
+            [issueId]: Math.max(0, (prev[issueId] || 0) + (adding ? -1 : 1))
+          }));
+          showToast('操作太頻繁，請一分鐘後再試');
+        }
+        return r.ok ? r.json() : null;
+      })
       .then((data) => {
         if (data && typeof data.count === 'number') {
           setIssueCounts((prev) => ({ ...prev, [issueId]: data.count }));
@@ -623,6 +634,12 @@ export default function App() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'add', text: val, author, town: cleanTown, posX, posY, tilt })
       });
+      if (res.status === 429) {
+        saveBlessings(state.blessings);
+        setState((s) => ({ ...s, blessings: state.blessings }));
+        showToast('繪馬掛得太頻繁，請十分鐘後再試');
+        return false;
+      }
       if (res.ok) {
         const data = await res.json();
         if (data?.item) {

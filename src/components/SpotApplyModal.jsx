@@ -37,6 +37,10 @@ export default function SpotApplyModal({ defaultTownId = 'douliu', onClose, onTo
           civicTag
         })
       });
+      if (r.status === 429) {
+        onToast?.('送出次數過多，請一小時後再試');
+        return;
+      }
       if (!r.ok) throw new Error('submit_failed');
       setDone(true);
       onToast?.('已送出合作據點申請，待團隊審核後上線！');

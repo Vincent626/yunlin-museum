@@ -13,8 +13,8 @@
 - [ ] **到站提醒**（需白天有公車時）：同一班車只提醒一次，下一班會再提醒
 
 ## P2 正確性
-- [ ] **公開寫入 API 沒有次數限制**｜`functions/api/` 的 `realm-battle.js`、`issues.js`、`blessings.js`、`spots.js`
-  - 完成：短時間大量請求會被拒絕，正常連點應援不受影響
+- [ ] **存圖與好友集氣 API 還沒有次數限制**｜`functions/api/pass-image.js`（每張最多約 900 KB，較優先）、`lucky-invite.js`
+  - 完成：沿用 `_lib/rateLimit.js`，正常存圖與分享不受影響
 - [ ] **陣營鎖定只在手機端**，清除瀏覽資料或換瀏覽器可換陣營
   - 完成：登入 LINE 的用戶由伺服器記錄當日陣營
 - [ ] **聯軍分數沒有依鄉鎮劃分**（已列入給 PM 的報告，等 PM 決定）｜`functions/api/realm-battle.js` `ALLIANCES`
