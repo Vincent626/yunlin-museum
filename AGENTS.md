@@ -29,6 +29,7 @@ description: 六境雲林・雲林堅果證（yunlin-museum）專案的 AGY CLI 
   - [PLAN.md](./PLAN.md) — 目前方向與下一步（每次開工讀）
   - [TODO.md](./TODO.md) — 唯一的 checklist（每次開工讀）
   - [MEMORY.md](./MEMORY.md) — 決議與踩過的坑（任務相關時才查）
+  - `PM_DECISIONS.md` — PM 會議決策，只存本機、不可提交（repo 是公開的）；使用者貼上新會議時更新，改動產品方向前先查
   - [CHANGELOG.md](./CHANGELOG.md)、[README.md](./README.md)、RPG 規格書、[schema.sql](./schema.sql) — 平常不用讀，需要時才查
 
 ## 2. 技術架構與關鍵檔案

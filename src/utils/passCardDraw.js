@@ -32,9 +32,9 @@ export function drawStamp(ctx, cx, cy, r, accentColor) {
 
   ctx.font = '900 16px "Noto Sans TC", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('新雲林認證', 0, -10);
+  ctx.fillText('六境雲林', 0, -10);
   ctx.font = '900 22px "Noto Sans TC", sans-serif';
-  ctx.fillText('拚拚拚', 0, 16);
+  ctx.fillText('到此一遊', 0, 16);
   ctx.font = '700 11px "Noto Sans TC", sans-serif';
   ctx.fillText('YUNLIN PASS', 0, 34);
   ctx.restore();
@@ -155,7 +155,7 @@ function drawPhoto(ctx, { x, y, w, h, photoImg, photoZoom, photoPan, logoImg }) 
   const iy = y + 12;
   const iw = w - 24;
   const ih = h - 24;
-  // Photos fill the frame; the logo is shown whole.
+  // Photos fill the frame; the default mascot is shown whole.
   const fit = photoImg ? Math.max : Math.min;
   const scale = fit(iw / img.width, ih / img.height) * (photoImg ? photoZoom : 1);
   const dw = img.width * scale;
@@ -265,7 +265,7 @@ export function drawPortraitPass(ctx, pass) {
   ctx.fillRect(0, DARK, W, 8);
   [
     ['持證人姓名', name],
-    ['代表鄉鎮分會', town],
+    ['代表鄉鎮', town],
     ['探索身分', role],
     ['發證日期', date]
   ].forEach(([label, value], idx) => {

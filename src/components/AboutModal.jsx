@@ -62,9 +62,6 @@ export default function AboutModal({ onClose }) {
           </h3>
           <ul className="text-xs text-[#5A6B69] leading-relaxed list-disc pl-4 space-y-1">
             <li>
-              <strong>視覺識別（Logo / CI）引用來源</strong>：本網站展示之「新雲林 NEW YUNLIN 拚拚拚」主視覺與盾牌徽章圖檔，係引用自專案提案方提供之識別素材，僅供本概念驗證與封閉測試展示使用，其商標、字體與圖案著作權均歸原權利人所有。
-            </li>
-            <li>
               <strong>在地地標與程式碼</strong>：雲林六境 2.5D 等距地標插畫、堅果證產製引擎與互動邏輯由{' '}
               <a
                 href="https://www.threads.com/@momocai0626"

@@ -14,8 +14,8 @@ export default function BetaNoticeModal({ onConfirm, onOpenAbout }) {
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-3">
             <img
-              src="/new-yunlin.png"
-              alt="新雲林 NEW YUNLIN"
+              src="/yunlin-peanut.png"
+              alt="雲林小堅果"
               className="h-12 w-auto rounded-xl border border-[#E0E8E6] shrink-0"
             />
             <div>

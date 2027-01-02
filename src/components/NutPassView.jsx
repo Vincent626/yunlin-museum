@@ -58,6 +58,11 @@ function createGrainCanvas() {
   return g;
 }
 
+// Cards saved before the wording change still carry the old default title.
+function currentRole(role) {
+  return !role || role === '新世代戰力' ? '新世代旅人' : role;
+}
+
 export default function NutPassView({
   card,
   realmsDone,
@@ -75,7 +80,7 @@ export default function NutPassView({
   const grainCanvas = useMemo(() => createGrainCanvas(), []);
   const [name, setName] = useState(card?.name || '');
   const [town, setTown] = useState(card?.town || '斗六市');
-  const [role, setRole] = useState(card?.role || '新世代戰力');
+  const [role, setRole] = useState(currentRole(card?.role));
   const [theme, setTheme] = useState(card?.theme || 'green');
   const [layout, setLayout] = useState(card?.layout === 'portrait' ? 'portrait' : 'landscape');
   const isPortrait = layout === 'portrait';
@@ -104,7 +109,7 @@ export default function NutPassView({
   const stars = Object.keys(realmsDone).length;
   const isSSR = stars >= 6;
   const displaySerial = lineUser?.serial || serial;
-  const tierName = isSSR ? 'SSR 榮譽金框・新雲林領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
+  const tierName = isSSR ? 'SSR 榮譽金框・六境領航員' : stars >= 3 ? '山海銀框・六境探索者' : '新芽銅框・初行旅人';
 
   useEffect(() => {
     if (lineUser?.serial) {
@@ -113,7 +118,7 @@ export default function NutPassView({
     if (card) {
       if (card.name) setName(card.name);
       if (card.town) setTown(card.town);
-      if (card.role) setRole(card.role);
+      if (card.role) setRole(currentRole(card.role));
       if (card.theme) setTheme(card.theme);
       if (card.layout) setLayout(card.layout);
       if (card.motto) setMotto(card.motto);
@@ -142,7 +147,7 @@ export default function NutPassView({
     img.onload = () => {
       if (active) setLogoImg(img);
     };
-    img.src = '/new-yunlin.png?v=3';
+    img.src = '/yunlin-peanut.png';
     return () => {
       active = false;
     };
@@ -424,7 +429,7 @@ export default function NutPassView({
       ctx.fillStyle = '#085A53';
       ctx.font = '800 14px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('OFFICIAL CI • 新雲林行動展', px + pw / 2, py + 38);
+      ctx.fillText('六境雲林行動展', px + pw / 2, py + 38);
 
       ctx.save();
       roundRectPath(ctx, px + 14, py + 50, pw - 28, 286, 14);
@@ -457,7 +462,7 @@ export default function NutPassView({
 
     const cols = [
       { x: 54, label: '持證人姓名', val: name.trim() || '雲林旅人' },
-      { x: 340, label: '代表鄉鎮分會', val: town },
+      { x: 340, label: '代表鄉鎮', val: town },
       { x: 620, label: '探索身分', val: role },
       { x: 890, label: '發證日期', val: today }
     ];
@@ -719,24 +724,26 @@ export default function NutPassView({
           </div>
         </div>
 
-        <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F5F7F6] p-1" role="group" aria-label="堅果證版型">
-          {[
-            ['landscape', '橫式'],
-            ['portrait', '直式 4:5']
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={layout === id}
-              onClick={() => setLayout(id)}
-              className={`rounded-lg py-2 text-xs font-black transition cursor-pointer ${
-                layout === id ? 'bg-[#085A53] text-white shadow-xs' : 'text-[#5A6B69] hover:text-[#085A53]'
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isPortrait}
+          aria-label="直式版型"
+          onClick={() => setLayout(isPortrait ? 'landscape' : 'portrait')}
+          className="mb-3 mx-auto flex min-h-11 items-center gap-2.5 px-2 text-xs font-black cursor-pointer"
+        >
+          <span className={isPortrait ? 'text-[#5A6B69]' : 'text-[#085A53]'}>橫式</span>
+          <span
+            className={`relative h-7 w-12 rounded-full transition-colors ${isPortrait ? 'bg-[#085A53]' : 'bg-[#A9B8B5]'}`}
+          >
+            <span
+              className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                isPortrait ? 'translate-x-5' : ''
               }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+            />
+          </span>
+          <span className={isPortrait ? 'text-[#085A53]' : 'text-[#5A6B69]'}>直式</span>
+        </button>
 
         {/* SSR Holographic Foil Wrapper */}
         <div
@@ -861,7 +868,7 @@ export default function NutPassView({
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="inline-flex items-center gap-1 text-xs font-extrabold text-[#16201F] mb-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮分會
+                  <MapPin className="h-3.5 w-3.5 text-[#085A53]" /> 代表鄉鎮
                 </label>
                 <select
                   value={town}
@@ -924,7 +931,7 @@ export default function NutPassView({
               }}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E3] bg-white py-2 text-xs font-extrabold text-[#085A53] hover:bg-[#E9F3F1] transition cursor-pointer"
             >
-              <Shuffle className="h-3.5 w-3.5" /> 換一句雲林口號
+              <Shuffle className="h-3.5 w-3.5" /> 換一句雲林標語
             </button>
           </div>
 

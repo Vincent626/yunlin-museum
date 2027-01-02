@@ -130,7 +130,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
                 </span>
               </h2>
               <p className="text-[11px] text-emerald-100/85">
-                文化維持六境、對戰採三大聯軍！外縣市也能連點應援，六境第 4～6 名自動開啟「×2 逆襲加倍」
+                文化維持六境、應援分成三隊！外縣市也能連點應援，六境第 4～6 名自動開啟「×2 逆襲加倍」
               </p>
             </div>
           </div>
@@ -153,9 +153,9 @@ export default function RealmBattleArena({ onOpenRealm }) {
         {/* Top 3-Alliance GVG Standings Strip */}
         {(() => {
           const defaultAlliances = [
-            { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'], score: 0, rank: 1 },
-            { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'], score: 0, rank: 2 },
-            { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'], score: 0, rank: 3 }
+            { id: 'yundong', name: '雲東隊', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'], score: 0, rank: 1 },
+            { id: 'yunzhong', name: '雲中隊', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'], score: 0, rank: 2 },
+            { id: 'yunxi', name: '雲西隊', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'], score: 0, rank: 3 }
           ];
           // Cards keep their place; only the rank and score change.
           const alliances = [...(battle?.alliances?.length ? battle.alliances : defaultAlliances)].sort(

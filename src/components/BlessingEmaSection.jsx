@@ -93,7 +93,7 @@ function EmaPlaque({ item, tilt, liked, onOpen, onLike }) {
 
         {/* Subtle Brand Seal Watermark */}
         <img
-          src="/new-yunlin.png"
+          src="/yunlin-peanut.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute right-3 bottom-7 h-7 w-auto opacity-12 mix-blend-multiply sepia-[.6]"

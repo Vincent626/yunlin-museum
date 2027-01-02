@@ -3,9 +3,9 @@ import { json } from './_lib/auth.js';
 const REALM_IDS = ['yun', 'lin', 'xi', 'hai', 'tian', 'miao'];
 
 const ALLIANCES = [
-  { id: 'yundong', name: '雲東聯軍', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'] },
-  { id: 'yunzhong', name: '雲中聯軍', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'] },
-  { id: 'yunxi', name: '雲西聯軍', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'] }
+  { id: 'yundong', name: '雲東隊', subtitle: '山林・老城（6 鄉鎮）', realms: ['yun', 'lin'] },
+  { id: 'yunzhong', name: '雲中隊', subtitle: '高鐵・平原・溪畔（7 鄉鎮）', realms: ['tian', 'xi'] },
+  { id: 'yunxi', name: '雲西隊', subtitle: '海口・媽祖香路（7 鄉鎮）', realms: ['hai', 'miao'] }
 ];
 
 function getTaipeiDate() {
