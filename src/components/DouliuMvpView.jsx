@@ -18,6 +18,8 @@ import { REALMS, TOWNS_20, TRAIL_STOPS_BY_TOWN, TRANSIT_BY_TOWN, PUBLIC_TRANSIT_
 import { REALM_ICONS } from '../utils/realmIcons';
 import TownMicroMap from './TownMicroMap';
 import LiveTransitPanel from './LiveTransitPanel';
+import NoCarTrips from './NoCarTrips';
+import TransitNotice from './TransitNotice';
 
 const STOP_ICONS = {
   landmark: Landmark,
@@ -85,8 +87,18 @@ export default function DouliuMvpView({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-7 space-y-5">
+      <NoCarTrips
+        townName={(id) => TOWNS_20.find((t) => t.id === id)?.name || ''}
+        onPickTown={(id) => {
+          setSelectedTransitRouteId(null);
+          setSelectedRealm('all');
+          setSelectedTownId(id);
+          document.getElementById('town-switcher')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
       {/* Realm & 20-Township Switcher */}
-      <section className="rounded-3xl bg-white border border-[#E0E8E6] p-4 sm:p-5 shadow-xs space-y-3">
+      <section id="town-switcher" className="rounded-3xl bg-white border border-[#E0E8E6] p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-black text-[#085A53]">
             <Compass className="h-4 w-4 text-[#E79A2E]" /> 第一次來雲林？從斗六出發，切換探索六境 20 鄉鎮
@@ -167,7 +179,10 @@ export default function DouliuMvpView({
             })}
           </div>
           {activeTransitRoute && (
-            <p className="text-[11px] font-semibold text-[#1E40AF]">{activeTransitRoute.summary}</p>
+            <>
+              <p className="text-[11px] font-semibold text-[#1E40AF]">{activeTransitRoute.summary}</p>
+              <TransitNotice />
+            </>
           )}
           <LiveTransitPanel defaultStation={town.id} />
         </div>
@@ -307,7 +322,7 @@ export default function DouliuMvpView({
       {/* Quick Transit Strip */}
       {transit && (
         <section className="rounded-2xl bg-[#F8FBFA] border border-[#DCE5E3] p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
+          <div className="w-full min-w-0 sm:w-auto sm:flex-1">
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="inline-flex items-center gap-1 text-xs font-black text-[#085A53]">
                 <TrainFront className="h-4 w-4 text-[#E79A2E]" /> 交通怎麼去
@@ -317,6 +332,7 @@ export default function DouliuMvpView({
               </span>
             </div>
             <p className="text-xs text-[#5A6B69] leading-relaxed">{transit.tip}</p>
+            <TransitNotice className="mt-2" />
           </div>
           <a
             href={mapsUrl}

@@ -44,7 +44,7 @@ function buildAgentReply(rawText) {
       actions.push({ label: 'Google Maps 路線', type: 'external', url: mapsUrl });
     }
     return {
-      text: `【${matchedTown.name}｜${matchedTown.trail}】\n推薦停靠：${stopTitles}\n交通建議（${transit?.tag || '自由行'}）：${transit?.tip || ''}\n完成任務可解鎖「${matchedTown.gift}」！`,
+      text: `【${matchedTown.name}｜${matchedTown.trail}】\n推薦停靠：${stopTitles}\n交通建議（${transit?.tag || '自由行'}）：${transit?.tip || ''}\n※ 班次僅供參考，出發前請到公路客運即時動態資訊網確認。\n完成任務可解鎖「${matchedTown.gift}」！`,
       actions
     };
   }
@@ -67,7 +67,7 @@ function buildAgentReply(rawText) {
   // 3. Public Transit / HSR / TRA / Bus
   if (/高鐵|台鐵|火車|公車|好行|無車|交通|怎麼去|搭車/.test(q)) {
     return {
-      text: '沒開車也能玩雲林！推薦這幾條路線：\n1. 台鐵步行線：林內、斗六、斗南出站就到。\n2. 台灣好行 Y01：斗六站直達古坑綠色隧道與華山。\n3. 公車 301：高鐵雲林站到土庫、北港。\n4. 客運 1666：高鐵雲林站到東勢、四湖、臺西。\n5. 客運 7112：虎尾、高鐵雲林站到崙背千巧谷、麥寮。\n班次不多，出發前請先查回程時刻。',
+      text: '沒開車也能玩雲林！推薦這幾條路線：\n1. 台鐵步行線：林內、斗六、斗南出站就到。\n2. 台灣好行 Y01：斗六站直達古坑綠色隧道與華山。\n3. 公車 301：高鐵雲林站到土庫、北港。\n4. 客運 1666：高鐵雲林站到東勢、四湖、臺西。\n5. 客運 7112：虎尾、高鐵雲林站到崙背千巧谷、麥寮。\n班次可能調整或停駛，出發前請到公路客運即時動態資訊網確認，並先查好回程末班。',
       actions: [
         { label: '開啟地圖鐵道・好行圖層', type: 'enableTransit' },
         { label: '看無車族導覽路線', type: 'goTab', tab: 'douliu' }

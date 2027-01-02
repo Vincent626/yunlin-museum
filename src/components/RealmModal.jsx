@@ -31,6 +31,7 @@ import {
   Check
 } from 'lucide-react';
 import { TOWNS_20, ORIGIN_PRESETS, TRANSIT_BY_TOWN } from '../data/yunlin';
+import TransitNotice from './TransitNotice';
 import { REALM_ICONS } from '../utils/realmIcons';
 import TownMicroMap from './TownMicroMap';
 
@@ -257,7 +258,8 @@ export default function RealmModal({
                     {transitInfo.tag}
                   </span>
                 </div>
-                <p className="text-xs text-[#5A6B69] leading-relaxed mb-3">{transitInfo.tip}</p>
+                <p className="text-xs text-[#5A6B69] leading-relaxed mb-2">{transitInfo.tip}</p>
+                <TransitNotice className="mb-3" />
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <div className="flex items-center gap-1.5 flex-1 min-w-0">
