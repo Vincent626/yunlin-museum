@@ -28,10 +28,12 @@ import {
   Car,
   Footprints,
   ExternalLink,
-  Check
+  Check,
+  Share2
 } from 'lucide-react';
 import { TOWNS_20, ORIGIN_PRESETS, TRANSIT_BY_TOWN } from '../data/yunlin';
 import TransitNotice from './TransitNotice';
+import { townPreview } from '../utils/townShare';
 import { REALM_ICONS } from '../utils/realmIcons';
 import TownMicroMap from './TownMicroMap';
 
@@ -123,6 +125,20 @@ export default function RealmModal({
 
   const RIcon = REALM_ICONS[realm.id] || Compass;
   const mission = selectedTown?.mission;
+
+  async function handleShareTown() {
+    const { title, url } = townPreview(selectedTown.id, window.location.origin);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      onToast(`已複製${selectedTown.name}的分享連結`);
+    } catch (err) {
+      if (err?.name !== 'AbortError') onToast(`請複製連結：${url}`);
+    }
+  }
 
   return (
     <div
@@ -225,6 +241,13 @@ export default function RealmModal({
                 <p className="text-xs font-extrabold text-[#085A53]">
                   禮物：{selectedTown.gift}｜庫存：{selectedTown.stock}
                 </p>
+                <button
+                  type="button"
+                  onClick={handleShareTown}
+                  className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#085A53] px-3.5 py-2 text-xs font-black text-white cursor-pointer"
+                >
+                  <Share2 className="h-4 w-4" /> 分享{selectedTown.name}給朋友
+                </button>
               </div>
 
               <div className="rounded-2xl bg-[#F5F7F6] p-3.5 border border-[#E0E8E6]">
