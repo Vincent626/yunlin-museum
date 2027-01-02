@@ -7,6 +7,8 @@ import { onRequestPost as battle } from '../functions/api/realm-battle.js';
 import { onRequestPost as issues } from '../functions/api/issues.js';
 import { onRequestPost as blessings } from '../functions/api/blessings.js';
 import { onRequestPost as spots } from '../functions/api/spots.js';
+import { onRequestPost as image } from '../functions/api/pass-image.js';
+import { onRequestPost as invite } from '../functions/api/lucky-invite.js';
 import { createCheerQueue } from '../src/utils/cheerQueue.js';
 
 const realNow = Date.now;
@@ -43,7 +45,9 @@ const CASES = [
   ['vote', issues, { issueId: 'transit-link', delta: 1 }],
   ['like', blessings, { action: 'like', id: 1 }],
   ['blessing', blessings, { text: '平安' }],
-  ['spot', spots, { townId: 'huwei', name: '店', address: '路' }]
+  ['spot', spots, { townId: 'huwei', name: '店', address: '路' }],
+  ['image', image, { dataUrl: 'data:image/png;base64,AAAA' }],
+  ['invite', invite, { inviterId: 'visitor-a', helperId: 'visitor-b' }]
 ];
 
 for (const [bucket, handler, body] of CASES) {

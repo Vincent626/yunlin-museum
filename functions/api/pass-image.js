@@ -1,4 +1,5 @@
 import { json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 function base64ToBytes(b64) {
   const bin = atob(b64);
@@ -22,6 +23,8 @@ export async function onRequestPost({ request, env }) {
   if (base64.length > 900000) {
     return json({ error: 'image_too_large' }, 413);
   }
+  const limited = await rateLimited('image', request, env);
+  if (limited) return limited;
 
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const now = Date.now();

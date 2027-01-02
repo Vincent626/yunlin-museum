@@ -1,4 +1,5 @@
 import { json } from './_lib/auth.js';
+import { rateLimited } from './_lib/rateLimit.js';
 
 function getTaipeiDate() {
   const fmt = new Intl.DateTimeFormat('en-CA', {
@@ -61,6 +62,8 @@ export async function onRequestPost({ request, env }) {
   if (!inviterId || !helperId || inviterId === helperId || !env.DB) {
     return json({ ok: false, counted: false, reason: 'invalid_ids' }, 400);
   }
+  const limited = await rateLimited('invite', request, env);
+  if (limited) return limited;
 
   try {
     await ensureTable(env.DB);

@@ -8,7 +8,9 @@ export const LIMITS = {
   vote: { max: 20, windowMs: MIN },
   like: { max: 20, windowMs: MIN },
   blessing: { max: 5, windowMs: 10 * MIN },
-  spot: { max: 5, windowMs: 60 * MIN }
+  spot: { max: 5, windowMs: 60 * MIN },
+  image: { max: 30, windowMs: 10 * MIN },
+  invite: { max: 20, windowMs: MIN }
 };
 
 const CREATE_SQL = `CREATE TABLE IF NOT EXISTS rate_limits (
