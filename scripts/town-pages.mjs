@@ -33,6 +33,8 @@ function layout({ title, description, path, image, color, data, body }) {
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${path}">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="六境雲林">
