@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequestPost } from '../functions/api/sync.js';
 import { signSession } from '../functions/api/_lib/auth.js';
-import { planSignIn } from '../src/utils/accountSync.js';
+import { isDraftWorthKeeping, planSignIn } from '../src/utils/accountSync.js';
 
 const SECRET = 'test-secret';
 
@@ -66,4 +66,20 @@ test('guest progress joins the account, but a saved cloud card is kept', () => {
 test('the same account keeps its local edits', () => {
   const local = { ...guest, card: { name: '剛改的', serial: 'YL-00001', updatedAt: 3000 } };
   assert.deepEqual(planSignIn({ owner: 'YL-00001', local, user: { serial: 'YL-00001', card: cloudCard } }), local);
+});
+
+test('a card made just before signing in is kept, but never crosses accounts', () => {
+  const user = { serial: 'YL-00001', card: cloudCard };
+  const local = { realmsDone: {}, townsDone: {}, vouchers: {}, card: { name: '剛做好', serial: '1234', updatedAt: 9000 } };
+  assert.equal(planSignIn({ owner: null, local, user, keepDraft: true }).card.name, '剛做好');
+  assert.equal(planSignIn({ owner: null, local, user }).card.name, '小堅果');
+  assert.equal(planSignIn({ owner: null, local: { ...local, card: null }, user, keepDraft: true }).card.name, '小堅果');
+  assert.equal(planSignIn({ owner: 'YL-00002', local, user, keepDraft: true }).card, null);
+});
+
+test('an untouched card is not treated as a draft', () => {
+  assert.equal(isDraftWorthKeeping({ name: '' }), false);
+  assert.equal(isDraftWorthKeeping({ name: ' 雲林旅人 ' }), false);
+  assert.equal(isDraftWorthKeeping({ name: '小明' }), true);
+  assert.equal(isDraftWorthKeeping({ name: '', photoDataUrl: 'data:image/jpeg;base64,AA' }), true);
 });

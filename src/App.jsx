@@ -34,6 +34,8 @@ import {
   saveCard,
   saveAccountData,
   loadOwner,
+  hasPassDraft,
+  clearPassDraft,
   saveBlessings,
   saveVotes
 } from './utils/storage';
@@ -393,7 +395,9 @@ export default function App() {
       .then(async (data) => {
         if (!data?.loggedIn) return;
         const owner = data.user.serial;
-        const mine = planSignIn({ owner: loadOwner(), local: loadAppState(), user: data.user });
+        const keepDraft = hasPassDraft();
+        const mine = planSignIn({ owner: loadOwner(), local: loadAppState(), user: data.user, keepDraft });
+        clearPassDraft();
         saveAccountData({ owner, ...mine });
         setState((s) => ({ ...s, ...mine }));
         setLineUser({
@@ -412,6 +416,7 @@ export default function App() {
           const merged = { realmsDone, townsDone, vouchers, card };
           saveAccountData({ owner, ...merged });
           setState((s) => ({ ...s, ...merged }));
+          if (keepDraft && mine.card) showToast('剛才的堅果證已接回，可以下載正式版了');
         }
       })
       .catch(() => {});

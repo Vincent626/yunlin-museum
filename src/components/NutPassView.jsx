@@ -32,6 +32,8 @@ import {
   roundRectPath
 } from '../utils/passCardDraw';
 import ExhibitionHall from './ExhibitionHall';
+import { isDraftWorthKeeping } from '../utils/accountSync.js';
+import { markPassDraft } from '../utils/storage.js';
 
 const MOTTOS = [
   '六境雲林，選一境走進去・雲林小堅果陪你散步',
@@ -98,6 +100,7 @@ export default function NutPassView({
   const [saving, setSaving] = useState(false);
   const [logoImg, setLogoImg] = useState(null);
   const [saveSheet, setSaveSheet] = useState(null);
+  const [guestAsk, setGuestAsk] = useState(false);
 
   // SSR Holographic state (rx, ry tilt degrees, gx/gy light % 0..100, angle deg)
   const [holo, setHolo] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, angle: 125 });
@@ -541,11 +544,9 @@ export default function NutPassView({
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
-  async function saveSettingsOnly() {
-    setSaving(true);
-    const cleanName = name.trim() || '雲林旅人';
-    const saved = await onSaveCard({
-      name: cleanName,
+  function saveDraft() {
+    return onSaveCard({
+      name: name.trim() || '雲林旅人',
       town,
       role,
       theme,
@@ -556,6 +557,18 @@ export default function NutPassView({
       photoPan,
       photoDataUrl
     });
+  }
+
+  // Keeps the card being made, then leaves for LINE; App picks it up again on return.
+  async function loginWithDraft() {
+    await saveDraft();
+    if (isDraftWorthKeeping({ name, photoDataUrl })) markPassDraft();
+    window.location.href = '/api/line/login?tab=pass';
+  }
+
+  async function saveSettingsOnly() {
+    setSaving(true);
+    const saved = await saveDraft();
     setSerial(saved.serial);
     setSaving(false);
     onToast(saved.cloudSaved ? '堅果證設定已線上存檔至 LINE 雲端！' : '已儲存於本機（綁定 LINE 可跨裝置線上存檔）');
@@ -792,7 +805,7 @@ export default function NutPassView({
 
           <button
             type="button"
-            onClick={handleSaveAndDownload}
+            onClick={() => (lineUser ? handleSaveAndDownload() : setGuestAsk(true))}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#E79A2E] py-3 text-sm font-black text-white shadow-md hover:bg-[#C97D16] transition cursor-pointer"
           >
             <Download className="h-4 w-4" /> 下載堅果證
@@ -820,7 +833,7 @@ export default function NutPassView({
               <BadgeCheck className="h-5 w-5 text-[#085A53]" /> 雲林堅果證產生器
             </h1>
             <p className="text-xs font-semibold text-[#5A6B69] mt-0.5">
-              免註冊即可體驗；綁定 LINE 領取全縣唯一遞增流水號！
+              免登入就能製作與下載體驗版；登入 LINE 可領正式版與官方流水號
             </p>
           </div>
 
@@ -838,13 +851,14 @@ export default function NutPassView({
               </button>
             </div>
           ) : (
-            <a
-              href="/api/line/login?tab=pass"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-3.5 py-2 text-xs font-black text-white shadow-xs hover:bg-[#05B34C] transition"
+            <button
+              type="button"
+              onClick={loginWithDraft}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#06C755] px-3.5 py-2 text-xs font-black text-white shadow-xs hover:bg-[#05B34C] transition cursor-pointer"
             >
               <BadgeCheck className="h-4 w-4" />
-              LINE 登入（選填：唯一編號）
-            </a>
+              LINE 登入（領正式堅果證）
+            </button>
           )}
         </div>
 
@@ -1088,6 +1102,44 @@ export default function NutPassView({
       />
 
       {/* Mobile / LINE Long-Press Save Modal */}
+      {guestAsk && !lineUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/75 p-4 backdrop-blur-xs"
+          onClick={(e) => e.target === e.currentTarget && setGuestAsk(false)}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="guest-ask-title" className="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl border border-[#DCE5E3] text-center">
+            <h2 id="guest-ask-title" className="text-lg font-black text-[#16201F]">要下載哪一種堅果證？</h2>
+            <p className="mt-1.5 text-sm font-semibold text-[#5A6B69]">
+              正式版有官方流水號，換手機也找得回來。剛才做好的內容會保留。
+            </p>
+            <button
+              type="button"
+              onClick={loginWithDraft}
+              className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#06C755] py-3 text-sm font-black text-white hover:bg-[#05B34C] transition cursor-pointer"
+            >
+              <BadgeCheck className="h-4 w-4" /> LINE 登入，領正式版
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGuestAsk(false);
+                handleSaveAndDownload();
+              }}
+              className="mt-2.5 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#DCE5E3] bg-white py-3 text-sm font-black text-[#16201F] hover:bg-[#F5F7F6] transition cursor-pointer"
+            >
+              <Download className="h-4 w-4" /> 先存體驗版
+            </button>
+            <button
+              type="button"
+              onClick={() => setGuestAsk(false)}
+              className="mt-2 px-4 py-2 text-xs font-bold text-[#5A6B69] cursor-pointer"
+            >
+              繼續編輯
+            </button>
+          </div>
+        </div>
+      )}
+
       {saveSheet && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F201E]/75 p-4 backdrop-blur-xs"

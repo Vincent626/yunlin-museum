@@ -5,7 +5,8 @@ const KEYS = {
   card: 'yl_nut_card_v1',
   blessings: 'yl_nut_blessings_v1',
   votes: 'yl_nut_issue_votes_v1',
-  owner: 'yl_nut_owner_v1'
+  owner: 'yl_nut_owner_v1',
+  draft: 'yl_nut_pass_draft_v1'
 };
 
 function readJson(key, fallback) {
@@ -67,6 +68,21 @@ export function saveAccountData({ owner, realmsDone, townsDone, vouchers, card }
 
 export function loadOwner() {
   return readJson(KEYS.owner, null);
+}
+
+const DRAFT_TTL = 15 * 60_000;
+
+// Remembers, across the trip to LINE, that the stored card was just made by this visitor.
+export function markPassDraft() {
+  writeJson(KEYS.draft, Date.now());
+}
+
+export function hasPassDraft() {
+  return Date.now() - readJson(KEYS.draft, 0) < DRAFT_TTL;
+}
+
+export function clearPassDraft() {
+  localStorage.removeItem(KEYS.draft);
 }
 
 export function saveBlessings(list) {

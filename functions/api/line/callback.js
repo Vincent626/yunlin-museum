@@ -6,14 +6,16 @@ export async function onRequestGet({ request, env }) {
   const state = url.searchParams.get('state');
   const error = url.searchParams.get('error');
 
-  if (error || !code || !state) {
-    return Response.redirect(`${url.origin}/?line=cancelled`, 302);
-  }
-
   const cookies = parseCookies(request);
   const [expectedState, returnTab = 'pass'] = (cookies.yl_oauth_state || '').split('|');
+  const fail = (reason) =>
+    Response.redirect(`${url.origin}/?tab=${encodeURIComponent(returnTab)}&line=${reason}`, 302);
+
+  if (error || !code || !state) {
+    return fail('cancelled');
+  }
   if (!expectedState || expectedState !== state) {
-    return Response.redirect(`${url.origin}/?line=state_error`, 302);
+    return fail('state_error');
   }
 
   const redirectUri = `${url.origin}/api/line/callback`;
@@ -30,7 +32,7 @@ export async function onRequestGet({ request, env }) {
   });
 
   if (!tokenRes.ok) {
-    return Response.redirect(`${url.origin}/?line=token_error`, 302);
+    return fail('token_error');
   }
   const tokenData = await tokenRes.json();
 
@@ -38,7 +40,7 @@ export async function onRequestGet({ request, env }) {
     headers: { Authorization: `Bearer ${tokenData.access_token}` }
   });
   if (!profileRes.ok) {
-    return Response.redirect(`${url.origin}/?line=profile_error`, 302);
+    return fail('profile_error');
   }
   const profile = await profileRes.json();
   const lineId = profile.userId;
