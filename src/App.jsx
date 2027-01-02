@@ -1374,6 +1374,11 @@ export default function App() {
             <span>新手玩法導覽</span>
           </button>
           <span className="text-[#DCE5E3]">|</span>
+          <a href="/town/" className="inline-flex items-center gap-1 hover:underline">
+            <MapPin className="h-3.5 w-3.5" />
+            <span>20 鄉鎮景點介紹</span>
+          </a>
+          <span className="text-[#DCE5E3]">|</span>
           <button type="button" onClick={() => setAboutOpen(true)} className="inline-flex items-center gap-1 hover:underline cursor-pointer">
             <ShieldAlert className="h-3.5 w-3.5 text-[#E79A2E]" />
             <span>免責聲明</span>

@@ -12,7 +12,7 @@ export async function onRequestGet({ request, next }) {
   const meta = (name, value) => [`meta[property="og:${name}"], meta[name="twitter:${name}"]`, set('content', value)];
   const html = [
     ['title', { element: (el) => void el.setInnerContent(preview.title) }],
-    ['link[rel="canonical"]', set('href', preview.url)],
+    ['link[rel="canonical"]', set('href', preview.guideUrl)],
     ['meta[name="description"]', set('content', preview.description)],
     ['meta[property="og:url"]', set('content', preview.url)],
     ['meta[property="og:image:alt"]', set('content', preview.imageAlt)],

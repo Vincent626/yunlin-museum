@@ -2,6 +2,7 @@
 Thumbs.db
 node_modules/
 dist/
+public/town/
 .wrangler/
 
 # 內部會議紀錄（repo 是公開的）

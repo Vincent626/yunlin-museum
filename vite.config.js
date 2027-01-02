@@ -18,10 +18,11 @@ export default defineConfig({
         'icon-512-maskable.png'
       ],
       workbox: {
+        globIgnores: ['**/node_modules/**/*', 'sw.js', 'workbox-*.js', 'town/**'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        navigateFallbackDenylist: [/^\/api\//]
+        navigateFallbackDenylist: [/^\/api\//, /^\/town(\/|$)/]
       },
       manifest: {
         name: '六境雲林・雲林堅果證',

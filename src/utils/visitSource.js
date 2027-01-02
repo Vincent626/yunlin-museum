@@ -53,10 +53,10 @@ export function detectSource({ search = '', referrer = '', userAgent = '', ownHo
   return 'direct';
 }
 
-// Counts one visit per tab. Must run before the app removes parameters from the address.
+// Counts one visit per tab. scripts/town-pages.mjs copies this file, so keep it free of imports. Must run before the app removes parameters from the address.
 export function recordVisit() {
   try {
-    if (!import.meta.env?.PROD || sessionStorage.getItem('yl_visit')) return;
+    if (/^(localhost|127\.|192\.168\.)/.test(location.hostname) || sessionStorage.getItem('yl_visit')) return;
     const source = detectSource({
       search: location.search,
       referrer: document.referrer,
