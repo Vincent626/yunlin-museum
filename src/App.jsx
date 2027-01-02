@@ -36,6 +36,7 @@ import {
   saveVotes
 } from './utils/storage';
 import { planSignIn } from './utils/accountSync';
+import { checkArrival } from './utils/arrivalReminder';
 import { mergeTransit, stationKeyOf, viewForStation } from './utils/transitView';
 import Yunlin2DMap from './components/Yunlin2DMap';
 import RealmModal from './components/RealmModal';
@@ -188,6 +189,7 @@ export default function App() {
   const [activeTransitMode, setActiveTransitMode] = useState('rail');
   const [activeBusDir, setActiveBusDir] = useState(0);
   const [watchedStop, setWatchedStop] = useState(null);
+  const arrivalRef = useRef(null);
   const [transitTick, setTransitTick] = useState(0);
   const sliderRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -287,10 +289,13 @@ export default function App() {
   }, [showTransitLayer]);
 
   useEffect(() => {
+    if (!watchedStop) arrivalRef.current = null; // re-adding a reminder starts over
     if (!watchedStop || !mapTransit?.busRoutes) return;
     const stops = mapTransit.busRoutes?.[watchedStop.routeId]?.directions?.[watchedStop.dir]?.stops || [];
     const match = stops.find((s) => s.stopUid === watchedStop.stopUid);
-    if (match && match.status === 'live' && match.mins != null && match.mins <= 3) {
+    const { state: arrival, notify } = checkArrival(arrivalRef.current, watchedStop, match);
+    arrivalRef.current = arrival;
+    if (notify) {
       const msg = `🔔 到站提醒：${watchedStop.routeId} 即將於 ${match.mins <= 1 ? '1 分鐘內' : `${match.mins} 分鐘後`} 抵達「${watchedStop.name}」！`;
       showToast(msg);
       if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
@@ -1113,7 +1118,7 @@ export default function App() {
                           window.Notification.requestPermission().catch(() => {});
                         }
                         setWatchedStop(stopInfo);
-                        showToast(`🔔 已設定「${stopInfo.name}」到站提醒（剩 ≤3 分鐘通知）`);
+                        showToast(`🔔 已設定「${stopInfo.name}」到站提醒（剩 3 分鐘內通知，請保持此頁開啟）`);
                       }}
                     />
                   </div>
