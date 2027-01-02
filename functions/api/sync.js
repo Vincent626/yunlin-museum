@@ -42,6 +42,12 @@ function mergeTowns(serverMap, clientMap) {
   return out;
 }
 
+// The card saved last wins, so an old device (or one without a card) cannot undo newer edits.
+function mergeCard(serverCard, clientCard) {
+  if (!clientCard || (serverCard.updatedAt || 0) > (clientCard.updatedAt || 0)) return serverCard;
+  return { ...serverCard, ...clientCard };
+}
+
 export async function onRequestPost({ request, env }) {
   const session = await verifySession(request, env.SESSION_SECRET);
   if (!session) {
@@ -68,8 +74,7 @@ export async function onRequestPost({ request, env }) {
   const mergedTowns = mergeTowns(serverTowns, body.townsDone || {});
   const mergedVouchers = mergeVouchers(serverVouchers, body.vouchers || {});
   const mergedCard = {
-    ...serverCard,
-    ...(body.card || {}),
+    ...mergeCard(serverCard, body.card),
     serial: row.serial // Authoritative server-issued serial number
   };
 

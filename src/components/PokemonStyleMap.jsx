@@ -160,15 +160,19 @@ export default function PokemonStyleMap({
           background:${bg};color:#fff;font-weight:900;font-size:13px;
           border:${active ? '3px solid #FFD23F' : '2px solid #fff'};
           box-shadow:0 5px 12px rgba(0,0,0,0.28);
-        ">${spot.symbol}</span>
+        "></span>
         <span style="
           padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;
           background:${active ? '#085A53' : 'rgba(255,255,255,0.95)'};
           color:${active ? '#fff' : '#16201F'};
           border:1px solid ${active ? '#E79A2E' : '#DCE5E3'};
           box-shadow:0 2px 6px rgba(0,0,0,0.14);
-        ">${spot.name.replace(/（.*?）/g, '')}</span>
+        "></span>
       `;
+      // Spot names come from public submissions, so they are never parsed as HTML.
+      const [symbolEl, nameEl] = el.querySelectorAll('span');
+      symbolEl.textContent = spot.symbol;
+      nameEl.textContent = spot.name.replace(/（.*?）/g, '');
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         onSelectSpot(spot.id);

@@ -4,7 +4,8 @@ const KEYS = {
   vouchers: 'yl_nut_vouchers_v1',
   card: 'yl_nut_card_v1',
   blessings: 'yl_nut_blessings_v1',
-  votes: 'yl_nut_issue_votes_v1'
+  votes: 'yl_nut_issue_votes_v1',
+  owner: 'yl_nut_owner_v1'
 };
 
 function readJson(key, fallback) {
@@ -53,6 +54,19 @@ export function saveCard(card) {
   const payload = { ...card, serial, updatedAt: Date.now() };
   writeJson(KEYS.card, payload);
   return payload;
+}
+
+// Stores account data as given; unlike saveCard it does not mark the card as newly edited.
+export function saveAccountData({ owner, realmsDone, townsDone, vouchers, card }) {
+  writeJson(KEYS.owner, owner);
+  writeJson(KEYS.realms, realmsDone);
+  writeJson(KEYS.towns, townsDone);
+  writeJson(KEYS.vouchers, vouchers);
+  writeJson(KEYS.card, card);
+}
+
+export function loadOwner() {
+  return readJson(KEYS.owner, null);
 }
 
 export function saveBlessings(list) {

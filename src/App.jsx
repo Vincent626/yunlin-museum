@@ -30,9 +30,12 @@ import {
   saveTownsDone,
   saveVouchers,
   saveCard,
+  saveAccountData,
+  loadOwner,
   saveBlessings,
   saveVotes
 } from './utils/storage';
+import { planSignIn } from './utils/accountSync';
 import { mergeTransit, stationKeyOf, viewForStation } from './utils/transitView';
 import Yunlin2DMap from './components/Yunlin2DMap';
 import RealmModal from './components/RealmModal';
@@ -382,36 +385,26 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : null))
       .then(async (data) => {
         if (!data?.loggedIn) return;
+        const owner = data.user.serial;
+        const mine = planSignIn({ owner: loadOwner(), local: loadAppState(), user: data.user });
+        saveAccountData({ owner, ...mine });
+        setState((s) => ({ ...s, ...mine }));
         setLineUser({
           displayName: data.user.displayName,
           pictureUrl: data.user.pictureUrl,
           serial: data.user.serial,
           isAdmin: Boolean(data.user.isAdmin)
         });
-        const local = loadAppState();
         const syncRes = await fetch('/api/sync', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            card: local.card || { name: data.user.displayName },
-            realmsDone: local.realmsDone,
-            townsDone: local.townsDone,
-            vouchers: local.vouchers
-          })
+          body: JSON.stringify(mine)
         });
         if (syncRes.ok) {
-          const merged = await syncRes.json();
-          saveRealmsDone(merged.realmsDone);
-          saveTownsDone(merged.townsDone);
-          saveVouchers(merged.vouchers);
-          const syncedCard = saveCard(merged.card);
-          setState((s) => ({
-            ...s,
-            realmsDone: merged.realmsDone,
-            townsDone: merged.townsDone,
-            vouchers: merged.vouchers,
-            card: syncedCard
-          }));
+          const { realmsDone, townsDone, vouchers, card } = await syncRes.json();
+          const merged = { realmsDone, townsDone, vouchers, card };
+          saveAccountData({ owner, ...merged });
+          setState((s) => ({ ...s, ...merged }));
         }
       })
       .catch(() => {});
@@ -432,9 +425,24 @@ export default function App() {
   }
 
   async function handleLineLogout() {
-    await fetch('/api/line/logout', { method: 'POST' }).catch(() => {});
+    const post = (url, body) =>
+      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+        .then((r) => r.ok)
+        .catch(() => false);
+    const { card, realmsDone, townsDone, vouchers } = state;
+    const synced = await post('/api/sync', JSON.stringify({ card, realmsDone, townsDone, vouchers }));
+    if (!(await post('/api/line/logout'))) {
+      showToast('登出失敗，請檢查網路後再試一次');
+      return;
+    }
+    // Clear this device only once the cloud has everything, so nothing is lost offline.
+    if (synced) {
+      const empty = { realmsDone: {}, townsDone: {}, vouchers: {}, card: null };
+      saveAccountData({ owner: null, ...empty });
+      setState((s) => ({ ...s, ...empty }));
+    }
     setLineUser(null);
-    showToast('已登出 LINE 帳號（本機資料仍保留）');
+    showToast(synced ? '已登出，進度已存到雲端，重新登入即可取回' : '已登出，但進度未能存到雲端，仍保留在本機');
   }
 
   useEffect(() => {
@@ -1295,6 +1303,7 @@ export default function App() {
 
         {tab === 'pass' && (
           <NutPassView
+            key={lineUser?.serial || 'guest'}
             card={state.card}
             realmsDone={state.realmsDone}
             townsDone={state.townsDone || {}}

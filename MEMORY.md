@@ -15,6 +15,7 @@
 - **神祇呈現**（12/31 會議）：採莊重的數位御守，不作搞笑或打架的 Q 版角色。
 
 ## 技術經驗
+- 本機的帳號資料用 `yl_nut_owner_v1`（官方流水號）記錄屬於誰，登入時由 `src/utils/accountSync.js` 決定哪些可併入；雲端資料寫回本機要用 `saveAccountData`，不可用 `saveCard`（會更新編輯時間，讓舊卡片變成最新）。
 - GVG 陣營規則（2027-01-02 使用者同意）：第一次自選並確認，應援或領站牌補給後鎖定到台北時間隔天 00:00；排名列只供查看，×2 只給六境第 4～6 名。選陣營與鎖定一律走 `src/utils/faction.js`，應援走 `src/utils/cheerQueue.js`。
 - 北港 `301` 週一至週四回程末班 15:00；崙背 `7112` 假日只有 2 班。公車班次是寫死的文字（2027-01-02 查證），改點要手動更新，排行程前先重查。
 - 查雲林公車以[高鐵雲林站頁面](https://www.thsrc.com.tw/ArticleContent/5f4c7bb0-c676-4e39-8d3c-f12fc188ee5f)的轉乘地圖，對照公路局班表 `taiwanbus.tw/eBUSPage/json/TimeTableAPIByWeek.aspx?RouteId=<路線>&SearchDate=<日期>`；`301` 的 RouteId 是 `0311`。地圖可能仍列已停駛路線。
