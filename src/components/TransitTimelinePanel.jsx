@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike } from 'lucide-react';
+import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike, ArrowDown, ArrowUp, MapPin } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
 import { freshnessLabel } from '../utils/transitView';
 import { loadFaction, lockFaction } from '../utils/faction';
@@ -123,7 +123,7 @@ export default function TransitTimelinePanel({
         }
         setNearestResult({ rail: bestRail, bus: bestBus });
         setLocating(false);
-        onToast?.('📍 已完成本機定位比對（座標不上傳伺服器）');
+        onToast?.('已完成本機定位比對（座標不上傳伺服器）', MapPin);
       },
       () => {
         setLocating(false);
@@ -194,9 +194,9 @@ export default function TransitTimelinePanel({
     }).catch(() => {});
 
     if (coinDrop > 0) {
-      onToast?.(`🎁【${stop.name}】補給成功！陣營 +5 分，幸運掉落 🪙 +${coinDrop} 堅果幣！`);
+      onToast?.(`【${stop.name}】補給成功！陣營 +5 分，幸運掉落 +${coinDrop} 堅果幣！`, Coins);
     } else {
-      onToast?.(`🎁【${stop.name}】補給成功！陣營 +5 分（獲得元氣水補給，祝旅途平安）`);
+      onToast?.(`【${stop.name}】補給成功！陣營 +5 分（獲得元氣水補給，祝旅途平安）`, Gift);
     }
   };
 
@@ -308,7 +308,7 @@ export default function TransitTimelinePanel({
       {nearestResult && (
         <div className="rounded-xl bg-[#FFFDF7] border border-[#F2D29B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-black text-[#9A5D12]">📍 離你最近：</span>
+            <span className="font-black text-[#9A5D12]"><MapPin className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />離你最近：</span>
             {nearestResult.rail && (
               <button
                 type="button"
@@ -374,7 +374,7 @@ export default function TransitTimelinePanel({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div className="rounded-xl bg-white border border-[#DCE5E3] p-3">
               <div className="font-black text-[#085A53] mb-1.5 flex items-center justify-between">
-                <span>▲ {isHsr ? '高鐵雲林・北上（往南港）' : `${stationName}・北上`}</span>
+                <span><ArrowUp className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />{isHsr ? '高鐵雲林・北上（往南港）' : `${stationName}・北上`}</span>
                 <span className="text-[10px] font-bold text-[#5A6B69]">接下來班次</span>
               </div>
               {railNorth.length > 0 ? (
@@ -401,7 +401,7 @@ export default function TransitTimelinePanel({
 
             <div className="rounded-xl bg-white border border-[#DCE5E3] p-3">
               <div className="font-black text-[#085A53] mb-1.5 flex items-center justify-between">
-                <span>▼ {isHsr ? '高鐵雲林・南下（往左營）' : `${stationName}・南下`}</span>
+                <span><ArrowDown className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />{isHsr ? '高鐵雲林・南下（往左營）' : `${stationName}・南下`}</span>
                 <span className="text-[10px] font-bold text-[#5A6B69]">接下來班次</span>
               </div>
               {railSouth.length > 0 ? (
@@ -449,7 +449,7 @@ export default function TransitTimelinePanel({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-black text-[#16201F]">
-                🚲 雲林 YouBike 2.0 即時可借／可還車位（共 {youbikeList.length} 站）
+                <Bike className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />雲林 YouBike 2.0 即時可借／可還車位（共 {youbikeList.length} 站）
               </div>
               <p className="text-[11px] text-[#5A6B69]">
                 支援斗六、虎尾、西螺、斗南等觀光站點最後一哩路接駁
@@ -556,7 +556,7 @@ export default function TransitTimelinePanel({
             {activeBuses.length > 0 ? (
               <>
                 <span className="font-extrabold">
-                  ✨ 移動黃金寶箱公車出沒中！車號 {activeBuses.map((b) => b.plateNumb).join('、')}
+                  <Sparkles className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />移動黃金寶箱公車出沒中！車號 {activeBuses.map((b) => b.plateNumb).join('、')}
                   {activeBuses[0]?.speed > 0 ? `（時速 ${activeBuses[0].speed} km/h）` : '（進站靠停中）'}
                 </span>
                 {activeBuses[0]?.lat && activeBuses[0]?.lon && (
@@ -572,11 +572,11 @@ export default function TransitTimelinePanel({
               </>
             ) : allRouteBuses.length > 0 ? (
               <span className="font-bold">
-                🚌 目前對向有 {allRouteBuses.length} 班「移動黃金寶箱公車」行駛中（車號 {allRouteBuses.map((b) => b.plateNumb).join('、')}），可切換方向查看！
+                <Bus className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />目前對向有 {allRouteBuses.length} 班「移動黃金寶箱公車」行駛中（車號 {allRouteBuses.map((b) => b.plateNumb).join('、')}），可切換方向查看！
               </span>
             ) : (
               <span className="font-semibold">
-                🪙 本路線為「移動黃金寶箱公車」合作路線；目前車輛尚未出車，可先看下方各站表定下一班時間。
+                <Coins className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />本路線為「移動黃金寶箱公車」合作路線；目前車輛尚未出車，可先看下方各站表定下一班時間。
               </span>
             )}
           </div>

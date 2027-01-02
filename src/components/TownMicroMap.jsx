@@ -42,7 +42,7 @@ function bearingDeg(lat1, lng1, lat2, lng2) {
 }
 
 function compassDirection(deg) {
-  const dirs = ['北 ↑', '東北 ↗', '東 →', '東南 ↘', '南 ↓', '西南 ↙', '西 ←', '西北 ↖'];
+  const dirs = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];
   return dirs[Math.round(deg / 45) % 8];
 }
 

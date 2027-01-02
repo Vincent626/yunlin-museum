@@ -10,7 +10,10 @@ import {
   Compass,
   QrCode,
   Copy,
-  Download
+  Download,
+  ArrowLeft,
+  Check,
+  Printer
 } from 'lucide-react';
 import { PUBLIC_SUPPLY_HUBS } from '../data/supplyHubs';
 import { REALMS } from '../data/yunlin';
@@ -249,7 +252,7 @@ export default function SpotCheckinModal({
             <div className="space-y-3 text-center">
               <div className="rounded-2xl bg-[#EEF3F1] border border-[#DCE5E3] p-3">
                 <p className="text-xs font-extrabold text-[#085A53] mb-2">
-                  🖨️ {qrPosterName} — 可直接列印張貼於櫃台（手機長按圖片亦可儲存）
+                  <Printer className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />{qrPosterName} — 可直接列印張貼於櫃台（手機長按圖片亦可儲存）
                 </p>
                 <img
                   src={qrPosterUrl}
@@ -327,7 +330,7 @@ export default function SpotCheckinModal({
                   }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  {isCheckedToday ? '今日已領取本點補給 ✓' : '領取今日補給'}
+                  {isCheckedToday ? '今日已領取本點補給' : '領取今日補給'}
                 </button>
 
                 {spot.realmId && spot.townId && (
@@ -351,7 +354,7 @@ export default function SpotCheckinModal({
                   onClick={() => onSelectSpot?.(null)}
                   className="font-extrabold text-[#085A53] hover:underline cursor-pointer"
                 >
-                  ← 查看全部補給站
+                  <ArrowLeft className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />查看全部補給站
                 </button>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -419,7 +422,7 @@ export default function SpotCheckinModal({
                           </span>
                           {done && (
                             <span className="rounded-full bg-[#E4F4EA] px-2 py-0.5 text-[10px] font-black text-[#12703C]">
-                              今日已領 ✓
+                              <Check className="inline h-3 w-3 mr-1 align-[-2px]" aria-hidden="true" />今日已領
                             </span>
                           )}
                         </div>

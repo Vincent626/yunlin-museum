@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, Crown, Zap, RefreshCw, Radio, Lock, X } from 'lucide-react';
+import { ArrowRight, Flame, Crown, Megaphone, Mountain, Waves, Wheat, Zap, RefreshCw, Radio, Lock, X } from 'lucide-react';
 import { REALMS, NUT_FAMILY } from '../data/yunlin';
 import { chooseFaction, loadFaction, lockFaction } from '../utils/faction';
 import { createCheerQueue } from '../utils/cheerQueue';
 
 const ALLIANCE_ORDER = ['yundong', 'yunzhong', 'yunxi'];
+const ALLIANCE_ICONS = { yundong: Mountain, yunzhong: Wheat, yunxi: Waves };
 
 export default function RealmBattleArena({ onOpenRealm }) {
   const [faction, setFaction] = useState(loadFaction);
@@ -107,7 +108,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
 
     const id = ++popIdRef.current;
     const offsetX = Math.round((Math.random() - 0.5) * 90);
-    setPops((prev) => [...prev.slice(-6), { id, text: isUnderdog ? '🔥 +2' : '+1', x: offsetX }]);
+    setPops((prev) => [...prev.slice(-6), { id, boosted: isUnderdog, x: offsetX }]);
     window.setTimeout(() => {
       setPops((prev) => prev.filter((p) => p.id !== id));
     }, 750);
@@ -166,7 +167,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
               {alliances.map((a) => {
                 const isMyAlliance = a.realms.includes(myRealmId);
                 const total = a.score + (isMyAlliance ? pendingPts : 0);
-                const icon = a.id === 'yundong' ? '⛰️' : a.id === 'yunzhong' ? '🌾' : '🌊';
+                const AllianceIcon = ALLIANCE_ICONS[a.id];
                 return (
                   <div
                     key={a.id}
@@ -178,9 +179,15 @@ export default function RealmBattleArena({ onOpenRealm }) {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-black text-[#16201F]">
-                          {a.score === 0 ? '' : a.rank === 1 ? '👑 ' : `#${a.rank} `}
-                          {icon} {a.name}
+                        <span className="inline-flex items-center gap-1 text-xs font-black text-[#16201F]">
+                          {a.score > 0 &&
+                            (a.rank === 1 ? (
+                              <Crown className="h-3.5 w-3.5 text-[#E79A2E]" aria-label="第 1 名" />
+                            ) : (
+                              `#${a.rank}`
+                            ))}
+                          {AllianceIcon && <AllianceIcon className="h-3.5 w-3.5 text-[#085A53]" aria-hidden="true" />}
+                          {a.name}
                         </span>
                       </div>
                       <div className="text-[10px] font-semibold text-[#5A6B69] truncate">
@@ -359,7 +366,8 @@ export default function RealmBattleArena({ onOpenRealm }) {
                   className="pointer-events-none absolute -top-6 text-sm font-black text-[#D97706] animate-bounce"
                   style={{ transform: `translateX(${p.x}px)` }}
                 >
-                  {p.text}
+                  {p.boosted && <Flame className="inline h-4 w-4 mr-0.5 align-[-3px]" aria-hidden="true" />}
+                  {p.boosted ? '+2' : '+1'}
                 </span>
               ))}
 
@@ -372,8 +380,8 @@ export default function RealmBattleArena({ onOpenRealm }) {
                     : 'bg-gradient-to-r from-[#085A53] to-[#12703C] hover:brightness-105'
                 }`}
               >
-                <Zap className="h-5 w-5 text-[#FEF08A]" />
-                {isUnderdog ? '🔥 連點逆襲應援（每次 +2）' : '⚡ 連點線上應援（每次 +1）'}
+                {isUnderdog ? <Flame className="h-5 w-5 text-[#FEF08A]" /> : <Zap className="h-5 w-5 text-[#FEF08A]" />}
+                {isUnderdog ? '連點逆襲應援（每次 +2）' : '連點線上應援（每次 +1）'}
               </button>
             </div>
 
@@ -382,7 +390,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
               onClick={() => onOpenRealm?.(myRealmId)}
               className="text-xs font-extrabold text-[#085A53] hover:underline cursor-pointer"
             >
-              順便去逛「{myRealm.name}」線上任務 →
+              順便去逛「{myRealm.name}」線上任務 <ArrowRight className="inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -396,7 +404,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
 
             {/* Live Cheering Feed */}
             <div className="w-full rounded-xl bg-white border border-[#E4ECEA] px-3 py-2 text-left text-[11px] text-[#4A5E5B] space-y-1">
-              <div className="font-black text-[#085A53]">📣 即時場外應援動態</div>
+              <div className="font-black text-[#085A53]"><Megaphone className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />即時場外應援動態</div>
               {(battle?.feed || []).length > 0 ? (
                 <div className="space-y-0.5 max-h-20 overflow-y-auto">
                   {battle.feed.slice(0, 3).map((f) => (

@@ -104,7 +104,7 @@ export default function SponsorModal({ onClose }) {
                 className="mx-auto w-48 h-48 object-contain rounded-xl"
               />
               <div className="rounded-xl bg-[#F5F9F8] border border-[#DCE5E3] px-3 py-2 text-[11px] text-[#4A5E5B] text-left leading-relaxed">
-                <strong>📱 手機版：</strong>長按儲存圖片 → 打開銀行 App／台灣 Pay → 選「從相簿讀取」即可（0 手續費）。
+                <strong>手機版：</strong>長按儲存圖片 → 打開銀行 App／台灣 Pay → 選「從相簿讀取」即可（0 手續費）。
               </div>
               <a
                 href="/sponsor-twqr.jpg"

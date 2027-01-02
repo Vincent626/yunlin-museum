@@ -9,7 +9,14 @@ import {
   Share2,
   Copy,
   Image as ImageIcon,
-  Crown
+  Crown,
+  CheckCircle2,
+  Circle,
+  Gift,
+  Handshake,
+  PartyPopper,
+  Smartphone,
+  Ticket
 } from 'lucide-react';
 import { NUT_FAMILY, REALMS } from '../data/yunlin';
 
@@ -310,7 +317,7 @@ export default function LuckyNutModal({
         setFriendCount(cnt);
         setFriendBonus(bonus);
         if (cnt > 0 && cnt > Number(draw.seenFriendCount || 0)) {
-          onToast?.(`🎉 已有 ${cnt} 位好友點擊你的連結幫忙集氣，獲得 +${bonus} 次重抽！`);
+          onToast?.(`已有 ${cnt} 位好友點擊你的連結幫忙集氣，獲得 +${bonus} 次重抽！`, PartyPopper);
           setDraw((prev) => {
             const updated = { ...prev, seenFriendCount: cnt };
             try {
@@ -356,7 +363,7 @@ export default function LuckyNutModal({
   const isSsrUnlocked = friendCount >= 3;
   const unlockedNuts = Array.isArray(draw.unlockedNuts) ? draw.unlockedNuts : [nut.id];
   const inviteUrl = `https://yunlin-museum.pages.dev/?invite=${encodeURIComponent(visitorId)}&nut=${encodeURIComponent(nut.id)}`;
-  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n點進連結測我們兩個的雲林旅伴契合度，還能幫我集氣 +1 抽 👉 ${inviteUrl} #六境雲林 #雲林堅果證`;
+  const shareText = `我在《六境雲林》抽到今日幸運堅果【${nut.name}・${fortune.level}】：「${fortune.verse}」\n今日宜：${fortune.yi}\n點進連結測我們兩個的雲林旅伴契合度，還能幫我集氣 +1 抽：${inviteUrl} #六境雲林 #雲林堅果證`;
 
   const maxDraws = 1 + (draw.shareBonus ? 1 : 0) + friendBonus;
   const drawsUsed = Number(draw.drawsUsed || 1);
@@ -373,7 +380,7 @@ export default function LuckyNutModal({
       }
       return updated;
     });
-    onToast?.('🎉 感謝分享！已為你解鎖今日加碼 +1 次重抽');
+    onToast?.('感謝分享！已為你解鎖今日加碼 +1 次重抽', PartyPopper);
   };
 
   const handleRedraw = () => {
@@ -684,7 +691,7 @@ export default function LuckyNutModal({
         <div className="p-5 sm:p-6 space-y-4">
           {helpedInviter && (
             <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 border border-emerald-200 px-4 py-2.5 text-xs font-extrabold text-[#0F4C3A] text-center">
-              🎁 你已成功幫好友集氣 +1 抽！底下還有你們的「雲林旅伴契合度」
+              <Gift className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />你已成功幫好友集氣 +1 抽！底下還有你們的「雲林旅伴契合度」
             </div>
           )}
 
@@ -693,7 +700,7 @@ export default function LuckyNutModal({
             <div className="space-y-3 text-center">
               <div className="rounded-2xl bg-[#EEF3F1] border border-[#D8CEB8] p-3">
                 <p className="text-xs font-extrabold text-[#0F4C3A] mb-2">
-                  📱 手機版請直接「長按圖片」儲存或轉傳（右下角已內嵌你的專屬邀請 QR）
+                  <Smartphone className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />手機版請直接「長按圖片」儲存或轉傳（右下角已內嵌你的專屬邀請 QR）
                 </p>
                 <img
                   src={cardDataUrl}
@@ -768,7 +775,7 @@ export default function LuckyNutModal({
                   </div>
                   <div className="min-w-0 text-left">
                     <div className="text-xs font-black text-[#9A5D12]">
-                      🤝 與好友旅伴契合度 {pairMatch.score}｜{pairMatch.title}
+                      <Handshake className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />與好友旅伴契合度 {pairMatch.score}｜{pairMatch.title}
                     </div>
                     <p className="text-[11px] font-semibold text-[#4A4031] leading-snug mt-0.5">
                       {pairMatch.desc}
@@ -803,10 +810,10 @@ export default function LuckyNutModal({
               {/* Lucky Item & Recommended Realm */}
               <div className="rounded-2xl bg-[#F5F0E3] border border-[#E2D8C0] px-4 py-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#4A4031]">
                 <div className="truncate">
-                  🎁 幸運小物：<strong className="text-[#1C2B22]">{fortune.luckyItem}</strong>
+                  <Gift className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />幸運小物：<strong className="text-[#1C2B22]">{fortune.luckyItem}</strong>
                 </div>
                 <div className="sm:text-right truncate">
-                  🧭 推薦之境：
+                  <Compass className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />推薦之境：
                   <strong className="text-[#0F4C3A]">
                     {realm.name}（{realm.subtitle}）
                   </strong>
@@ -818,7 +825,8 @@ export default function LuckyNutModal({
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-[#5C4E38]">
                   <span>今日六堅果圖鑑（{unlockedNuts.length}/6）</span>
                   <span className={isSsrUnlocked ? 'text-[#B45309] font-black' : 'text-[#8B7D65]'}>
-                    {isSsrUnlocked ? '👑 已解鎖 SSR 自選＆金卡' : `集氣 ${Math.min(3, friendCount)}/3 人解鎖自選＋金卡`}
+                    {isSsrUnlocked && <Crown className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />}
+                    {isSsrUnlocked ? '已解鎖 SSR 自選＆金卡' : `集氣 ${Math.min(3, friendCount)}/3 人解鎖自選＋金卡`}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-1.5">
@@ -894,10 +902,15 @@ export default function LuckyNutModal({
               {/* Draw Quota & Friend Invite Feedback Strip */}
               <div className="rounded-xl bg-[#F8F4EA] border border-[#E5DEC9] px-3.5 py-2 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#5C4E38]">
                 <span className="font-bold">
-                  🎟️ 今日剩餘重抽：<strong className="text-[#0F4C3A]">{remainingDraws} 次</strong>
+                  <Ticket className="inline h-3.5 w-3.5 mr-1 align-[-2px]" aria-hidden="true" />今日剩餘重抽：<strong className="text-[#0F4C3A]">{remainingDraws} 次</strong>
                 </span>
                 <span>
-                  分享首抽 {draw.shareBonus ? '✅ +1' : '⬜ +1'} ・ 好友集氣{' '}
+                  分享首抽 {draw.shareBonus ? (
+                    <CheckCircle2 className="inline h-3.5 w-3.5 align-[-2px] text-[#12703C]" aria-label="已完成" />
+                  ) : (
+                    <Circle className="inline h-3.5 w-3.5 align-[-2px]" aria-label="未完成" />
+                  )}{' '}
+                  +1 ・ 好友集氣{' '}
                   <strong className="text-[#B45309]">{Math.min(3, friendCount)}/3 位</strong>
                 </span>
               </div>

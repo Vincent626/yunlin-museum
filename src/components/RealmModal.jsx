@@ -27,11 +27,32 @@ import {
   Navigation,
   Car,
   Footprints,
-  ExternalLink
+  ExternalLink,
+  Check
 } from 'lucide-react';
 import { TOWNS_20, ORIGIN_PRESETS, TRANSIT_BY_TOWN } from '../data/yunlin';
 import { REALM_ICONS } from '../utils/realmIcons';
 import TownMicroMap from './TownMicroMap';
+
+// lucide has no butterfly, so this follows its 24px outline style.
+function ButterflyIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 8v11M12 8 9.5 4M12 8l2.5-4" />
+      <path d="M12 10C10 6 4 4 3 7s2 6 9 6M12 13c-5 0-7 2-6 5s5 2 6-2" />
+      <path d="M12 10c2-4 8-6 9-3s-2 6-9 6M12 13c5 0 7 2 6 5s-5 2-6-2" />
+    </svg>
+  );
+}
 
 export default function RealmModal({
   realm,
@@ -929,7 +950,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
               trackAligned ? 'bg-[#E9F3F1] text-[#085A53]' : 'bg-[#085A53] text-white hover:bg-[#053F3A]'
             }`}
           >
-            {trackAligned ? '✓ 轉轍器已對準' : '1. 切換鐵道轉轍器'}
+            {trackAligned && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+            {trackAligned ? '轉轍器已對準' : '1. 切換鐵道轉轍器'}
           </button>
           <button
             type="button"
@@ -979,7 +1001,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                   : 'bg-white border-[#DCE5E3] text-[#085A53] hover:border-[#085A53]'
               }`}
             >
-              {loaded ? '✓ 已上五分車' : `甘蔗第 ${i + 1} 捆`}
+              {loaded && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+              {loaded ? '已上五分車' : `甘蔗第 ${i + 1} 捆`}
             </button>
           ))}
         </div>
@@ -1023,7 +1046,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                     : 'bg-white border-[#DCE5E3] text-[#16201F] hover:border-[#085A53]'
                 }`}
               >
-                {picked ? (isRipe ? '✓ 咚咚熟瓜' : '噗噗偏生') : `拍拍西瓜 #${idx + 1}`}
+                {picked && isRipe && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+                {picked ? (isRipe ? '咚咚熟瓜' : '噗噗偏生') : `拍拍西瓜 #${idx + 1}`}
               </button>
             );
           })}
@@ -1106,7 +1130,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                     : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
                 }`}
               >
-                {done ? '✓ ' : ''}{label}
+                {done && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+                {label}
               </div>
             );
           })}
@@ -1393,7 +1418,10 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                 }`}
               >
                 <Landmark className={`h-5 w-5 mb-1 ${found ? 'text-[#E79A2E]' : 'text-[#085A53]'}`} />
-                <span>{found ? `✓ ${sp.label}` : `尋寶：${sp.label}`}</span>
+                <span>
+                  {found && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+                  {found ? sp.label : `尋寶：${sp.label}`}
+                </span>
               </button>
             );
           })}
@@ -1438,8 +1466,9 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                   : 'bg-white border-[#DCE5E3] text-[#085A53] hover:border-[#6B4E9B]'
               }`}
             >
-              <div className={`text-base mb-0.5 ${opened ? 'scale-110' : 'opacity-60'}`}>🦋</div>
-              {opened ? `✓ ${stages[i]}` : stages[i]}
+              <ButterflyIcon className={`mx-auto h-5 w-5 mb-0.5 ${opened ? 'scale-110' : 'opacity-60'}`} />
+              {opened && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+              {stages[i]}
             </button>
           ))}
         </div>
@@ -1509,7 +1538,8 @@ function MiniGame({ mission, townId, isDone, onComplete }) {
                     : 'bg-white border-[#DCE5E3] text-[#9AA8A6]'
                 }`}
               >
-                {done ? '✓ ' : ''}{label}
+                {done && <Check className="inline h-3.5 w-3.5 mr-0.5 align-[-2px]" aria-hidden="true" />}
+                {label}
               </div>
             );
           })}

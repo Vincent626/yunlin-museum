@@ -1,6 +1,8 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map,
+  BellRing,
+  Bus,
   Compass,
   Gift,
   MessageSquareHeart,
@@ -135,7 +137,7 @@ export default function App() {
   const [likedBlessIds, setLikedBlessIds] = useState({});
   const [issueCounts, setIssueCounts] = useState({});
   const [pickedBless, setPickedBless] = useState('');
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(null);
   const [lineUser, setLineUser] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [supplyHubOpen, setSupplyHubOpen] = useState(false);
@@ -231,7 +233,7 @@ export default function App() {
             setHelpedInviter(true);
             if (invNut) setInviterNutId(invNut);
             setLuckyNutOpen(true);
-            showToast('🎁 你已成功幫好友集氣 +1 抽！');
+            showToast('你已成功幫好友集氣 +1 抽！', Gift);
           }
         })
         .catch(() => {});
@@ -296,8 +298,8 @@ export default function App() {
     const { state: arrival, notify } = checkArrival(arrivalRef.current, watchedStop, match);
     arrivalRef.current = arrival;
     if (notify) {
-      const msg = `🔔 到站提醒：${watchedStop.routeId} 即將於 ${match.mins <= 1 ? '1 分鐘內' : `${match.mins} 分鐘後`} 抵達「${watchedStop.name}」！`;
-      showToast(msg);
+      const msg = `到站提醒：${watchedStop.routeId} 即將於 ${match.mins <= 1 ? '1 分鐘內' : `${match.mins} 分鐘後`} 抵達「${watchedStop.name}」！`;
+      showToast(msg, BellRing);
       if (typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted') {
         try {
           new window.Notification('六境雲林｜公車到站提醒', { body: msg });
@@ -337,17 +339,17 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const showToast = useCallback((msg) => {
-    setToast(msg);
+  const showToast = useCallback((text, Icon = null) => {
+    setToast({ text, Icon });
   }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const lineStatus = params.get('line');
     if (lineStatus === 'ok') {
-      setToast('LINE 綁定成功！已取得專屬唯一流水號');
+      showToast('LINE 綁定成功！已取得專屬唯一流水號');
     } else if (lineStatus && lineStatus !== 'cancelled') {
-      setToast('LINE 登入未完成，請再試一次');
+      showToast('LINE 登入未完成，請再試一次');
     }
     if (lineStatus || params.get('tab')) {
       params.delete('line');
@@ -452,7 +454,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(''), 2600);
+    const t = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -975,7 +977,7 @@ export default function App() {
                       onSelectBus={(bus) => {
                         setActiveTransitMode(bus.routeId);
                         setActiveBusDir(bus.direction);
-                        showToast(`🚌 已鎖定 ${bus.routeId} 移動寶箱公車（${bus.plateNumb}）`);
+                        showToast(`已鎖定 ${bus.routeId} 移動寶箱公車（${bus.plateNumb}）`, Bus);
                       }}
                     />
                   </div>
@@ -1118,7 +1120,7 @@ export default function App() {
                           window.Notification.requestPermission().catch(() => {});
                         }
                         setWatchedStop(stopInfo);
-                        showToast(`🔔 已設定「${stopInfo.name}」到站提醒（剩 3 分鐘內通知，請保持此頁開啟）`);
+                        showToast(`已設定「${stopInfo.name}」到站提醒（剩 3 分鐘內通知，請保持此頁開啟）`, BellRing);
                       }}
                     />
                   </div>
@@ -1596,7 +1598,8 @@ export default function App() {
       {/* Toast */}
       {toast && (
         <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-[#085A53] px-5 py-2.5 text-sm font-extrabold text-white shadow-lg">
-          {toast}
+          {toast.Icon && <toast.Icon className="inline h-4 w-4 mr-1.5 align-[-3px]" aria-hidden="true" />}
+          {toast.text}
         </div>
       )}
     </div>
