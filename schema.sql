@@ -97,3 +97,11 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   count INTEGER NOT NULL,
   reset_at INTEGER NOT NULL
 );
+
+-- LINE 用戶當日應援陣營（functions/api/realm-battle.js；隔天的資料會清除）
+CREATE TABLE IF NOT EXISTS battle_factions (
+  line_id TEXT NOT NULL,
+  battle_date TEXT NOT NULL,
+  realm_id TEXT NOT NULL,
+  PRIMARY KEY (line_id, battle_date)
+);

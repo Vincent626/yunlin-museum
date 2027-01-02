@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Flame, Crown, Megaphone, Mountain, Waves, Wheat, Zap, RefreshCw, Radio, Lock, X } from 'lucide-react';
 import { REALMS, NUT_FAMILY } from '../data/yunlin';
-import { chooseFaction, loadFaction, lockFaction } from '../utils/faction';
+import { adoptServerFaction, chooseFaction, loadFaction, lockFaction } from '../utils/faction';
 import { createCheerQueue } from '../utils/cheerQueue';
 
 const ALLIANCE_ORDER = ['yundong', 'yunzhong', 'yunxi'];
@@ -22,6 +22,15 @@ export default function RealmBattleArena({ onOpenRealm }) {
   const realmById = useMemo(() => Object.fromEntries(REALMS.map((r) => [r.id, r])), []);
   const nutByRealm = useMemo(() => Object.fromEntries(NUT_FAMILY.map((n) => [n.realmId, n])), []);
 
+  const applyBattle = useCallback((d) => {
+    setBattle(d);
+    if (!d.myRealmId) return;
+    const switched = adoptServerFaction(d);
+    setFaction(loadFaction());
+    setPicking(false);
+    if (switched) setLockNoticeOpen(true);
+  }, []);
+
   const [queue] = useState(() => {
     const q = createCheerQueue({
       send: async ({ realmId, taps }) => {
@@ -37,7 +46,7 @@ export default function RealmBattleArena({ onOpenRealm }) {
         return r.ok ? r.json() : null;
       },
       onSettled: (d) => {
-        if (d?.ok) setBattle(d);
+        if (d?.ok) applyBattle(d);
       },
       onChange: () => setPendingTaps(q.pending(loadFaction().realmId))
     });
@@ -52,13 +61,13 @@ export default function RealmBattleArena({ onOpenRealm }) {
       const r = await fetch('/api/realm-battle', { cache: 'no-store' });
       const d = r.ok ? await r.json() : null;
       // A cheer sent meanwhile makes this answer older than what is on screen.
-      if (d?.ok && postsBefore === postCountRef.current) setBattle(d);
+      if (d?.ok && postsBefore === postCountRef.current) applyBattle(d);
     } catch {
       // ignore network error
     } finally {
       setLoading(false);
     }
-  }, [queue]);
+  }, [queue, applyBattle]);
 
   useEffect(() => {
     fetchBattle();

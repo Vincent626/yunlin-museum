@@ -1,4 +1,4 @@
-import { json } from './_lib/auth.js';
+import { json, verifySession } from './_lib/auth.js';
 import { rateLimited } from './_lib/rateLimit.js';
 
 const REALM_IDS = ['yun', 'lin', 'xi', 'hai', 'tian', 'miao'];
@@ -44,6 +44,37 @@ async function ensureTables(db) {
       )`
     )
     .run();
+
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS battle_factions (
+        line_id TEXT NOT NULL,
+        battle_date TEXT NOT NULL,
+        realm_id TEXT NOT NULL,
+        PRIMARY KEY (line_id, battle_date)
+      )`
+    )
+    .run();
+}
+
+async function loadLockedRealm(db, lineId, date) {
+  const row = await db
+    .prepare('SELECT realm_id FROM battle_factions WHERE line_id = ? AND battle_date = ?')
+    .bind(lineId, date)
+    .first();
+  return row?.realm_id || null;
+}
+
+// The first score of the day fixes a signed-in player's faction on every device.
+async function lockRealm(db, lineId, date, realmId) {
+  const locked = await loadLockedRealm(db, lineId, date);
+  if (locked) return locked;
+  await db
+    .prepare('INSERT OR IGNORE INTO battle_factions (line_id, battle_date, realm_id) VALUES (?, ?, ?)')
+    .bind(lineId, date, realmId)
+    .run();
+  await db.prepare('DELETE FROM battle_factions WHERE battle_date < ?').bind(date).run();
+  return loadLockedRealm(db, lineId, date);
 }
 
 async function loadLeaderboard(db, date) {
@@ -100,7 +131,7 @@ async function loadLeaderboard(db, date) {
   };
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   const date = getTaipeiDate();
   if (!env.DB) {
     return json({
@@ -120,7 +151,9 @@ export async function onRequestGet({ env }) {
 
   try {
     await ensureTables(env.DB);
+    const session = await verifySession(request, env.SESSION_SECRET);
     const data = await loadLeaderboard(env.DB, date);
+    if (session) data.myRealmId = await loadLockedRealm(env.DB, session.sub, date);
     return json(data, 200, { 'cache-control': 'no-store' });
   } catch {
     return json({ ok: false, date, leaderboard: [], feed: [] }, 500);
@@ -130,8 +163,8 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   const date = getTaipeiDate();
   const body = await request.json().catch(() => ({}));
-  const realmId = String(body.realmId || '').trim();
-  if (!REALM_IDS.includes(realmId) || !env.DB) {
+  const requestedRealm = String(body.realmId || '').trim();
+  if (!REALM_IDS.includes(requestedRealm) || !env.DB) {
     return json({ ok: false, error: 'invalid_realm' }, 400);
   }
 
@@ -147,6 +180,9 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await ensureTables(env.DB);
+    const session = await verifySession(request, env.SESSION_SECRET);
+    const myRealmId = session ? await lockRealm(env.DB, session.sub, date, requestedRealm) : null;
+    const realmId = myRealmId || requestedRealm;
     const current = await loadLeaderboard(env.DB, date);
     const target = current.leaderboard.find((r) => r.realmId === realmId);
     const multiplier = target?.underdogBonus ? 2 : 1;
@@ -169,7 +205,7 @@ export async function onRequestPost({ request, env }) {
       .run();
 
     const updated = await loadLeaderboard(env.DB, date);
-    return json({ ...updated, appliedPoints, multiplier });
+    return json({ ...updated, appliedPoints, multiplier, ...(myRealmId && { myRealmId }) });
   } catch {
     return json({ ok: false }, 500);
   }

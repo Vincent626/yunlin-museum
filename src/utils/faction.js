@@ -48,6 +48,17 @@ export function chooseFaction(realmId) {
   return loadFaction();
 }
 
+// Takes over the lock the server holds for a signed-in player, e.g. set on another device.
+// Returns true when that changed the faction this device was using.
+export function adoptServerFaction({ myRealmId, date }) {
+  if (!REALM_IDS.includes(myRealmId) || date !== taipeiToday()) return false;
+  const before = loadFaction();
+  if (before.locked && before.realmId === myRealmId) return false;
+  write(FACTION_KEY, myRealmId);
+  write(LOCK_KEY, JSON.stringify({ date, realmId: myRealmId }));
+  return Boolean(before.realmId) && before.realmId !== myRealmId;
+}
+
 export function lockFaction() {
   const current = loadFaction();
   if (current.realmId && !current.locked) {

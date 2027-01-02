@@ -85,10 +85,10 @@ export default function AboutModal({ onClose }) {
           </h3>
           <ul className="text-xs text-[#5A6B69] leading-relaxed list-disc pl-4 space-y-1">
             <li>
-              <strong>訪客模式（未綁定 LINE）</strong>：所有探索進度、大頭照與堅果證設定僅保存於您個人的瀏覽器本機（localStorage），不會傳送或留存於任何伺服器。
+              <strong>訪客模式（未綁定 LINE）</strong>：所有探索進度、大頭照與堅果證設定保存於您個人的瀏覽器本機（localStorage）。用手機下載堅果證時，成品圖（含您放上的照片）會暫存於伺服器以便存入相簿，一小時後會在系統清理時刪除。
             </li>
             <li>
-              <strong>LINE 綁定模式</strong>：僅透過 LINE Login 取得您的公開顯示名稱、頭像與唯一識別碼（User ID），並儲存於 Cloudflare D1 資料庫，僅用於核發唯一堅果證流水號、跨裝置同步六境進度與堅果證設定。
+              <strong>LINE 綁定模式</strong>：僅透過 LINE Login 取得您的公開顯示名稱、頭像與唯一識別碼（User ID），並儲存於 Cloudflare D1 資料庫，僅用於核發唯一堅果證流水號、跨裝置同步六境進度、記錄當日應援陣營與堅果證設定。
             </li>
             <li>
               <strong>GPS 雷達定位（不上傳個人位置紀錄）</strong>：當您主動開啟「堅果雷達尋寶趣」之定位功能時，GPS 經緯度僅於您個人的手機瀏覽器本機即時計算與景點／店家的距離及方位，<strong>絕不上傳、蒐集或儲存任何個人位置紀錄於伺服器</strong>；關閉定位或離開頁面即立即停止讀取。

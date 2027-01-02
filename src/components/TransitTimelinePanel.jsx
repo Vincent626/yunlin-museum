@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bus, TrainFront, Compass, Navigation, Sparkles, ArrowLeftRight, RefreshCw, Bell, BellRing, Gift, Coins, LocateFixed, ShieldCheck, Bike, ArrowDown, ArrowUp, MapPin } from 'lucide-react';
 import { RAIL_STATIONS } from '../data/yunlin';
 import { freshnessLabel } from '../utils/transitView';
-import { loadFaction, lockFaction } from '../utils/faction';
+import { adoptServerFaction, loadFaction, lockFaction } from '../utils/faction';
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -191,7 +191,10 @@ export default function TransitTimelinePanel({
         taps: 1,
         sourceLabel: `${stop.name}站補給`
       })
-    }).catch(() => {});
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && adoptServerFaction(d))
+      .catch(() => {});
 
     if (coinDrop > 0) {
       onToast?.(`【${stop.name}】補給成功！陣營 +5 分，幸運掉落 +${coinDrop} 堅果幣！`, Coins);
