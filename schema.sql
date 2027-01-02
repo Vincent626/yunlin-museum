@@ -105,3 +105,12 @@ CREATE TABLE IF NOT EXISTS battle_factions (
   realm_id TEXT NOT NULL,
   PRIMARY KEY (line_id, battle_date)
 );
+
+-- 每日各管道造訪次數（functions/api/visit.js；不含訪客識別資料）
+CREATE TABLE IF NOT EXISTS visit_sources (
+  visit_date TEXT NOT NULL,
+  source TEXT NOT NULL,
+  visits INTEGER NOT NULL DEFAULT 0,
+  new_visitors INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (visit_date, source)
+);

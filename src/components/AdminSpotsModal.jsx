@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { TOWNS_20 } from '../data/yunlin';
 import { TOWN_SPOTS } from '../data/townSpots';
+import VisitStatsPanel from './VisitStatsPanel';
 
 const KIND_LABELS = {
   transit: '站｜轉乘起點',
@@ -40,7 +41,7 @@ const EMPTY_FORM = {
 };
 
 export default function AdminSpotsModal({ onClose, onApprovedChange, onToast }) {
-  const [tab, setTab] = useState('crud'); // 'crud' | 'apps'
+  const [tab, setTab] = useState('crud'); // 'crud' | 'apps' | 'visits'
   const [apps, setApps] = useState([]);
   const [dbMapSpots, setDbMapSpots] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -338,9 +339,22 @@ export default function AdminSpotsModal({ onClose, onApprovedChange, onToast }) 
             >
               進駐申請審核{pendingCount > 0 ? `（待審 ${pendingCount}）` : `（${apps.length}）`}
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('visits')}
+              className={`rounded-xl px-3.5 py-2 text-xs font-black transition cursor-pointer ${
+                tab === 'visits'
+                  ? 'bg-[#085A53] text-white'
+                  : 'bg-[#F5F7F6] text-[#5A6B69] hover:text-[#16201F]'
+              }`}
+            >
+              造訪來源
+            </button>
           </div>
 
-          {loading ? (
+          {tab === 'visits' ? (
+            <VisitStatsPanel />
+          ) : loading ? (
             <div className="py-10 text-center text-sm font-bold text-[#5A6B69]">載入後台資料中…</div>
           ) : tab === 'crud' ? (
             <div className="space-y-3">

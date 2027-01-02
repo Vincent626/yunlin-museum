@@ -97,6 +97,9 @@ export default function AboutModal({ onClose }) {
               <strong>防洗版機制</strong>：應援、投票、繪馬與據點投稿會以網路位址（IP）產生無法還原的代碼，短暫計算送出次數，<strong>不儲存 IP 本身</strong>，逾時即自動清除。
             </li>
             <li>
+              <strong>造訪來源統計</strong>：僅累計每天從各管道（如 Instagram、LINE、搜尋引擎）進站的次數與是否首次造訪，<strong>不記錄您是誰、IP 或瀏覽內容</strong>。
+            </li>
+            <li>
               本系統不蒐集您的電子郵件或手機號碼，亦絕不將資料用於第三方商業用途；您隨時可於堅果證頁面登出。
             </li>
           </ul>
